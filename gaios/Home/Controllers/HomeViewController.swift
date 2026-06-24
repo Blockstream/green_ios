@@ -1,4 +1,8 @@
 import UIKit
+#if DEBUG
+import SwiftUI
+import AppUI
+#endif
 
 import core
 import ObjectiveC
@@ -104,7 +108,12 @@ class HomeViewController: UIViewController {
             settingsBtn.heightAnchor.constraint(equalToConstant: 44)
         ])
 
-        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: settingsBtn)
+        let settingsItem = UIBarButtonItem(customView: settingsBtn)
+#if DEBUG
+        navigationItem.rightBarButtonItems = [settingsItem, UIBarButtonItem(customView: designSystemButton())]
+#else
+        navigationItem.rightBarButtonItems = [settingsItem]
+#endif
 
         guard let logoImage = UIImage(named: "ic_logo_blockstream") else { return }
 
@@ -122,6 +131,52 @@ class HomeViewController: UIViewController {
 
         navigationItem.leftBarButtonItem = UIBarButtonItem(customView: logo)
     }
+
+#if DEBUG
+    private func designSystemButton() -> UIButton {
+        let button = UIButton(type: .custom)
+        button.frame = CGRect(x: 0, y: 0, width: 44, height: 44)
+        button.accessibilityLabel = "Design System"
+        button.addTarget(self, action: #selector(showDesignSystemCatalog), for: .touchUpInside)
+
+        let icon = UIHostingConfiguration {
+            Image(systemName: "paintpalette")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [
+                            Color(red: 0.07, green: 0.72, blue: 0.65),
+                            Color(red: 0.32, green: 0.43, blue: 0.96),
+                            Color(red: 0.76, green: 0.32, blue: 0.87)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .dynamicTypeSize(.large)
+        }
+        .margins(.all, 0)
+        .makeContentView()
+        icon.translatesAutoresizingMaskIntoConstraints = false
+        icon.isUserInteractionEnabled = false
+        button.addSubview(icon)
+        NSLayoutConstraint.activate([
+            icon.centerXAnchor.constraint(equalTo: button.centerXAnchor),
+            icon.centerYAnchor.constraint(equalTo: button.centerYAnchor)
+        ])
+        return button
+    }
+
+    @objc private func showDesignSystemCatalog() {
+        let viewController = FixedDynamicTypeHostingController(rootView: DesignSystemCatalogView { [weak self] destination in
+            let detail = FixedDynamicTypeHostingController(rootView: destination.content)
+            detail.title = destination.title
+            self?.navigationController?.pushViewController(detail, animated: true)
+        })
+        viewController.title = "Design System"
+        navigationController?.pushViewController(viewController, animated: true)
+    }
+#endif
 
     func remoteAlertDismiss() {
         remoteAlert = nil

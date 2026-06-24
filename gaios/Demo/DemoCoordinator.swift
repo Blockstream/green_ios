@@ -18,7 +18,7 @@ final class DemoCoordinator {
     }
 
     func start() -> UIViewController {
-        return UIHostingController(rootView: makeDemoView())
+        return FixedDynamicTypeHostingController(rootView: makeDemoView())
     }
 
     private func makeDemoView() -> DemoView {
@@ -43,7 +43,7 @@ final class DemoCoordinator {
     private func makeAccountsViewController() -> UIViewController {
         let viewModel = DemoAccountsViewModel(store: store)
 
-        return UIHostingController(
+        return FixedDynamicTypeHostingController(
             rootView: DemoAccountsView(
                 viewModel: viewModel
             )
