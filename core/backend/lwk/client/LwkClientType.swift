@@ -3,28 +3,22 @@ import LiquidWalletKit
 
 public enum LwkClientType {
 
-    public static let BIP44_GAP_LIMIT = 20
-
-    case waterfalls(WaterfallsClient)
+    case waterfalls(EsploraClient)
     case esplora(EsploraClient)
     case electrum(ElectrumClient)
 
     func tip() async throws -> BlockHeader {
         switch self {
-        case .waterfalls(let client):
-            return try client.tip()
-        case .esplora(let client):
+        case .waterfalls(let client), .esplora(let client):
             return try client.tip()
         case .electrum(let client):
             return try client.tip()
         }
     }
 
-    func fullScanToIndex(wollet: LiquidWalletKit.Wollet, index: Int = BIP44_GAP_LIMIT) async throws -> Update? {
+    func fullScanToIndex(wollet: LiquidWalletKit.Wollet, index: Int) async throws -> Update? {
         switch self {
-        case .waterfalls(let client):
-            return try client.fullScanToIndex(wollet: wollet, index: UInt32(index))
-        case .esplora(let client):
+        case .waterfalls(let client), .esplora(let client):
             return try client.fullScanToIndex(wollet: wollet, index: UInt32(index))
         case .electrum(let client):
             return try client.fullScanToIndex(wollet: wollet, index: UInt32(index))
@@ -33,9 +27,7 @@ public enum LwkClientType {
 
     func broadcast(tx: LiquidWalletKit.Transaction) async throws -> Txid {
         switch self {
-        case .waterfalls(let client):
-            return try client.broadcast(tx: tx)
-        case .esplora(let client):
+        case .waterfalls(let client), .esplora(let client):
             return try client.broadcast(tx: tx)
         case .electrum(let client):
             return try client.broadcast(tx: tx)

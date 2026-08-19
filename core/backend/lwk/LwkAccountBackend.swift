@@ -3,34 +3,53 @@ import LiquidWalletKit
 import greenaddress
 import hw
 
-public class LwkAccountBackend: AccountBackend {
+public class LwkAccountBackend: AccountBackend, WaterfallsAccount {
 
-    private static let GAP_LIMIT = 20
-
+    private let scanTasks = SerialTasks<Void>()
     let wollet: Wollet
     let signer: Signer
     let amp2: Amp2?
+    let networkClient: LwkNetworkClient
     @ThreadSafe public private(set) var account: Account
     @ThreadSafe public private(set) var assets: Assets = [:]
     @ThreadSafe public private(set) var txs = [String: Transaction]()
     @ThreadSafe private var nextAddressIndex: Int = 0
     public var hasTxs: Bool { !txs.isEmpty }
     public weak var networkBackend: LwkNetworkBackend?
-
+    var id: String { account.id }
 
     init(
         networkBackend: LwkNetworkBackend,
+        networkClient: LwkNetworkClient,
         wollet: Wollet,
         signer: Signer,
         account: Account,
         amp2: Amp2?
     ) {
         self.networkBackend = networkBackend
+        self.networkClient = networkClient
         self.wollet = wollet
         self.signer = signer
         self.account = account
         self.amp2 = amp2
         self.assets = Assets()
+    }
+
+    func openWaterfallsStream() async throws -> WaterfallsStream {
+        try await networkClient.openWaterfallsStream(descriptor: try wollet.descriptor())
+    }
+
+    func scanBlockchain() async throws {
+        try await scanTasks.add {
+            try Task.checkCancellation()
+            if let update = try await self.networkClient.fullScanToIndex(wollet: self.wollet) {
+                try Task.checkCancellation()
+                try self.wollet.applyUpdate(update: update)
+                if !update.onlyTip() {
+                    self.networkBackend?.notifyTransaction(pointer: self.account.pointer)
+                }
+            }
+        }
     }
 
     public func getReceiveAddress() async throws -> Address {
@@ -39,7 +58,7 @@ public class LwkAccountBackend: AccountBackend {
         // within the BIP44 gap limit so we don't generate addresses the wallet won't scan.
         var reservedIndex = 0
         $nextAddressIndex.withLock { nextIndex in
-            if nextIndex < firstUnusedIndex || nextIndex - firstUnusedIndex >= Self.GAP_LIMIT {
+            if nextIndex < firstUnusedIndex || nextIndex - firstUnusedIndex >= LwkNetworkClient.BIP44_GAP_LIMIT {
                 nextIndex = firstUnusedIndex
             }
             reservedIndex = nextIndex

@@ -4,7 +4,6 @@ import greenaddress
 
 public final class LwkNetworkBackend: NetworkBackend {
 
-    public static let TIP_POLL_INTERVAL_MS: UInt64 = 10_000
     public static let AMP_SERVER_URL_TESTNET = "https://amp.enterprise.blockstream.com"
     public static let AMP_SERVER_KEYORIGIN_XPUB_TESTNET = "[b805d768/87h/1h/0h]tpubDCYEgnLyCH2okSittQNNB8JHLwPgmoEAoKcMrJDHP9dFVamsadPAFJQ77C1htgR8ksie3VksLXoryng9AUaPZSF8FwTwEv6CaHp8j2YCrds"
     public static let AMP_SERVER_URL_MAINNET = ""
@@ -25,13 +24,17 @@ public final class LwkNetworkBackend: NetworkBackend {
 
     @ThreadSafe private var accountBackends = [String: AccountBackend]()
     @ThreadSafe private var signer: Signer?
-    @ThreadSafe private var tipTask: Task<Void, Never>?
 
     public var logged: Bool { isLoggedIn }
     public var gdkNetwork: GdkNetwork { network }
     public var networkId: NetworkId { network.networkId }
     public var networkType: NetworkId { network.networkId }
     public weak var newNotificationDelegate: NewNotificationDelegate?
+
+    private let lock = NSLock()
+    private var syncTask: Task<Void, Never>?
+    private lazy var subscriptionManager = WaterfallsSubscriptionManager(delegate: self)
+    private lazy var syncLoop = LwkSyncLoop(subscriptionManager: subscriptionManager, delegate: self)
 
     init(
         dataDir: String,
@@ -77,9 +80,8 @@ public final class LwkNetworkBackend: NetworkBackend {
         signer = localSigner
         isLoggedIn = true
         updateAccounts(try await getAccounts())
-        logger.info("LWK login complete for \(self.network.networkId.network)")
-        blockHeaderPolling()
-        try await syncSwallowing()
+        logger.info("LWK login complete for \(self.network.networkId.network, privacy: .public)")
+        startSyncLoop()
     }
 
     public func login(
@@ -109,41 +111,45 @@ public final class LwkNetworkBackend: NetworkBackend {
         )
     }
 
-    private func blockHeaderPolling() {
-        guard tipTask == nil else { return }
-        tipTask = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let self = self else { break }
-
-                do {
-                    let header = try await self.client.tip()
-
-                    let block = Block(
-                        hash: header.blockHash(),
-                        height: header.height(),
-                        timestamp: Int64(header.time())
-                    )
-                    print("Update block \(block)")
-                    self.block = block
-                    self.newNotificationDelegate?
-                        .didReceive(
-                            event: .newBlock(block: block),
-                            networkId: self.networkId
-                        )
-                    try await self.scanBlockchain()
-                } catch is CancellationError {
-                    break
-                } catch {
-                    print("LWK tip poll failed: \(error.localizedDescription)")
-                }
-
-                do {
-                    try await Task.sleep(nanoseconds: Self.TIP_POLL_INTERVAL_MS * 1_000_000)
-                } catch {
-                    break
-                }
-            }
+    private func applyTip(_ incoming: Block) {
+        lock.lock()
+        let previous = block
+        if let previous, incoming.height < previous.height {
+            lock.unlock()
+            return
         }
+        block = incoming
+        let heightIncreased = incoming.height > (previous?.height ?? 0)
+        lock.unlock()
+
+        lwkLogger.debug("Update block \(incoming.height, privacy: .public)")
+        if heightIncreased {
+            newNotificationDelegate?.didReceive(
+                event: .newBlock(block: incoming),
+                networkId: networkId
+            )
+        }
+    }
+
+    /// Announces that a scan found something for `pointer`. The wallet UI refreshes on
+    /// `.newTransaction`, so a scan that stays quiet never reaches a screen.
+    func notifyTransaction(pointer: UInt32) {
+        newNotificationDelegate?.didReceive(
+            event: .newTransaction(
+                transaction: TransactionEvent(
+                    txHash: nil,
+                    type: nil,
+                    subAccounts: [pointer],
+                    satoshi: nil
+                )
+            ),
+            networkId: networkId
+        )
+    }
+
+    private func startSyncLoop() {
+        guard syncTask == nil else { return }
+        syncTask = syncLoop.start()
     }
 
     private func scanBlockchain() async throws {
@@ -154,27 +160,13 @@ public final class LwkNetworkBackend: NetworkBackend {
 
     private func scanBlockchainLocked() async throws {
         guard isLoggedIn else { return }
-        for lwkBackend in lwkAccountBackends() {
-            if let update = try await client.fullScanToIndex(wollet: lwkBackend.wollet) {
-                print(
-                    "Update for \(lwkBackend.account.id) : \(try update.serialize().toHex())"
-                )
-                try lwkBackend.wollet.applyUpdate(update: update)
-                if !update.onlyTip() {
-                    newNotificationDelegate?
-                        .didReceive(
-                            event:
-                                    .newTransaction(
-                                        transaction: TransactionEvent(
-                                            txHash: nil,
-                                            type: nil,
-                                            subAccounts: nil,
-                                            satoshi: nil
-                                        )
-                                    ),
-                            networkId: networkId
-                        )
-                }
+        for backend in lwkAccountBackends() {
+            do {
+                try await subscriptionManager.scan(account: backend)
+            } catch is CancellationError {
+                return
+            } catch {
+                lwkLogger.warning("LWK scan for \(backend.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             }
         }
     }
@@ -190,7 +182,7 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     public func accountBackend(_ account: Account) throws -> AccountBackend {
-        try $accountBackends.withLock { stored in
+        return try $accountBackends.withLock { stored in
             if let existing = stored[account.id] {
                 return existing
             }
@@ -270,6 +262,7 @@ public final class LwkNetworkBackend: NetworkBackend {
         let wollet = try wolletBuilder.build()
         return LwkAccountBackend(
             networkBackend: self,
+            networkClient: client,
             wollet: wollet,
             signer: signer,
             account: account,
@@ -286,15 +279,22 @@ public final class LwkNetworkBackend: NetworkBackend {
             .broadcast(
                 tx: tx
             )
+        Task { [weak self] in
+            do {
+                try await Task.sleep(nanoseconds: 1_000_000_000)
+                guard let self, !Task.isCancelled else { return }
+                try await self.scanBlockchain()
+                self.notifyTransaction(pointer: 0)
+            } catch is CancellationError {
+                return
+            } catch {
+                lwkLogger.warning("LWK post-broadcast scan failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
         return SendTransactionSuccess(
             txHash: res.description.description,
             transaction: txString
         )
-    }
-
-    public func sync() async throws {
-        guard isLoggedIn else { return }
-        // Sync implementation logic
     }
 
     public func disconnect() async {
@@ -305,12 +305,21 @@ public final class LwkNetworkBackend: NetworkBackend {
 
     private func disconnectLocked() async {
         isLoggedIn = false
+
+        // Closing comes before cancelling: a subscription loop parked in LWK's blocking read is
+        // released by closing its stream, not by cancelling its task.
+        await subscriptionManager.close()
+        syncTask?.cancel()
+        await syncTask?.value
+        syncTask = nil
+        client.close()
+        // A closed manager cannot be restarted on a subsequent login.
+        subscriptionManager = WaterfallsSubscriptionManager(delegate: self)
+        syncLoop = LwkSyncLoop(subscriptionManager: subscriptionManager, delegate: self)
         signer = nil
         block = nil
         updateAccounts([])
         $accountBackends.withLock { $0.removeAll() }
-        tipTask?.cancel()
-        tipTask = nil
     }
 
     public func isPolicyAsset(assetId: String?) -> Bool {
@@ -373,5 +382,20 @@ public final class LwkNetworkBackend: NetworkBackend {
             }
             try self.storage().write(try stored.encoded())
         }
+    }
+}
+
+extension LwkNetworkBackend: WaterfallsSubscriptionManagerDelegate, LwkSyncLoopDelegate {
+    func accountsForSync() -> [WaterfallsAccount] {
+        lwkAccountBackends()
+    }
+
+    func fetchTip() async throws -> Block {
+        let header = try await client.tip()
+        return Block(hash: header.blockHash(), height: header.height(), timestamp: Int64(header.time()))
+    }
+
+    func didUpdateTip(_ tip: Block) async {
+        applyTip(tip)
     }
 }
