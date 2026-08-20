@@ -1,5 +1,6 @@
 import Foundation
 import CoreBluetooth
+import Combine
 import core
 import greenaddress
 import hw
@@ -8,10 +9,10 @@ import AsyncBluetooth
 protocol ConnectViewModelDelegate: AnyObject {
     func onScan(peripherals: [ScanListItem])
     func onError(message: String)
-    func onUpdateState(_ central: CBCentralManager)
+    func onUpdateState(_ state: CBManagerState, isScanning: Bool)
 }
 
-class ConnectViewModel: NSObject {
+class ConnectViewModel {
 
     var wallet: Wallet
     var firstConnection: Bool = false
@@ -24,7 +25,7 @@ class ConnectViewModel: NSObject {
     var peripherals: [ScanListItem] = []
     var bleHwManager: BleHwManager { BleHwManager.shared }
     var delegate: ConnectViewModelDelegate?
-    var centralManager: CBCentralManager!
+    private var bluetoothStateCancellable: AnyCancellable?
     var peripheralID: UUID? {
         didSet {
             bleHwManager.peripheralID = peripheralID
@@ -60,21 +61,24 @@ class ConnectViewModel: NSObject {
         }
 
     func startScan(deviceType: DeviceType) async throws {
-        if self.centralManager == nil {
-            self.centralManager = CBCentralManager(delegate: self, queue: nil)
-        }
+        observeBluetoothState()
         if isScanning {
             return
         }
         isScanning = true
-        try await bleHwManager.centralManager.waitUntilReady()
-        let uuid = deviceType == .Jade ? BleJadeConnection.SERVICE_UUID : BleLedger.SERVICE_UUID
-        let service = CBUUID(string: uuid.uuidString)
-        let connectedPeripherals = bleHwManager.centralManager.retrieveConnectedPeripherals(withServices: [service])
-        connectedPeripherals.forEach { addPeripheral($0, for: deviceType) }
-        let scanDataStream = try await bleHwManager.centralManager.scanForPeripherals(withServices: [service])
-        for await scanData in scanDataStream {
-            self.addPeripheral(scanData.peripheral, for: deviceType)
+        do {
+            try await bleHwManager.centralManager.waitUntilReady()
+            let uuid = deviceType == .Jade ? BleJadeConnection.SERVICE_UUID : BleLedger.SERVICE_UUID
+            let service = CBUUID(string: uuid.uuidString)
+            let connectedPeripherals = bleHwManager.centralManager.retrieveConnectedPeripherals(withServices: [service])
+            connectedPeripherals.forEach { addPeripheral($0, for: deviceType) }
+            let scanDataStream = try await bleHwManager.centralManager.scanForPeripherals(withServices: [service])
+            for await scanData in scanDataStream {
+                self.addPeripheral(scanData.peripheral, for: deviceType)
+            }
+        } catch {
+            isScanning = false
+            throw error
         }
     }
 
@@ -96,11 +100,24 @@ class ConnectViewModel: NSObject {
     }
 
     func stopScan() async {
-        if bleHwManager.centralManager.isScanning {
+        if await bleHwManager.centralManager.isScanning {
             await bleHwManager.centralManager.stopScan()
         }
         peripherals.removeAll()
         isScanning = false
+    }
+
+    private func observeBluetoothState() {
+        guard bluetoothStateCancellable == nil else { return }
+        bluetoothStateCancellable = bleHwManager.centralManager.eventPublisher
+            .sink { [weak self] event in
+                guard case .didUpdateState(let state) = event else { return }
+                Task { [weak self] in
+                    guard let self else { return }
+                    let isScanning = await self.bleHwManager.centralManager.isScanning
+                    self.delegate?.onUpdateState(state, isScanning: isScanning)
+                }
+            }
     }
 
     func peripheral(_ peripheralID: UUID) -> Peripheral? {
@@ -259,11 +276,5 @@ class ConnectViewModel: NSObject {
         if storeConnection {
             WalletsRepository.shared.add(for: wallet, wm: wm)
         }
-    }
-}
-
-extension ConnectViewModel: CBCentralManagerDelegate {
-    func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        delegate?.onUpdateState(central)
     }
 }

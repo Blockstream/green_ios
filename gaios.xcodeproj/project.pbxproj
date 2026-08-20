@@ -8138,7 +8138,7 @@
 			repositoryURL = "https://github.com/manolofdez/AsyncBluetooth";
 			requirement = {
 				kind = exactVersion;
-				version = 1.9.0;
+				version = 6.2.2;
 			};
 		};
 		81961A9529E4ABC100E9B94D /* XCRemoteSwiftPackageReference "SwiftCBOR" */ = {

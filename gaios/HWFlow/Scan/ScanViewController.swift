@@ -104,7 +104,7 @@ class ScanViewController: HWFlowBaseViewController {
                 try await scanViewModel?.scan(deviceType: deviceType)
             } catch {
                 switch error {
-                case BluetoothError.bluetoothUnavailable:
+                case BluetoothError.bluetoothUnavailable(_):
                     self.showAlert(title: "id_error".localized, message: "id_enable_bluetooth".localized)
                 default:
                     self.showAlert(title: "id_error".localized, message: error.localizedDescription)

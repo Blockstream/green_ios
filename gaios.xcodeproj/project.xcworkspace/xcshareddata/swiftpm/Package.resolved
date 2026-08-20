@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/manolofdez/AsyncBluetooth",
       "state" : {
-        "revision" : "9ed2461064d158297b7450722e0883332f623751",
-        "version" : "1.9.0"
+        "revision" : "41c229ff655ae4d25b4db22c914fd200180dc08c",
+        "version" : "6.2.2"
       }
     },
     {

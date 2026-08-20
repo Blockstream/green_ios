@@ -21,7 +21,7 @@ class ScanViewModel: ObservableObject {
     }
 
     func scan(deviceType: DeviceType) async throws {
-        if centralManager.isScanning {
+        if await centralManager.isScanning {
             return
         }
         try await self.centralManager.waitUntilReady()
@@ -56,7 +56,7 @@ class ScanViewModel: ObservableObject {
     }
 
     func stopScan() async {
-        if centralManager.isScanning {
+        if await centralManager.isScanning {
             await centralManager.stopScan()
         }
     }

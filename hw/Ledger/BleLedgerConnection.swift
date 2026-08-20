@@ -89,12 +89,11 @@ public class BleLedgerConnection: HWConnectionProtocol {
         try await peripheral.setNotifyValue(true, forCharacteristicWithUUID: READ_CHARACTERISTIC_CONFIG, ofServiceWithUUID: BleLedgerConnection.SERVICE_UUID)
 
         cancellable = peripheral.characteristicValueUpdatedPublisher
-            .filter { $0.uuid.uuidString == self.READ_CHARACTERISTIC_CONFIG.uuidString }
-            .map { try? $0.parsedValue() as Data? } // replace `String?` with your type
-            .sink(receiveValue: { [self] value in
-                self.queue.append(value ?? Data())
-                semaphoreQueue.signal()
-                semaphore.signal()
+            .filter { $0.characteristic.uuid.uuidString == self.READ_CHARACTERISTIC_CONFIG.uuidString }
+            .sink(receiveValue: { [weak self] event in
+                self?.queue.append(event.value ?? Data())
+                self?.semaphoreQueue.signal()
+                self?.semaphore.signal()
             })
 
         let resMtu = try await exchange(reqMtu)

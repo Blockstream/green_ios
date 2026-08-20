@@ -67,15 +67,13 @@ public class BleJadeConnection: HWConnectionProtocol {
         try await setNotifyValue()
         var buffer = Data()
         peripheral.characteristicValueUpdatedPublisher
-            // .map { print("Data '\($0.value)'"); return $0 }
-            .filter { $0.uuid.uuidString == self.CLIENT_CHARACTERISTIC_CONFIG.uuidString }
-            .map { try? $0.parsedValue() as Data? } // replace `String?` with your type
-            .sink(receiveValue: { [self] value in
-                buffer.append((value ?? Data())!)
+            .filter { $0.characteristic.uuid.uuidString == self.CLIENT_CHARACTERISTIC_CONFIG.uuidString }
+            .sink(receiveValue: { [weak self] event in
+                buffer.append(event.value ?? Data())
                 let decode = try? CBOR.decode([UInt8](buffer), options: CBOROptions(maximumDepth: 1024))
                 if decode != nil {
-                    self.queue.append(buffer)
-                    semaphoreQueue.signal()
+                    self?.queue.append(buffer)
+                    self?.semaphoreQueue.signal()
                     buffer = Data()
                 }
             }).store(in: &characteristicCancellables)
@@ -134,8 +132,8 @@ public class BleJadeConnection: HWConnectionProtocol {
     public func close() async throws {
         semaphore.signal()
         semaphoreQueue.signal()
-        try? await peripheral.cancelAllOperations()
-        try? await centralManager?.cancelAllOperations()
+        await peripheral.cancelAllOperations()
+        await centralManager?.cancelAllOperations()
         try? await centralManager?.cancelPeripheralConnection(peripheral)
         characteristicCancellables.forEach { $0.cancel() }
     }

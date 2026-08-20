@@ -150,7 +150,7 @@ class HWDialogConnectViewController: UIViewController {
             try await viewModel?.startScan(deviceType: isJade ? .Jade : .Ledger)
         } catch {
             switch error {
-            case BluetoothError.bluetoothUnavailable:
+            case BluetoothError.bluetoothUnavailable(_):
                 progress("id_enable_bluetooth".localized)
             default:
                 progress(error.localizedDescription)
@@ -245,12 +245,12 @@ extension HWDialogConnectViewController: ConnectViewModelDelegate {
     func onError(message: String) {
         DropAlert().error(message: message.localized)
     }
-    func onUpdateState(_ central: CBCentralManager) {
-        switch central.state {
+    func onUpdateState(_ state: CBManagerState, isScanning: Bool) {
+        switch state {
         case .poweredOn:
-            switch state {
+            switch self.state {
             case .scan:
-                if !(viewModel?.isScanning ?? false) {
+                if !isScanning {
                     Task { [weak self] in
                         await self?.startScan()
                     }
@@ -259,9 +259,9 @@ extension HWDialogConnectViewController: ConnectViewModelDelegate {
                 break
             }
         case .poweredOff:
-            switch state {
+            switch self.state {
             case .scan:
-                if viewModel?.isScanning ?? false {
+                if isScanning {
                     progress("id_enable_bluetooth".localized)
                     showBleUnavailable()
                     Task { [weak self] in

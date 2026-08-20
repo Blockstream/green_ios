@@ -146,7 +146,7 @@ class JadeWaitViewController: HWFlowBaseViewController {
                 try await scanViewModel?.scan(deviceType: .Jade)
             } catch {
                 switch error {
-                case BluetoothError.bluetoothUnavailable:
+                case BluetoothError.bluetoothUnavailable(_):
                     lblLoading.text = "id_enable_bluetooth".localized
                     showBleUnavailable()
                 default:

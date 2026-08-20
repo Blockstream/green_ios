@@ -351,8 +351,8 @@ class BleHwManager {
             switch err {
             case .operationCancelled:
                 return BLEManagerError.genericErr(txt: "Operation cancelled")
-            case .bluetoothUnavailable:
-                return BLEManagerError.genericErr(txt: "\(defaultMsg). Error: Bluetooth Unavailable")
+            case .bluetoothUnavailable(let reason):
+                return BLEManagerError.genericErr(txt: "\(defaultMsg). Error: Bluetooth Unavailable (\(reason))")
             case .cancelledConnectionToPeripheral:
                 return BLEManagerError.genericErr(txt: "\(defaultMsg). Error: Cancelled Connection To Peripheral")
             case .characteristicNotFound:
