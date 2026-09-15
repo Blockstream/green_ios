@@ -184,14 +184,11 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     public func accountBackend(_ account: Account) throws -> AccountBackend {
-        if let existing = $accountBackends.withLock({ $0[account.id] }) {
-            return existing
-        }
-        let created = try createAccountBackend(account: account)
-        return $accountBackends.withLock { stored in
+        try $accountBackends.withLock { stored in
             if let existing = stored[account.id] {
                 return existing
             }
+            let created = try self.createAccountBackend(account: account)
             stored[account.id] = created
             return created
         }
@@ -252,8 +249,7 @@ public final class LwkNetworkBackend: NetworkBackend {
             coreDescriptors: [amp2Descriptor.descriptor().description],
             networkInjected: network)
         try updateAccount(account)
-        let accountBackend = try createAccountBackend(account: account)
-        $accountBackends.withLock { $0[account.id] = accountBackend }
+        _ = try accountBackend(account)
         return account
     }
 
