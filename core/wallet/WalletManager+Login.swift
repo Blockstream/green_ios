@@ -87,6 +87,28 @@ extension WalletManager {
         creation: Bool,
         parentXpub: String? = nil
     ) async throws -> LoginUserResult? {
+        try await lifecycleTasks.run {
+            try await self.loginLocked(
+                credentials: credentials,
+                lightningCredentials: lightningCredentials,
+                boltzCredentials: boltzCredentials,
+                device: device,
+                fullRestore: fullRestore,
+                creation: creation,
+                parentXpub: parentXpub
+            )
+        }
+    }
+
+    private func loginLocked(
+        credentials: Credentials,
+        lightningCredentials: Credentials?,
+        boltzCredentials: Credentials?,
+        device: HWDevice?,
+        fullRestore: Bool,
+        creation: Bool,
+        parentXpub: String?
+    ) async throws -> LoginUserResult? {
         isEphemeral = !(credentials.bip39Passphrase ?? "").isEmpty
         let lightningRestoreOnly = isEphemeral
         hwDevice = device

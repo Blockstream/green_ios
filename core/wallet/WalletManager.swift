@@ -68,6 +68,7 @@ public class WalletManager {
     public var isLedger: Bool { hwDevice?.isLedger ?? false }
     @ThreadSafe public var hwDevice: HWDevice?
     @ThreadSafe public var updatedRegistryAt: Double?
+    let lifecycleTasks = SerialTasks<Void>()
 
     // Resolvers
     @ThreadSafe public var popupResolver: PopupResolverDelegate? {
@@ -151,7 +152,7 @@ public class WalletManager {
         }
         // Update lwk account, stored locally
         if let lwkBackend = lwkNetworkBackendOrNil(account.networkId) {
-            try await lwkBackend.updateAccount(
+            try lwkBackend.updateAccount(
                 account,
                 name: newAccountName,
                 hidden: isHidden)
@@ -186,10 +187,19 @@ public class WalletManager {
     }
 
     public func disconnect() async {
-        $deferredLwkLoginTask.withLock { task in
-            task?.cancel()
-            task = nil
+        try? await lifecycleTasks.add {
+            await self.disconnectLocked()
         }
+    }
+
+    private func disconnectLocked() async {
+        let boltzTask = $deferredLwkLoginTask.withLock { task -> Task<Void, Error>? in
+            let current = task
+            task = nil
+            current?.cancel()
+            return current
+        }
+        _ = await boltzTask?.result
         let boltz = lwkBoltzBackend
         lwkBoltzBackend = nil
         boltz?.disconnect()
@@ -198,8 +208,12 @@ public class WalletManager {
             stored.removeAll()
             return values
         }
-        for backend in backends {
-            try? await backend.disconnect()
+        await withTaskGroup(of: Void.self) { group in
+            for backend in backends {
+                group.addTask {
+                    try? await backend.disconnect()
+                }
+            }
         }
     }
 
@@ -311,8 +325,7 @@ public class WalletManager {
             return
         }
         for b in loggedInGdkNetworkBackends where b.key != backend?.networkId && settings != b.value.settings {
-            _ = try? await b.value.session
-                .changeSettings(settings)
+            _ = try? await b.value.session.changeSettings(settings)
             try? await b.value.loadSettings()
         }
     }
