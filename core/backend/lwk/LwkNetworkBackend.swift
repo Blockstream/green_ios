@@ -15,11 +15,13 @@ public final class LwkNetworkBackend: NetworkBackend {
     private let dataDir: String
     private let amp2Server: Amp2?
     private let client: LwkNetworkClient
+    /// Serializes login, disconnect, and blockchain scan.
+    private let lifecycleTasks = SerialTasks<Void>()
 
     @ThreadSafe public private(set) var accounts: [Account] = []
     @ThreadSafe public private(set) var block: Block?
-    @ThreadSafe public private(set) var isConnected = false
     @ThreadSafe public private(set) var isLoggedIn = false
+    public var isConnected: Bool { isLoggedIn }
 
     @ThreadSafe private var accountBackends = [String: AccountBackend]()
     @ThreadSafe private var signer: Signer?
@@ -83,6 +85,12 @@ public final class LwkNetworkBackend: NetworkBackend {
     public func login(
         credentials: Credentials)
     async throws -> LoginUserResult? {
+        try await lifecycleTasks.run {
+            try await self.loginLocked(credentials: credentials)
+        }
+    }
+
+    private func loginLocked(credentials: Credentials) async throws -> LoginUserResult? {
         guard credentials.mnemonic != nil else {
             // disable for hardware wallet
             return nil
@@ -102,52 +110,50 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     private func blockHeaderPolling() {
-        $tipTask.withLock { task in
-            guard task == nil else { return }
-            task = Task { [weak self] in
-                while !Task.isCancelled {
-                    guard let self = self else { break }
+        guard tipTask == nil else { return }
+        tipTask = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self = self else { break }
 
-                    do {
-                        let header = try await self.client.tip()
+                do {
+                    let header = try await self.client.tip()
 
-                        // Emulating updateBlock logic safely inside main target loop properties
-                        let block = Block(
-                            hash: header.blockHash(),
-                            height: header.height(),
-                            timestamp: Int64(header.time())
+                    let block = Block(
+                        hash: header.blockHash(),
+                        height: header.height(),
+                        timestamp: Int64(header.time())
+                    )
+                    print("Update block \(block)")
+                    self.block = block
+                    self.newNotificationDelegate?
+                        .didReceive(
+                            event: .newBlock(block: block),
+                            networkId: self.networkId
                         )
-                        print("Update block \(block)")
-                        let didUpdate = $block.withLock { current -> Bool in
-                            guard current?.height != block.height else { return false }
-                            current = block
-                            return true
-                        }
-                        if didUpdate {
-                            self.newNotificationDelegate?
-                                .didReceive(
-                                    event: .newBlock(block: block),
-                                    networkId: self.networkId
-                                )
-                        }
-                        try await self.scanBlockchain()
-                    } catch is CancellationError {
-                        break
-                    } catch {
-                        print("LWK tip poll failed: \(error.localizedDescription)")
-                    }
+                    try await self.scanBlockchain()
+                } catch is CancellationError {
+                    break
+                } catch {
+                    print("LWK tip poll failed: \(error.localizedDescription)")
+                }
 
-                    do {
-                        try await Task.sleep(nanoseconds: Self.TIP_POLL_INTERVAL_MS * 1_000_000)
-                    } catch {
-                        break
-                    }
+                do {
+                    try await Task.sleep(nanoseconds: Self.TIP_POLL_INTERVAL_MS * 1_000_000)
+                } catch {
+                    break
                 }
             }
         }
     }
 
     private func scanBlockchain() async throws {
+        try await lifecycleTasks.add {
+            try await self.scanBlockchainLocked()
+        }
+    }
+
+    private func scanBlockchainLocked() async throws {
+        guard isLoggedIn else { return }
         for lwkBackend in lwkAccountBackends() {
             if let update = try await client.fullScanToIndex(wollet: lwkBackend.wollet) {
                 print(
@@ -237,7 +243,6 @@ public final class LwkNetworkBackend: NetworkBackend {
         guard let amp2Server else {
             throw GaError.GenericError("Invalid amp2 server")
         }
-
         let amp2Descriptor = try amp2Descriptor()
         let wId = try amp2Server.registerWallet(desc: amp2Descriptor)
         logger.info("Registered AMP2 wallet \(wId)")
@@ -293,16 +298,19 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     public func disconnect() async {
-        isConnected = false
+        try? await lifecycleTasks.add {
+            await self.disconnectLocked()
+        }
+    }
+
+    private func disconnectLocked() async {
         isLoggedIn = false
         signer = nil
         block = nil
         updateAccounts([])
         $accountBackends.withLock { $0.removeAll() }
-        $tipTask.withLock { task in
-            task?.cancel()
-            task = nil
-        }
+        tipTask?.cancel()
+        tipTask = nil
     }
 
     public func isPolicyAsset(assetId: String?) -> Bool {

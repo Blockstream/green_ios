@@ -8,7 +8,6 @@ public final class GdkNetworkBackend: NetworkBackend {
     public let network: GdkNetwork
     public private(set) var session: SessionManager
 
-
     @ThreadSafe public private(set) var accounts: [Account] = []
     @ThreadSafe public private(set) var block: Block?
     @ThreadSafe public private(set) var isConnected = false
@@ -19,6 +18,8 @@ public final class GdkNetworkBackend: NetworkBackend {
     @ThreadSafe private var accountBackends = [String: AccountBackend]()
     /// Disable notification handling until all networks are initialized
     @ThreadSafe var disableNotificationHandling = true
+
+    private let lifecycleTasks = SerialTasks<Void>()
 
     private let blockDebouncer = NotificationDebouncer(interval: .milliseconds(300))
     private let transactionDebouncer = NotificationDebouncer(interval: .milliseconds(300))
@@ -36,6 +37,7 @@ public final class GdkNetworkBackend: NetworkBackend {
             session.hwProtocol = hwProtocol
         }
     }
+
 
     public init(
         network: GdkNetwork,
@@ -198,11 +200,11 @@ public final class GdkNetworkBackend: NetworkBackend {
     ) async throws -> LoginUserResult {
         if let device {
             let res = try await session.loginUser(device)
-            isLoggedIn = true
+            isLoggedIn = session.logged
             return res
         } else if let credentials {
             let res = try await session.loginUser(credentials)
-            isLoggedIn = true
+            isLoggedIn = session.logged
             return res
         } else {
             throw GaError.GenericError("Credentials or Device is required")
@@ -218,14 +220,16 @@ public final class GdkNetworkBackend: NetworkBackend {
     }
 
     public func connect(params: ConnectionParams) async throws {
-        let shouldConnect = $isConnected.withLock { connected -> Bool in
-            if connected { return false }
-            connected = true
-            return true
+        try await lifecycleTasks.add {
+            try await self.connectLocked(params: params)
         }
-        guard shouldConnect else { return }
+    }
+
+    private func connectLocked(params: ConnectionParams) async throws {
+        guard !isConnected else { return }
         do {
             try await session.connect(network: self.gdkNetwork.network)
+            isConnected = session.connected
             // SessionManager.disconnect() clears resolvers and swaps in a fresh
             // GDKSession; re-wire so a disconnected backend instance stays reusable.
             setupSession()
@@ -263,6 +267,12 @@ public final class GdkNetworkBackend: NetworkBackend {
     }
 
     public func getAccounts(refresh: Bool) async throws -> [Account] {
+        if !refresh {
+            let cached = $accounts.withLock { $0 }
+            if !cached.isEmpty {
+                return cached
+            }
+        }
         let res = try await session.subaccounts(refresh)
         updateAccounts(res)
         return res
@@ -276,6 +286,24 @@ public final class GdkNetworkBackend: NetworkBackend {
     }
 
     public func disconnect() async throws {
+        try await lifecycleTasks.add {
+            try await self.disconnectLocked()
+        }
+    }
+
+    public func connectHint() async throws {
+        try await lifecycleTasks.add {
+            try await self.session.connectHint()
+        }
+    }
+
+    public func disconnectHint() async throws {
+        try await lifecycleTasks.add {
+            try await self.session.disconnectHint()
+        }
+    }
+
+    private func disconnectLocked() async throws {
         disableNotificationHandling = true
         try await session.disconnect()
         isLoggedIn = false
@@ -292,7 +320,6 @@ public final class GdkNetworkBackend: NetworkBackend {
         let res = try await session.createSubaccount(params)
         updateAccount(res)
         return res
-
     }
 
     public func broadcastTransaction(broadcastTransaction: BroadcastTransactionParams) async throws -> SendTransactionSuccess {
@@ -358,7 +385,27 @@ public final class GdkNetworkBackend: NetworkBackend {
         prominentNetworkId: NetworkId
     )
     async throws -> LoginUserResult? {
+        try await lifecycleTasks.run {
+            try await self.loginLocked(
+                credentials: credentials,
+                device: device,
+                fullRestore: fullRestore,
+                creation: creation,
+                prominentNetworkId: prominentNetworkId
+            )
+        }
+    }
+
+    private func loginLocked(
+        credentials: Credentials,
+        device: HWDevice?,
+        fullRestore: Bool,
+        creation: Bool,
+        prominentNetworkId: NetworkId
+    )
+    async throws -> LoginUserResult? {
         disableNotificationHandling = true
+        defer { disableNotificationHandling = false }
         isWatchOnly = credentials.isWatchonly
         // Disable gdk login on multisig on new wallet
         // Disable gdl liquid login, if hw doesn't support it
@@ -415,8 +462,6 @@ public final class GdkNetworkBackend: NetworkBackend {
                         .singlesig)
             )
             try? await loadSettings()
-            // Allow initialization calls to have priority over notifications initiated updates
-            disableNotificationHandling = false
             return res
         } catch TwoFactorCallError.failure(let txt) {
             if txt.contains("HWW must enable host unblinding for singlesig wallets") {
@@ -486,7 +531,6 @@ public final class GdkNetworkBackend: NetworkBackend {
             )
         }
     }
-
     public func updateAccount(account: Account, name: String? = nil, hidden: Bool? = nil) async throws {
         let accountBackend = accountBackend(
             account
@@ -623,15 +667,20 @@ extension GdkNetworkBackend: NewNotificationDelegate {
 
 private final class NotificationDebouncer {
     private let interval: DispatchTimeInterval
+    private let queue: DispatchQueue
     private var buffer: [EventNotificationTypes] = []
     private var workItem: DispatchWorkItem?
 
-    init(interval: DispatchTimeInterval) {
+    init(
+        interval: DispatchTimeInterval,
+        queue: DispatchQueue = DispatchQueue(label: "GdkNetworkBackend.NotificationDebouncer")
+    ) {
         self.interval = interval
+        self.queue = queue
     }
 
     func schedule(_ event: EventNotificationTypes, handler: @escaping ([EventNotificationTypes]) -> Void) {
-        DispatchQueue.main.async { [weak self] in
+        queue.async { [weak self] in
             guard let self else { return }
             self.buffer.append(event)
             self.workItem?.cancel()
@@ -643,21 +692,15 @@ private final class NotificationDebouncer {
                 handler(events)
             }
             self.workItem = work
-            DispatchQueue.main.asyncAfter(deadline: .now() + self.interval, execute: work)
+            self.queue.asyncAfter(deadline: .now() + self.interval, execute: work)
         }
     }
 
     func cancel() {
-        if Thread.isMainThread {
+        queue.sync {
             workItem?.cancel()
             workItem = nil
             buffer.removeAll()
-        } else {
-            DispatchQueue.main.sync {
-                workItem?.cancel()
-                workItem = nil
-                buffer.removeAll()
-            }
         }
     }
 }

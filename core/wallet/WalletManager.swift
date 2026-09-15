@@ -369,13 +369,13 @@ public class WalletManager {
     public func pause() async {
         logger.info("WM pause networkDisconnect")
         for backend in connectedGdkNetworkBackends.values {
-            try? await backend.session.disconnectHint()
+            try? await backend.disconnectHint()
         }
     }
     public func resume() async {
         logger.info("WM resume networkConnect")
         for backend in connectedGdkNetworkBackends.values {
-            try? await backend.session.connectHint()
+            try? await backend.connectHint()
         }
     }
 

@@ -33,9 +33,6 @@ public class SessionManager {
     public let uuid = UUID()
     public weak var newNotificationDelegate: NewNotificationDelegate?
 
-    // Serial reconnect queue for network events
-    public let reconnectionTasks = SerialTasks<Void>()
-
     public init(_ networkId: NetworkId) {
         self.networkId = networkId
         self.gdkNetwork = Gdk.shared.networks
@@ -49,17 +46,12 @@ public class SessionManager {
     }
 
     public func connect() async throws {
-        guard !connected else {
-            return
-        }
         let settings = GdkSettings.read()
         if settings?.tor ?? false {
             await self.networkConnect()
         }
-        try await reconnectionTasks.add {
-            try await self.connect(network: self.gdkNetwork.network)
-            AnalyticsManager.shared.setupSession(session: self.session) // Update analytics endpoint with session tor/proxy
-        }
+        try await connect(network: self.gdkNetwork.network)
+        AnalyticsManager.shared.setupSession(session: self.session)
     }
 
     public func disconnect() async throws {
@@ -71,27 +63,19 @@ public class SessionManager {
         hwResolver = nil
         hwInterfaceResolver = nil
         hwProtocol = nil
-        try? await reconnectionTasks.add {
-            self.session = GDKSession()
-        }
+        session = GDKSession()
     }
 
     public func connect(network: String) async throws {
-        let shouldConnect = $connected.withLock { connected -> Bool in
-            if connected { return false }
-            connected = true
-            return true
-        }
-        guard shouldConnect else {
-            return
-        }
+        guard !connected else { return }
         logger.info("Connecting to session \(self.networkId.rawValue)")
         do {
             gdkFailures = []
             paused = false
-            session?.setNotificationHandler(notificationCompletionHandler: newNotification)
-            var params = GdkSettings.read()?.toNetworkParams(network).toDict()
+            session?.setNotificationHandler(notificationCompletionHandler: self.newNotification)
+            let params = GdkSettings.read()?.toNetworkParams(network).toDict()
             try session?.connect(netParams: params ?? [:])
+            connected = true
         } catch {
             connected = false
             switch error {
@@ -177,9 +161,7 @@ public class SessionManager {
     public func removeDatadir(walletHashId: String) async {
         if let path = GdkInit.defaults().datadir {
             let dir = "\(path)/state/\(walletHashId)"
-            try? await reconnectionTasks.add {
-                try? FileManager.default.removeItem(atPath: dir)
-            }
+            try? FileManager.default.removeItem(atPath: dir)
         }
     }
 
@@ -269,17 +251,24 @@ public class SessionManager {
 
     public func loginUser(_ params: Credentials) async throws -> LoginUserResult {
         try await connect()
-        logger.info("Connecting to login session \(self.networkId.rawValue)")
-        let res: LoginUserResult = try await self.wrapper(fun: self.session?.loginUserSW, params: params)
-        loginData = res
-        logged = true
-        return res
+        return try await performLoginUser(credentials: params, device: nil)
     }
 
     public func loginUser(_ params: HWDevice) async throws -> LoginUserResult {
         try await connect()
+        return try await performLoginUser(credentials: nil, device: params)
+    }
+
+    private func performLoginUser(credentials: Credentials?, device: HWDevice?) async throws -> LoginUserResult {
         logger.info("Connecting to login session \(self.networkId.rawValue)")
-        let res: LoginUserResult = try await self.wrapper(fun: self.session?.loginUserHW, params: params)
+        let res: LoginUserResult
+        if let device {
+            res = try await self.wrapper(fun: self.session?.loginUserHW, params: device)
+        } else if let credentials {
+            res = try await self.wrapper(fun: self.session?.loginUserSW, params: credentials)
+        } else {
+            throw GaError.GenericError("Credentials or Device is required")
+        }
         loginData = res
         logged = true
         return res
@@ -621,7 +610,7 @@ public class SessionManager {
     public func networkConnect() async {
         try? await reconnectionTasks.add {
             let hint = ReconnectHintParams(torHint: "connect", hint: "connect")
-            self.logInfo("reconnectHint", hint.toDict() ?? [:])
+            log("reconnectHint", hint.toDict() ?? [:])
             try? self.session?.reconnectHint(hint: hint.toDict() ?? [:])
         }
     }
@@ -630,7 +619,7 @@ public class SessionManager {
         paused = true
         try? await reconnectionTasks.add {
             let hint = ReconnectHintParams(torHint: "disconnect", hint: "disconnect")
-            self.logInfo("reconnectHint", hint.toDict() ?? [:])
+            log("reconnectHint", hint.toDict() ?? [:])
             try? self.session?.reconnectHint(hint: hint.toDict() ?? [:])
         }
     }
