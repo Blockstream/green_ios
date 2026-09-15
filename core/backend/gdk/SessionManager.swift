@@ -16,20 +16,20 @@ public enum LoginError: Error, Equatable {
 
 public class SessionManager {
 
-    public var session: GDKSession?
+    @ThreadSafe public private(set) var session: GDKSession?
     public var networkId: NetworkId
     public var gdkNetwork: GdkNetwork
-    public var blockHeight: UInt32 = 0
+    @ThreadSafe public private(set) var blockHeight: UInt32 = 0
     public weak var popupResolver: PopupResolverDelegate?
     public weak var hwResolver: HwResolverDelegate?
     public weak var hwInterfaceResolver: HwInterfaceResolver?
-    public var loginData: LoginUserResult?
+    @ThreadSafe public private(set) var loginData: LoginUserResult?
 
-    public var connected = false
-    public var logged = false
-    public var paused = false
-    public var gdkFailures = [String]()
-    public var hwProtocol: HWProtocol?
+    @ThreadSafe public private(set) var connected = false
+    @ThreadSafe public private(set) var logged = false
+    @ThreadSafe public private(set) var paused = false
+    @ThreadSafe public private(set) var gdkFailures = [String]()
+    @ThreadSafe public var hwProtocol: HWProtocol?
     public let uuid = UUID()
     public weak var newNotificationDelegate: NewNotificationDelegate?
 
@@ -77,7 +77,12 @@ public class SessionManager {
     }
 
     public func connect(network: String) async throws {
-        guard !connected else {
+        let shouldConnect = $connected.withLock { connected -> Bool in
+            if connected { return false }
+            connected = true
+            return true
+        }
+        guard shouldConnect else {
             return
         }
         logger.info("Connecting to session \(self.networkId.rawValue)")
@@ -87,8 +92,8 @@ public class SessionManager {
             session?.setNotificationHandler(notificationCompletionHandler: newNotification)
             var params = GdkSettings.read()?.toNetworkParams(network).toDict()
             try session?.connect(netParams: params ?? [:])
-            connected = true
         } catch {
+            connected = false
             switch error {
             case GaError.GenericError(let txt), GaError.SessionLost(let txt), GaError.TimeoutError(let txt):
                 throw LoginError.connectionFailed(txt ?? "")
