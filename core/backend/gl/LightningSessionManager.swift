@@ -3,16 +3,14 @@ import GreenlightSDK
 import greenaddress
 import lightning
 import LiquidWalletKit
-import hw
 
 public final class LightningSessionManager {
 
     @ThreadSafe var sdk: LightningSdk?
-    @ThreadSafe var xpubHashId: String?
-    @ThreadSafe var streamTask: Task<Void, Never>?
     let network: GdkNetwork
     @ThreadSafe var connected: Bool = false
     @ThreadSafe public private(set) var logged: Bool = false
+    let lifecycleTasks = SerialTasks<LightningCredentials?>()
     weak var newNotificationDelegate: NewNotificationDelegate?
 
     public init(network: GdkNetwork, newNotificationDelegate: NewNotificationDelegate? = nil) {
@@ -39,16 +37,20 @@ public final class LightningSessionManager {
     }
 
     public func loginUser(params: GreenlightMnemonicAndCredentials, workingDir: String, isForceConnectAllowed: Bool) async throws -> LightningCredentials? {
-        let shouldLogin = $logged.withLock { logged -> Bool in
-            if logged { return false }
-            logged = true
-            return true
+        try await lifecycleTasks.add {
+            try await self.loginUserLocked(
+                params: params,
+                workingDir: workingDir,
+                isForceConnectAllowed: isForceConnectAllowed
+            )
         }
-        guard shouldLogin else {
+    }
+
+    private func loginUserLocked(params: GreenlightMnemonicAndCredentials, workingDir: String, isForceConnectAllowed: Bool) async throws -> LightningCredentials? {
+        guard !logged else {
             return nil
         }
         guard let greenlightKeys = LightningSdk.CREDENTIALS else {
-            logged = false
             throw GreenlightSDK.Error.Other("No greenlight keys found")
         }
         let sdk = LightningSdk(
@@ -63,19 +65,14 @@ public final class LightningSessionManager {
         } catch {
             // fallback to normal connect
             if isForceConnectAllowed {
-                do {
-                    try await sdk.connect(mnemonicAndCredentials: params, isRestore: false)
-                } catch {
-                    logged = false
-                    throw error
-                }
+                try await sdk.connect(mnemonicAndCredentials: params, isRestore: false)
             } else {
-                logged = false
                 throw error
             }
         }
         self.sdk = sdk
         connected = true
+        logged = true
         // store node credentials
         let nodeCredentials = try await sdk.getNodeCredentials(
             mnemonic: params.mnemonic
@@ -97,21 +94,18 @@ public final class LightningSessionManager {
         return try await sdk.isPaidInvoice(paymentHash: paymentHash)
     }
 
-    public func connect() async {
-    }
     public func disconnect() async {
-        sdk?.stop()
-        sdk = nil
-        connected = false
-        logged = false
-        $streamTask.withLock { task in
-            task?.cancel()
-            task = nil
+        _ = try? await lifecycleTasks.add { [weak self] in
+            self?.sdk?.stop()
+            self?.sdk = nil
+            self?.connected = false
+            self?.logged = false
+            return nil
         }
     }
+
     deinit {
         sdk?.stop()
-        streamTask?.cancel()
     }
 
     public func getBalance(subaccount: UInt32, numConfs: Int) async throws -> [String: Int64] {
@@ -131,11 +125,6 @@ public final class LightningSessionManager {
         )
     }
 
-    public func subaccounts(_ refresh: Bool = false) async throws -> [Account] {
-        let subaccount = try await subaccount(0)
-        return [subaccount]
-    }
-
     public func transactions(_ params: GetTransactionsParams) async throws -> Transactions {
         guard let sdk else {
             throw GreenlightSDK.Error.Other("Not connected")
@@ -147,15 +136,6 @@ public final class LightningSessionManager {
         let list = try await sdk.getPayments()
             .map { Transaction.from(payment: $0, account: subaccount) }
         return Transactions(list: list)
-    }
-
-    public func transactions(subaccount: UInt32, first: Int = 0, count: Int = 30) async throws -> Transactions {
-        let params = GetTransactionsParams(
-            subaccount: subaccount,
-            first: first,
-            count: count
-        )
-        return try await transactions(params)
     }
 
     public func updateNodeInfoState() async throws -> NodeState? {
