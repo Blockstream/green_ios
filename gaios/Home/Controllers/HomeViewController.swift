@@ -454,7 +454,11 @@ extension HomeViewController: DialogRenameViewControllerDelegate, DialogDeleteVi
                 await MainActor.run {
                     self.stopLoader()
                     AnalyticsManager.shared.deleteWallet()
-                    tableView.reloadData()
+                    if WalletsStorage.shared.wallets.isEmpty {
+                        WalletNavigator.navStarted()
+                    } else {
+                        tableView.reloadData()
+                    }
                 }
             }
         }
