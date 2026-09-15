@@ -16,7 +16,7 @@ public class WalletManager {
     }
 
     // Swap Monitor
-    public var swapMonitor: SwapMonitor?
+    @ThreadSafe public var swapMonitor: SwapMonitor?
 
     // Registry asset manager
     public var registry: AssetsManager
@@ -25,14 +25,14 @@ public class WalletManager {
     public var converter: ConverterManager?
 
     // Lwk boltz session
-    public var lwkBoltzBackend: LwkBoltzBackend?
-    public var deferredLwkLoginTask: Task<Void, Error>?
+    @ThreadSafe public var lwkBoltzBackend: LwkBoltzBackend?
+    @ThreadSafe public var deferredLwkLoginTask: Task<Void, Error>?
 
     // Event Delegate NewNotificationDelegate
     public weak var newNotificationDelegate: NewNotificationDelegate?
 
     // Hashmap of available networks with open session
-    public var networkBackends = [NetworkId: NetworkBackend]()
+    @ThreadSafe public private(set) var networkBackends = [NetworkId: NetworkBackend]()
 
     // Prominent network used for login with stored credentials and settings
     public private(set) var prominentNetworkId: NetworkId
@@ -61,30 +61,30 @@ public class WalletManager {
     public var accounts: [Account] { allAccounts.filter { !$0.hidden } }
 
     // Variables
-    public var networkErrors = [NetworkId: Error]()
-    public var isEphemeral: Bool = false
+    @ThreadSafe public var networkErrors = [NetworkId: Error]()
+    @ThreadSafe public var isEphemeral: Bool = false
     public var isHW: Bool { hwDevice != nil }
     public var isJade: Bool { hwDevice?.isJade ?? false }
     public var isLedger: Bool { hwDevice?.isLedger ?? false }
-    public var hwDevice: HWDevice?
-    public var updatedRegistryAt: Double?
+    @ThreadSafe public var hwDevice: HWDevice?
+    @ThreadSafe public var updatedRegistryAt: Double?
 
     // Resolvers
-    public var popupResolver: PopupResolverDelegate? {
+    @ThreadSafe public var popupResolver: PopupResolverDelegate? {
         didSet {
             for network in networkBackends.keys {
                 gdkNetworkBackendOrNil(network)?.popupResolver = popupResolver
             }
         }
     }
-    public var hwProtocol: HWProtocol? {
+    @ThreadSafe public var hwProtocol: HWProtocol? {
         didSet {
             for network in networkBackends.keys {
                 gdkNetworkBackendOrNil(network)?.hwProtocol = hwProtocol
             }
         }
     }
-    public var hwInterfaceResolver: HwInterfaceResolver? {
+    @ThreadSafe public var hwInterfaceResolver: HwInterfaceResolver? {
         didSet {
             for network in networkBackends.keys {
                 gdkNetworkBackendOrNil(network)?.hwInterfaceResolver = hwInterfaceResolver
@@ -186,41 +186,59 @@ public class WalletManager {
     }
 
     public func disconnect() async {
-        deferredLwkLoginTask?.cancel()
-        deferredLwkLoginTask = nil
-        lwkBoltzBackend?.disconnect()
+        $deferredLwkLoginTask.withLock { task in
+            task?.cancel()
+            task = nil
+        }
+        let boltz = lwkBoltzBackend
         lwkBoltzBackend = nil
-        for backend in networkBackends.values {
+        boltz?.disconnect()
+        let backends = $networkBackends.withLock { stored -> [NetworkBackend] in
+            let values = Array(stored.values)
+            stored.removeAll()
+            return values
+        }
+        for backend in backends {
             try? await backend.disconnect()
         }
-        networkBackends.removeAll()
+    }
+
+    public func setNetworkBackend(_ backend: NetworkBackend, for networkId: NetworkId) {
+        $networkBackends.withLock { $0[networkId] = backend }
+    }
+
+    @discardableResult
+    public func removeNetworkBackend(for networkId: NetworkId) -> NetworkBackend? {
+        $networkBackends.withLock { $0.removeValue(forKey: networkId) }
     }
 
     private func initNetworkBackends(initNetworks: [NetworkId]? = nil) {
         let targets = initNetworks ?? networks()
-        for target in targets where networkBackends[target] == nil {
-            switch target {
-            case .lwkMainnet, .lwkTestnet:
-                let datadir = Gdk.shared.config.datadir ?? URL.applicationSupportDirectory.path()
-                networkBackends[target] = LwkNetworkBackend(
-                    dataDir: datadir,
-                    network: target.gdkNetwork,
-                    newNotificationDelegate: self
-                )
-            case .lightningMainnet:
-                networkBackends[target] = GlNetworkBackend(
-                    network: target.gdkNetwork,
-                    newNotificationDelegate: self
-                )
-            default:
-                networkBackends[target] = GdkNetworkBackend(
-                    network: target.gdkNetwork,
-                    popupResolver: popupResolver,
-                    hwResolver: HWResolver(),
-                    hwProtocol: hwProtocol,
-                    hwInterfaceResolver: hwInterfaceResolver,
-                    newNotificationDelegate: self
-                )
+        $networkBackends.withLock { stored in
+            for target in targets where stored[target] == nil {
+                switch target {
+                case .lwkMainnet, .lwkTestnet:
+                    let datadir = Gdk.shared.config.datadir ?? URL.applicationSupportDirectory.path()
+                    stored[target] = LwkNetworkBackend(
+                        dataDir: datadir,
+                        network: target.gdkNetwork,
+                        newNotificationDelegate: self
+                    )
+                case .lightningMainnet:
+                    stored[target] = GlNetworkBackend(
+                        network: target.gdkNetwork,
+                        newNotificationDelegate: self
+                    )
+                default:
+                    stored[target] = GdkNetworkBackend(
+                        network: target.gdkNetwork,
+                        popupResolver: popupResolver,
+                        hwResolver: HWResolver(),
+                        hwProtocol: hwProtocol,
+                        hwInterfaceResolver: hwInterfaceResolver,
+                        newNotificationDelegate: self
+                    )
+                }
             }
         }
     }

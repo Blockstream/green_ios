@@ -69,9 +69,12 @@ extension WalletManager {
     }
 
     public func loginLwkBoltz(boltzCredentials: Credentials, xpubHashId: String) {
-        deferredLwkLoginTask?.cancel()
-        deferredLwkLoginTask = Task(priority: .high) { [weak lwkBoltzBackend] in
-            _ = try await lwkBoltzBackend?.loginUser(boltzCredentials, xpubHashId: xpubHashId)
+        let backend = lwkBoltzBackend
+        $deferredLwkLoginTask.withLock { task in
+            task?.cancel()
+            task = Task(priority: .high) { [weak backend] in
+                _ = try await backend?.loginUser(boltzCredentials, xpubHashId: xpubHashId)
+            }
         }
     }
 
@@ -91,7 +94,7 @@ extension WalletManager {
             credentials: credentials,
             parentXpub: parentXpub
         )
-        networkErrors.removeAll()
+        $networkErrors.withLock { $0.removeAll() }
         let outcomes: [(NetworkId, Result<LoginUserResult?, Error>)] = await withTaskGroup(
             of: (NetworkId, Result<LoginUserResult?, Error>).self
         ) { group in
@@ -124,7 +127,8 @@ extension WalletManager {
         for (networkId, outcome) in outcomes {
             switch outcome {
             case .success(let res):   loginUserDatas[networkId] = res
-            case .failure(let error): networkErrors[networkId] = error
+            case .failure(let error):
+                $networkErrors.withLock { $0[networkId] = error }
             }
         }
         let loggedBackends = networkBackends.filter { $0.value.isLoggedIn }

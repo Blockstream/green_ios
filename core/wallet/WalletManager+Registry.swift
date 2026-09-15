@@ -27,10 +27,14 @@ extension WalletManager {
     }
 
     public func refreshRegistryIfNeeded() async throws {
-        let interval = CFAbsoluteTimeGetCurrent() - (updatedRegistryAt ?? .zero)
-        if updatedRegistryAt == nil || interval > 120 {
+        let shouldRefresh = $updatedRegistryAt.withLock { stored -> Bool in
+            let interval = CFAbsoluteTimeGetCurrent() - (stored ?? .zero)
+            guard stored == nil || interval > 120 else { return false }
+            stored = CFAbsoluteTimeGetCurrent()
+            return true
+        }
+        if shouldRefresh {
             registry.refresh(provider: self)
-            updatedRegistryAt = CFAbsoluteTimeGetCurrent()
             newNotificationDelegate?
                 .didReceive(event: .refreshAssets, networkId: .electrumLiquid)
         }

@@ -210,14 +210,14 @@ class ConnectViewModel: NSObject {
         current.hwDevice = hwWm.hwDevice
         let loggedGdkBackends = hwWm.loggedInGdkNetworkBackends
         for (networkId, backend) in loggedGdkBackends {
-            if let old = current.networkBackends[networkId], old !== backend {
+            if let old = current.networkBackendOrNil(networkId), old !== backend {
                 try? await old.disconnect()
             }
-            hwWm.networkBackends.removeValue(forKey: networkId)
+            _ = hwWm.removeNetworkBackend(for: networkId)
             backend.newNotificationDelegate = current
             backend.popupResolver = current.popupResolver ?? hwWm.popupResolver
             backend.hwInterfaceResolver = current.hwInterfaceResolver ?? hwWm.hwInterfaceResolver
-            current.networkBackends[networkId] = backend
+            current.setNetworkBackend(backend, for: networkId)
         }
         current.hwProtocol = hwWm.hwProtocol
         await hwWm.disconnect()
