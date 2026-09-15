@@ -38,7 +38,7 @@ public class LwkAccountBackend: AccountBackend {
         // Hand out addresses past the wallet's first-unused index, but stay
         // within the BIP44 gap limit so we don't generate addresses the wallet won't scan.
         var reservedIndex = 0
-        _nextAddressIndex.mutate { nextIndex in
+        $nextAddressIndex.withLock { nextIndex in
             if nextIndex < firstUnusedIndex || nextIndex - firstUnusedIndex >= Self.GAP_LIMIT {
                 nextIndex = firstUnusedIndex
             }
@@ -82,7 +82,7 @@ public class LwkAccountBackend: AccountBackend {
             }
             return tx
         }
-        _txs.mutate { cache in
+        $txs.withLock { cache in
             for tx in transactions {
                 if let txHash = tx.hash {
                     cache[txHash] = tx

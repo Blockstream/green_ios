@@ -51,16 +51,16 @@ public final class GdkAccountBackend: AccountBackend {
 
     public func removeCachedTransaction(hash: String?) {
         guard let hash, !hash.isEmpty else { return }
-        _txs.mutate { $0.removeValue(forKey: hash) }
+        $txs.withLock { $0.removeValue(forKey: hash) }
     }
 
     public func getTransactions(params: GetTransactionsParams) async throws -> Transactions {
         let res = try await session.transactions(params)
-        _txs.mutate { cache in
+        $txs.withLock { cache in
             // Reconciliate mempool transaction in cache
             if params.first == 0 {
                 let txHashes = res.list.map { $0.hash }
-                for hash in cache.keys {
+                for hash in Array(cache.keys) {
                     if let tx = cache[hash],
                        tx.blockHeight == 0,
                        !txHashes.contains(hash) {

@@ -41,7 +41,7 @@ public final class GlAccountBackend: AccountBackend {
 
     public func getTransactions(params: GetTransactionsParams) async throws -> Transactions {
         let res = try await session.transactions(params)
-        _txs.mutate { cache in
+        $txs.withLock { cache in
             for tx in res.list {
                 if let paymentPreimage = tx.paymentPreimage {
                     cache[paymentPreimage] = tx
