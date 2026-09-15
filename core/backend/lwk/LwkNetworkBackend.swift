@@ -350,17 +350,20 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     public func updateAccount(_ account: Account, name: String? = nil, hidden: Bool? = nil) throws {
-        var account = account
-        account.gdkName = name ?? account.gdkName
-        account.hidden = hidden ?? account.hidden
-        let snapshot = $accounts.withLock { stored in
-            if let index = stored.firstIndex(where: { $0.id == account.id }) {
-                stored[index] = account
-            } else {
-                stored.append(account)
+        try $accounts.withLock { stored in
+            var updated = stored.first(where: { $0.id == account.id }) ?? account
+            if let name {
+                updated.gdkName = name
             }
-            return stored
+            if let hidden {
+                updated.hidden = hidden
+            }
+            if let index = stored.firstIndex(where: { $0.id == updated.id }) {
+                stored[index] = updated
+            } else {
+                stored.append(updated)
+            }
+            try self.storage().write(try stored.encoded())
         }
-        try storage().write(try snapshot.encoded())
     }
 }
