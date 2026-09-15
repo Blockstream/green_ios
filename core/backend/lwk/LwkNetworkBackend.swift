@@ -1,7 +1,6 @@
 import Foundation
 import LiquidWalletKit
-import greenaddress 
-import hw
+import greenaddress
 
 public final class LwkNetworkBackend: NetworkBackend {
 
@@ -12,27 +11,25 @@ public final class LwkNetworkBackend: NetworkBackend {
     public static let AMP_SERVER_KEYORIGIN_XPUB_MAINNET = ""
 
     public let network: GdkNetwork
-    public var accounts: [Account]
-    public var block: Block?
+    public let lwkNetwork: LiquidWalletKit.Network
+    private let dataDir: String
+    private let amp2Server: Amp2?
+    private let client: LwkNetworkClient
 
-    public var isConnected = false
-    public var isLoggedIn = false
-    public var isWatchOnly = false
-    public var authenticationRequired = false
+    @ThreadSafe public private(set) var accounts: [Account] = []
+    @ThreadSafe public private(set) var block: Block?
+    @ThreadSafe public private(set) var isConnected = false
+    @ThreadSafe public private(set) var isLoggedIn = false
+
+    @ThreadSafe private var accountBackends = [String: AccountBackend]()
+    @ThreadSafe private var signer: Signer?
+    @ThreadSafe private var tipTask: Task<Void, Never>?
+
     public var logged: Bool { isLoggedIn }
     public var gdkNetwork: GdkNetwork { network }
     public var networkId: NetworkId { network.networkId }
     public var networkType: NetworkId { network.networkId }
     public weak var newNotificationDelegate: NewNotificationDelegate?
-    private var accountBackends = [String: AccountBackend]()
-
-    private let dataDir: String
-    private var signer: Signer?
-    let lwkNetwork: LiquidWalletKit.Network
-    private let client: LwkNetworkClient
-    private var tipTask: Task<Void, Never>?
-    private let isAmp = true
-    private let amp2Server: Amp2?
 
     init(
         dataDir: String,
@@ -75,10 +72,10 @@ public final class LwkNetworkBackend: NetworkBackend {
             mnemonic: Mnemonic(s: mnemonicString),
             network: lwkNetwork
         )
-        self.signer = localSigner
-        self.isLoggedIn = true
-        self.accounts = try await getAccounts()
-        print("LWK login complete for \(network.networkId)")
+        signer = localSigner
+        isLoggedIn = true
+        updateAccounts(try await getAccounts())
+        logger.info("LWK login complete for \(self.network.networkId.network)")
         blockHeaderPolling()
         try await syncSwallowing()
     }
@@ -105,71 +102,72 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     private func blockHeaderPolling() {
-        guard tipTask == nil else { return }
-        tipTask = Task { [weak self] in
-            while !Task.isCancelled {
-                guard let self = self else { break }
+        $tipTask.withLock { task in
+            guard task == nil else { return }
+            task = Task { [weak self] in
+                while !Task.isCancelled {
+                    guard let self = self else { break }
 
-                do {
-                    let header = try await self.client.tip()
+                    do {
+                        let header = try await self.client.tip()
 
-                    // Emulating updateBlock logic safely inside main target loop properties
-                    let block = Block(
-                        hash: header.blockHash(),
-                        height: header.height(),
-                        timestamp: Int64(header.time())
-                    )
-                    print("Update block \(block)")
-                    if self.block?.height != block.height {
-                        self.block = block
-                        self.newNotificationDelegate?
-                            .didReceive(
-                                event: .newBlock(block: block),
-                                networkId: self.networkId
-                            )
+                        // Emulating updateBlock logic safely inside main target loop properties
+                        let block = Block(
+                            hash: header.blockHash(),
+                            height: header.height(),
+                            timestamp: Int64(header.time())
+                        )
+                        print("Update block \(block)")
+                        let didUpdate = $block.withLock { current -> Bool in
+                            guard current?.height != block.height else { return false }
+                            current = block
+                            return true
+                        }
+                        if didUpdate {
+                            self.newNotificationDelegate?
+                                .didReceive(
+                                    event: .newBlock(block: block),
+                                    networkId: self.networkId
+                                )
+                        }
+                        try await self.scanBlockchain()
+                    } catch is CancellationError {
+                        break
+                    } catch {
+                        print("LWK tip poll failed: \(error.localizedDescription)")
                     }
-                    try await self.scanBlockchain()
-                } catch is CancellationError {
-                    break
-                } catch {
-                    print("LWK tip poll failed: \(error.localizedDescription)")
-                }
 
-                do {
-                    try await Task.sleep(nanoseconds: Self.TIP_POLL_INTERVAL_MS * 1_000_000)
-                } catch {
-                    break
+                    do {
+                        try await Task.sleep(nanoseconds: Self.TIP_POLL_INTERVAL_MS * 1_000_000)
+                    } catch {
+                        break
+                    }
                 }
             }
         }
     }
 
     private func scanBlockchain() async throws {
-        // Gathering backends safely via native iteration structures
-        // Note: accountBackends tracking maps via custom ThreadSafeDictionary built in NetworkBackend
-        for account in accounts {
-            let backend = try accountBackend(account)
-            if let lwkBackend = backend as? LwkAccountBackend {
-                if let update = try await client.fullScanToIndex(wollet: lwkBackend.wollet) {
-                    print(
-                        "Update for \(account.id) : \(try update.serialize().toHex())"
-                    )
-                    try lwkBackend.wollet.applyUpdate(update: update)
-                    if !update.onlyTip() {
-                        newNotificationDelegate?
-                            .didReceive(
-                                event:
-                                        .newTransaction(
-                                            transaction: TransactionEvent(
-                                                txHash: nil,
-                                                type: nil,
-                                                subAccounts: nil,
-                                                satoshi: nil
-                                            )
-                                        ),
-                                networkId: networkId
-                            )
-                    }
+        for lwkBackend in lwkAccountBackends() {
+            if let update = try await client.fullScanToIndex(wollet: lwkBackend.wollet) {
+                print(
+                    "Update for \(lwkBackend.account.id) : \(try update.serialize().toHex())"
+                )
+                try lwkBackend.wollet.applyUpdate(update: update)
+                if !update.onlyTip() {
+                    newNotificationDelegate?
+                        .didReceive(
+                            event:
+                                    .newTransaction(
+                                        transaction: TransactionEvent(
+                                            txHash: nil,
+                                            type: nil,
+                                            subAccounts: nil,
+                                            satoshi: nil
+                                        )
+                                    ),
+                            networkId: networkId
+                        )
                 }
             }
         }
@@ -186,12 +184,16 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     public func accountBackend(_ account: Account) throws -> AccountBackend {
-        if let accountBackend = accountBackends[account.id] {
-            return accountBackend
-        } else {
-            let accountBackend = try createAccountBackend(account: account)
-            accountBackends[account.id] = accountBackend
-            return accountBackend
+        if let existing = $accountBackends.withLock({ $0[account.id] }) {
+            return existing
+        }
+        let created = try createAccountBackend(account: account)
+        return $accountBackends.withLock { stored in
+            if let existing = stored[account.id] {
+                return existing
+            }
+            stored[account.id] = created
+            return created
         }
     }
 
@@ -238,12 +240,10 @@ public final class LwkNetworkBackend: NetworkBackend {
         guard let amp2Server else {
             throw GaError.GenericError("Invalid amp2 server")
         }
+
         let amp2Descriptor = try amp2Descriptor()
-        var wId: String?
-        if params.type == AccountType.amp2Account {
-            wId = try amp2Server.registerWallet(desc: amp2Descriptor)
-            logger.info("Registered AMP2 wallet \(wId ?? "")")
-        }
+        let wId = try amp2Server.registerWallet(desc: amp2Descriptor)
+        logger.info("Registered AMP2 wallet \(wId)")
         let account = Account(
             gdkName: params.name,
             pointer: try lwkPointer(type: params.type),
@@ -251,16 +251,15 @@ public final class LwkNetworkBackend: NetworkBackend {
             type: params.type,
             coreDescriptors: [amp2Descriptor.descriptor().description],
             networkInjected: network)
-        try await updateAccount(account: account)
+        try updateAccount(account)
         let accountBackend = try createAccountBackend(account: account)
-        accounts = [account]
-        accountBackends[account.id] = accountBackend
+        $accountBackends.withLock { $0[account.id] = accountBackend }
         return account
     }
 
     public func createAccountBackend(account: Account) throws -> AccountBackend {
         guard let signer, account.type == .amp2Account, let descriptor = account.coreDescriptors?.first else {
-           throw GaError.GenericError("Invalid wallet or signer")
+            throw GaError.GenericError("Invalid wallet or signer")
         }
         let datadir = "\(dataDir)/lwk/\(network.network)/0"
         let wolletBuilder = WolletBuilder(
@@ -301,9 +300,13 @@ public final class LwkNetworkBackend: NetworkBackend {
         isConnected = false
         isLoggedIn = false
         signer = nil
-        accountBackends.removeAll()
-        tipTask?.cancel()
-        tipTask = nil
+        block = nil
+        updateAccounts([])
+        $accountBackends.withLock { $0.removeAll() }
+        $tipTask.withLock { task in
+            task?.cancel()
+            task = nil
+        }
     }
 
     public func isPolicyAsset(assetId: String?) -> Bool {
@@ -322,25 +325,46 @@ public final class LwkNetworkBackend: NetworkBackend {
         throw GaError.GenericError("Not implemented")
     }
 
+    private func lwkAccountBackends() -> [LwkAccountBackend] {
+        cachedAccounts().compactMap { account in
+            try? accountBackend(account) as? LwkAccountBackend
+        }
+    }
+
     public func getAccounts(refresh: Bool) async throws -> [Account] {
         guard isLoggedIn else { return [] }
-        return accounts
+        return cachedAccounts()
     }
 
     public func getAccount(account: Account) async throws -> Account {
-        accounts.filter { $0.id == account.id }.first!
+        guard let found = $accounts.withLock({ stored in
+            stored.first(where: { $0.id == account.id })
+        }) else {
+            throw GaError.GenericError("Account not found")
+        }
+        return found
     }
 
-    public func updateAccount(account: Account, name: String? = nil, hidden: Bool? = nil) async throws {
+    private func cachedAccounts() -> [Account] {
+        $accounts.withLock { $0 }
+    }
+
+    private func updateAccounts(_ newAccounts: [Account]) {
+        $accounts.withLock { $0 = newAccounts }
+    }
+
+    public func updateAccount(_ account: Account, name: String? = nil, hidden: Bool? = nil) throws {
         var account = account
         account.gdkName = name ?? account.gdkName
         account.hidden = hidden ?? account.hidden
-        let storage = try storage()
-        if let index = accounts.firstIndex(where: { $0.id == account.id }) {
-            accounts[index] = account
-        } else {
-            accounts.append(account)
+        let snapshot = $accounts.withLock { stored in
+            if let index = stored.firstIndex(where: { $0.id == account.id }) {
+                stored[index] = account
+            } else {
+                stored.append(account)
+            }
+            return stored
         }
-        try storage.write(try accounts.encoded())
+        try storage().write(try snapshot.encoded())
     }
 }

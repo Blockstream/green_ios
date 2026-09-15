@@ -152,7 +152,7 @@ public class WalletManager {
         // Update lwk account, stored locally
         if let lwkBackend = lwkNetworkBackendOrNil(account.networkId) {
             try await lwkBackend.updateAccount(
-                account: account,
+                account,
                 name: newAccountName,
                 hidden: isHidden)
         }

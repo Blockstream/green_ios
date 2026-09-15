@@ -7,23 +7,21 @@ import hw
 public final class GlNetworkBackend: NetworkBackend {
 
     public let network: GdkNetwork
-    public private(set) var session: LightningSessionManager
+    public let account: Account
+    public let session: LightningSessionManager
+
     // Expose the synthetic Lightning account only when the Greenlight session is
     // logged in, otherwise it leaks into WalletManager.accounts for wallets that
     // never enabled Lightning (e.g. QR watch-only wallets).
-    public var accounts: [Account] { isLoggedIn ? [account] : [] }
-    public private(set) var block: Block?
+    @ThreadSafe public private(set) var block: Block?
+    @ThreadSafe private var accountBackends = [String: AccountBackend]()
+    public weak var newNotificationDelegate: NewNotificationDelegate?
 
     public var isConnected: Bool { session.connected }
     public var isLoggedIn: Bool { session.logged }
-    public var isWatchOnly = false
-    public var authenticationRequired = false
     public var gdkNetwork: GdkNetwork { network }
     public var networkId: NetworkId { network.networkId }
-
-    public let account: Account
-    private var accountBackends = [String: AccountBackend]()
-    public weak var newNotificationDelegate: NewNotificationDelegate?
+    public var accounts: [Account] { isLoggedIn ? [account] : [] }
 
     public init(
         network: GdkNetwork,
@@ -47,12 +45,16 @@ public final class GlNetworkBackend: NetworkBackend {
     }
 
     public func accountBackend(_ account: Account) -> AccountBackend {
-        if let accountBackend = accountBackends[account.id] {
-            return accountBackend
-        } else {
-            let accountBackend = createAccountBackend(account: account)
-            accountBackends[account.id] = accountBackend
-            return accountBackend
+        if let existing = $accountBackends.withLock({ $0[account.id] }) {
+            return existing
+        }
+        let created = createAccountBackend(account: account)
+        return $accountBackends.withLock { stored in
+            if let existing = stored[account.id] {
+                return existing
+            }
+            stored[account.id] = created
+            return created
         }
     }
 
@@ -89,6 +91,7 @@ public final class GlNetworkBackend: NetworkBackend {
 
     public func disconnect() async throws {
         await session.disconnect()
+        accountBackends = [:]
     }
 
     public func broadcastTransaction(broadcastTransaction: BroadcastTransactionParams) async throws -> SendTransactionSuccess {

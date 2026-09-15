@@ -6,19 +6,27 @@ import hw
 public final class GdkNetworkBackend: NetworkBackend {
 
     public let network: GdkNetwork
-    public var accounts: [Account]
-    public var block: Block?
     public private(set) var session: SessionManager
 
-    public var isConnected = false
-    public var isLoggedIn = false
-    public var isWatchOnly = false
-    public var authenticationRequired = false
+
+    @ThreadSafe public private(set) var accounts: [Account] = []
+    @ThreadSafe public private(set) var block: Block?
+    @ThreadSafe public private(set) var isConnected = false
+    @ThreadSafe public private(set) var isLoggedIn = false
+    @ThreadSafe public private(set) var isWatchOnly = false
+    @ThreadSafe public private(set) var twoFactorConfig: TwoFactorConfig?
+    @ThreadSafe public private(set) var settings: Settings?
+    @ThreadSafe private var accountBackends = [String: AccountBackend]()
+    /// Disable notification handling until all networks are initialized
+    @ThreadSafe var disableNotificationHandling = true
+
+    private let blockDebouncer = NotificationDebouncer(interval: .milliseconds(300))
+    private let transactionDebouncer = NotificationDebouncer(interval: .milliseconds(300))
+
     public var logged: Bool { isLoggedIn }
     public var gdkNetwork: GdkNetwork { network }
     public var networkId: NetworkId { network.networkId }
     public var networkType: NetworkId { network.networkId }
-    private var accountBackends = [String: AccountBackend]()
     public weak var newNotificationDelegate: NewNotificationDelegate?
     public weak var popupResolver: PopupResolverDelegate?
     public var hwResolver: HwResolverDelegate?
@@ -28,15 +36,6 @@ public final class GdkNetworkBackend: NetworkBackend {
             session.hwProtocol = hwProtocol
         }
     }
-    //  Disable notification handling until all networks are initialized
-    var disableNotificationHandling = false
-
-    private let blockDebouncer = NotificationDebouncer(interval: .milliseconds(300))
-    private let transactionDebouncer = NotificationDebouncer(interval: .milliseconds(300))
-
-    public var twoFactorConfig: TwoFactorConfig?
-    public var settings: Settings?
-
 
     public init(
         network: GdkNetwork,
@@ -53,7 +52,6 @@ public final class GdkNetworkBackend: NetworkBackend {
         self.hwProtocol = hwProtocol
         self.hwInterfaceResolver = hwInterfaceResolver
         self.newNotificationDelegate = newNotificationDelegate
-        self.disableNotificationHandling = true
         self.session = SessionManager(network.networkId)
         self.session.newNotificationDelegate = self
         self.setupSession()
@@ -120,7 +118,7 @@ public final class GdkNetworkBackend: NetworkBackend {
         Task { [weak self] in
             guard let self else { return }
             self.block = block
-            for accountBackend in self.accountBackends.values {
+            for accountBackend in self.cachedAccountBackends() {
                 let pendingTxs = self.pendingTransactions(block: block, accountBackend: accountBackend)
                 if !pendingTxs.isEmpty {
                     try? await self.syncTransactions(
@@ -145,7 +143,7 @@ public final class GdkNetworkBackend: NetworkBackend {
         Task { [weak self] in
             guard let self else { return }
             if !subaccounts.isEmpty {
-                for accountBackend in self.accountBackends.values {
+                for accountBackend in self.cachedAccountBackends() {
                     let pointer = accountBackend.account.pointer
                     guard subaccounts.contains(pointer) else { continue }
                     try? await self.syncTransactions(
@@ -168,13 +166,21 @@ public final class GdkNetworkBackend: NetworkBackend {
         return pendingTxs
     }
 
+    private func cachedAccountBackends() -> [AccountBackend] {
+        $accountBackends.withLock { Array($0.values) }
+    }
+
     public func accountBackend(_ account: Account) -> AccountBackend {
-        if let accountBackend = accountBackends[account.id] {
-            return accountBackend
-        } else {
-            let accountBackend = createAccountBackend(account: account)
-            accountBackends[account.id] = accountBackend
-            return accountBackend
+        if let existing = $accountBackends.withLock({ $0[account.id] }) {
+            return existing
+        }
+        let created = createAccountBackend(account: account)
+        return $accountBackends.withLock { stored in
+            if let existing = stored[account.id] {
+                return existing
+            }
+            stored[account.id] = created
+            return created
         }
     }
 
@@ -212,13 +218,22 @@ public final class GdkNetworkBackend: NetworkBackend {
     }
 
     public func connect(params: ConnectionParams) async throws {
-        guard !isConnected else { return }
-        try await session.connect(network: self.gdkNetwork.network)
-        // SessionManager.disconnect() clears resolvers and swaps in a fresh
-        // GDKSession; re-wire so a disconnected backend instance stays reusable.
-        setupSession()
-        isConnected = true
-        AnalyticsManager.shared.setupSession(session: session.session)
+        let shouldConnect = $isConnected.withLock { connected -> Bool in
+            if connected { return false }
+            connected = true
+            return true
+        }
+        guard shouldConnect else { return }
+        do {
+            try await session.connect(network: self.gdkNetwork.network)
+            // SessionManager.disconnect() clears resolvers and swaps in a fresh
+            // GDKSession; re-wire so a disconnected backend instance stays reusable.
+            setupSession()
+            AnalyticsManager.shared.setupSession(session: session.session)
+        } catch {
+            isConnected = false
+            throw error
+        }
     }
 
     public func isAddressValid(address: String) async throws -> Bool {
@@ -233,31 +248,51 @@ public final class GdkNetworkBackend: NetworkBackend {
         return res.isValid
     }
 
+    private func updateAccounts(_ newAccounts: [Account]) {
+        $accounts.withLock { $0 = newAccounts }
+    }
+
+    private func updateAccount(_ account: Account) {
+        $accounts.withLock { stored in
+            if let index = stored.firstIndex(where: { $0.id == account.id }) {
+                stored[index] = account
+            } else {
+                stored.append(account)
+            }
+        }
+    }
+
     public func getAccounts(refresh: Bool) async throws -> [Account] {
         let res = try await session.subaccounts(refresh)
-        accounts = res
+        updateAccounts(res)
         return res
 
     }
 
     public func getAccount(account: Account) async throws -> Account {
         let res = try await session.subaccount(account.pointer)
-        if let index = accounts.firstIndex(where: { $0.id == res.id }) {
-            accounts[index] = res
-        } else {
-            accounts += [res]
-        }
+        updateAccount(res)
         return res
     }
 
     public func disconnect() async throws {
+        disableNotificationHandling = true
         try await session.disconnect()
         isLoggedIn = false
         isConnected = false
+        isWatchOnly = false
+        block = nil
+        twoFactorConfig = nil
+        settings = nil
+        updateAccounts([])
+        $accountBackends.withLock { $0.removeAll() }
     }
 
     public func createAccount(params: CreateSubaccountParams) async throws -> Account {
-        try await session.createSubaccount(params)
+        let res = try await session.createSubaccount(params)
+        updateAccount(res)
+        return res
+
     }
 
     public func broadcastTransaction(broadcastTransaction: BroadcastTransactionParams) async throws -> SendTransactionSuccess {
@@ -451,6 +486,7 @@ public final class GdkNetworkBackend: NetworkBackend {
             )
         }
     }
+
     public func updateAccount(account: Account, name: String? = nil, hidden: Bool? = nil) async throws {
         let accountBackend = accountBackend(
             account
@@ -459,6 +495,9 @@ public final class GdkNetworkBackend: NetworkBackend {
             name: name ?? account.name,
             hidden: hidden ?? account.hidden
         )
+        if let updated = accountBackend?.account {
+            updateAccount(updated)
+        }
     }
 
     public func loadSettings() async throws {
