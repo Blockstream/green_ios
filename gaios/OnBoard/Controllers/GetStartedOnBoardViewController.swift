@@ -96,35 +96,32 @@ class GetStartedOnBoardViewController: UIViewController {
 
     func loadNavigationBtns() {
         let settingsBtn = UIButton(type: .system)
+        settingsBtn.translatesAutoresizingMaskIntoConstraints = false
+        settingsBtn.setImage(UIImage(resource: .icGearSixLight), for: .normal)
         settingsBtn.accessibilityIdentifier = AccessibilityIds.GetStartedOnBoardScreen.btnOptionsMenu
-        settingsBtn.contentEdgeInsets = UIEdgeInsets(top: 7.0, left: 7.0, bottom: 7.0, right: 7.0)
-        settingsBtn.setImage(UIImage(named: "ic_nav_disclose"), for: .normal)
+        settingsBtn.accessibilityLabel = "id_app_settings".localized
+        settingsBtn.tintColor = .white
+        settingsBtn.layer.cornerRadius = 22
+        settingsBtn.layer.borderWidth = 1
+        settingsBtn.layer.borderColor = UIColor.gGrayCardBorder().cgColor
+        settingsBtn.backgroundColor = .gGrayCard()
         settingsBtn.addTarget(self, action: #selector(settingsBtnTapped), for: .touchUpInside)
-        navigationItem.rightBarButtonItems = [UIBarButtonItem(customView: settingsBtn)]
+
+        NSLayoutConstraint.activate([
+            settingsBtn.widthAnchor.constraint(equalToConstant: 44),
+            settingsBtn.heightAnchor.constraint(equalToConstant: 44)
+        ])
+
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: settingsBtn)
     }
+
     @objc func settingsBtnTapped() {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogListViewController") as? DialogListViewController {
-            vc.delegate = self
-            vc.viewModel = DialogListViewModel(title: "Options".localized, type: .walletListPrefs, items: WalletListPrefs.getItems())
-            vc.modalPresentationStyle = .overFullScreen
-            present(vc, animated: false, completion: nil)
-        }
-    }
-    func onAbout() {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogAboutViewController") as? DialogAboutViewController {
-            vc.modalPresentationStyle = .overFullScreen
-            vc.delegate = self
-            present(vc, animated: false, completion: nil)
-        }
-    }
-    func onAppSettings() {
         let storyboard = UIStoryboard(name: "AppSettings", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "AppSettingsViewController") as? AppSettingsViewController {
             navigationController?.pushViewController(vc, animated: true)
         }
     }
+
     @objc func onTap(_ gesture: UITapGestureRecognizer) {
         guard let text = labelAgree.text else { return }
         let rangeTerms = (text.lowercased() as NSString).range(of: strTerms.lowercased())
@@ -188,31 +185,6 @@ extension GetStartedOnBoardViewController: DialogCountlyViewControllerDelegate {
             if let actionToButton = actionToButton {
                 tryNext(actionToButton)
             }
-        }
-    }
-}
-extension GetStartedOnBoardViewController: DialogAboutViewControllerDelegate {
-    func openContactUs() {
-        presentContactUsViewController(request: ZendeskErrorRequest(shareLogs: false))
-    }
-}
-
-extension GetStartedOnBoardViewController: DialogListViewControllerDelegate {
-    func didSwitchAtIndex(index: Int, isOn: Bool, type: DialogType) {}
-
-    func didSelectIndex(_ index: Int, with type: DialogType) {
-        switch type {
-        case .walletListPrefs:
-            switch index {
-            case 0:
-                onAppSettings()
-            case 1:
-                onAbout()
-            default:
-                break
-            }
-        default:
-            break
         }
     }
 }

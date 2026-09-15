@@ -147,7 +147,7 @@ extension TabSettingsVC: UITableViewDelegate, UITableViewDataSource {
         guard let coordinator = settingsCoordinator else { return }
         let item = viewModel.settings[indexPath.section].items[indexPath.row]
         switch item {
-        case .header, .version:
+        case .header:
             return
         case .support:
             coordinator.navigate(to: .contactSupport(ZendeskErrorRequest(shareLogs: false)))
@@ -182,6 +182,8 @@ extension TabSettingsVC: UITableViewDelegate, UITableViewDataSource {
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                 }
             }
+        case .version:
+            coordinator.navigate(to: .version)
         case .archievedAccounts:
             coordinator.navigate(to: .archivedAccounts)
         case .watchOnly:

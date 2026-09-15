@@ -2,6 +2,7 @@ import Foundation
 import core
 import UIKit
 
+@MainActor
 protocol DialogAboutViewControllerDelegate: AnyObject {
     func openContactUs()
 }

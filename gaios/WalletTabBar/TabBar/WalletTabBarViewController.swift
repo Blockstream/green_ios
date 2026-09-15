@@ -227,26 +227,9 @@ extension WalletTabBarViewController: DrawerNetworkSelectionDelegate {
     func didSelectSettings() {
         let storyboard = UIStoryboard(name: "AppSettings", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "AppSettingsViewController") as? AppSettingsViewController {
-            self.navigationController?.pushViewController(viewController: vc, animated: false) {
-            }
+            self.navigationController?.pushViewController(viewController: vc, animated: false, completion: nil)
         }
         self.presentedViewController?.dismiss(animated: true)
     }
 
-    func didSelectAbout() {
-        self.presentedViewController?.dismiss(animated: true, completion: {
-            let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-            if let vc = storyboard.instantiateViewController(withIdentifier: "DialogAboutViewController") as? DialogAboutViewController {
-                vc.modalPresentationStyle = .overFullScreen
-                vc.delegate = self
-                self.present(vc, animated: false, completion: nil)
-            }
-        })
-    }
-}
-
-extension WalletTabBarViewController: DialogAboutViewControllerDelegate {
-    func openContactUs() {
-        presentContactUsViewController(request: ZendeskErrorRequest(shareLogs: false))
-    }
 }

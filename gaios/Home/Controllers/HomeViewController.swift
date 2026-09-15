@@ -30,6 +30,7 @@ class HomeViewController: UIViewController {
 
         setContent()
         setStyle()
+        setNavigationBarItems()
 
         ["WalletListCell", "AlertCardCell", "PriceChartCell"].forEach {
             tableView.register(UINib(nibName: $0, bundle: nil), forCellReuseIdentifier: $0)
@@ -39,13 +40,13 @@ class HomeViewController: UIViewController {
         AnalyticsManager.shared.delegate = self
         AnalyticsManager.shared.recordView(.home)
         AnalyticsManager.shared.appLoadingFinished()
-        loadNavigationBtns()
         view.accessibilityIdentifier = AccessibilityIds.HomeScreen.view
         btnNewWallet.accessibilityIdentifier = AccessibilityIds.HomeScreen.btnSetUpNewWallet
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+
         Task { [weak self] in
             guard let self else { return }
             await self.priceChartViewModel.load()
@@ -85,12 +86,41 @@ class HomeViewController: UIViewController {
         newWalletView.setStyle(CardStyle.defaultStyle)
     }
 
-    func loadNavigationBtns() {
+    func setNavigationBarItems() {
         let settingsBtn = UIButton(type: .system)
-        settingsBtn.contentEdgeInsets = UIEdgeInsets(top: 7.0, left: 7.0, bottom: 7.0, right: 7.0)
-        settingsBtn.setImage(UIImage(named: "ic_nav_disclose"), for: .normal)
+        settingsBtn.translatesAutoresizingMaskIntoConstraints = false
+        settingsBtn.setImage(UIImage(resource: .icGearSixLight), for: .normal)
+        settingsBtn.accessibilityIdentifier = AccessibilityIds.HomeScreen.btnAppSettings
+        settingsBtn.accessibilityLabel = "id_app_settings".localized
+        settingsBtn.tintColor = .white
+        settingsBtn.layer.cornerRadius = 22
+        settingsBtn.layer.borderWidth = 1
+        settingsBtn.layer.borderColor = UIColor.gGrayCardBorder().cgColor
+        settingsBtn.backgroundColor = .gGrayCard()
         settingsBtn.addTarget(self, action: #selector(settingsBtnTapped), for: .touchUpInside)
-        navigationItem.rightBarButtonItems = [UIBarButtonItem(customView: settingsBtn)]
+
+        NSLayoutConstraint.activate([
+            settingsBtn.widthAnchor.constraint(equalToConstant: 44),
+            settingsBtn.heightAnchor.constraint(equalToConstant: 44)
+        ])
+
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: settingsBtn)
+
+        guard let logoImage = UIImage(named: "ic_logo_blockstream") else { return }
+
+        let logo = UIImageView(image: logoImage)
+        logo.translatesAutoresizingMaskIntoConstraints = false
+        logo.contentMode = .scaleAspectFit
+
+        let targetHeight = logoImage.size.height
+        let aspectRatio = logoImage.size.width / logoImage.size.height
+
+        NSLayoutConstraint.activate([
+            logo.heightAnchor.constraint(equalToConstant: targetHeight),
+            logo.widthAnchor.constraint(equalTo: logo.heightAnchor, multiplier: aspectRatio)
+        ])
+
+        navigationItem.leftBarButtonItem = UIBarButtonItem(customView: logo)
     }
 
     func remoteAlertDismiss() {
@@ -165,28 +195,10 @@ class HomeViewController: UIViewController {
             self.tableView.reloadData()
         }
     }
-
-    func onAbout() {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogAboutViewController") as? DialogAboutViewController {
-            vc.modalPresentationStyle = .overFullScreen
-            vc.delegate = self
-            present(vc, animated: false, completion: nil)
-        }
-    }
-    func onAppSettings() {
+    @objc private func settingsBtnTapped() {
         let storyboard = UIStoryboard(name: "AppSettings", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "AppSettingsViewController") as? AppSettingsViewController {
             navigationController?.pushViewController(vc, animated: true)
-        }
-    }
-    @objc func settingsBtnTapped() {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogListViewController") as? DialogListViewController {
-            vc.delegate = self
-            vc.viewModel = DialogListViewModel(title: "Options".localized, type: .walletListPrefs, items: WalletListPrefs.getItems())
-            vc.modalPresentationStyle = .overFullScreen
-            present(vc, animated: false, completion: nil)
         }
     }
     @IBAction func btnNewWallet(_ sender: Any) {
@@ -392,8 +404,6 @@ extension HomeViewController: UITableViewDelegate, UITableViewDataSource {
             return nil
         }
     }
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-    }
 }
 
 extension HomeViewController {
@@ -410,8 +420,8 @@ extension HomeViewController {
         section.addSubview(title)
         NSLayoutConstraint.activate([
             title.centerYAnchor.constraint(equalTo: section.centerYAnchor, constant: 10.0),
-            title.leadingAnchor.constraint(equalTo: section.leadingAnchor, constant: 25),
-            title.trailingAnchor.constraint(equalTo: section.trailingAnchor, constant: -25)
+            title.leadingAnchor.constraint(equalTo: section.leadingAnchor, constant: 24),
+            title.trailingAnchor.constraint(equalTo: section.trailingAnchor, constant: -24)
         ])
         return section
     }
@@ -463,32 +473,5 @@ extension HomeViewController: DialogRenameViewControllerDelegate, DialogDeleteVi
             }
         }
     }
-    func didCancel() {
-    }
-}
-
-extension HomeViewController: DialogAboutViewControllerDelegate {
-    func openContactUs() {
-        presentContactUsViewController(request: ZendeskErrorRequest(shareLogs: false))
-    }
-}
-
-extension HomeViewController: DialogListViewControllerDelegate {
-    func didSwitchAtIndex(index: Int, isOn: Bool, type: DialogType) {}
-
-    func didSelectIndex(_ index: Int, with type: DialogType) {
-        switch type {
-        case .walletListPrefs:
-            switch index {
-            case 0:
-                onAppSettings()
-            case 1:
-                onAbout()
-            default:
-                break
-            }
-        default:
-            break
-        }
-    }
+    func didCancel() {}
 }

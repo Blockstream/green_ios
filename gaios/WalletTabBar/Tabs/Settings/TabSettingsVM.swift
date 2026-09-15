@@ -77,6 +77,7 @@ class TabSettingsVM: TabViewModel {
         case .version:
             return gaios.TabSettingsCellModel(
                 title: SettingsItem.version.string,
+                icon: UIImage(named: "rightArrow"),
                 subtitle: Common.versionNumber,
                 type: .version)
         case .supportID:

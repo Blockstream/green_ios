@@ -6,17 +6,16 @@ protocol DrawerNetworkSelectionDelegate: AnyObject {
     func didSelectWallet(wallet: Wallet)
     func didSelectAddWallet()
     func didSelectSettings()
-    func didSelectAbout()
 }
 
 class DrawerNetworkSelectionViewController: UIViewController {
 
+    @IBOutlet weak var navigationBar: UINavigationBar!
+    @IBOutlet weak var leftNavigationBarButton: UIBarButtonItem!
     @IBOutlet weak var tableView: UITableView!
-    @IBOutlet weak var btnSettings: UIButton!
     @IBOutlet weak var newWalletView: UIView!
     @IBOutlet weak var lblNewWallet: UILabel!
     @IBOutlet weak var btnAddWallet: UIButton!
-    @IBOutlet weak var btnClose: UIButton!
 
     var onSelection: ((Wallet) -> Void)?
     weak var delegate: DrawerNetworkSelectionDelegate?
@@ -32,12 +31,15 @@ class DrawerNetworkSelectionViewController: UIViewController {
 
         setContent()
         setStyle()
+        setNavigationBarItems()
+
         ["WalletListCell", "PriceChartCell"].forEach {
             tableView.register(UINib(nibName: $0, bundle: nil), forCellReuseIdentifier: $0)
         }
         view.accessibilityIdentifier = AccessibilityIds.DrawerScreen.view
         btnAddWallet.accessibilityIdentifier = AccessibilityIds.DrawerScreen.btnSetUpNewWallet
-        btnClose.accessibilityIdentifier = AccessibilityIds.DrawerScreen.btnBack
+        leftNavigationBarButton.accessibilityIdentifier = AccessibilityIds.DrawerScreen.btnBack
+        leftNavigationBarButton.accessibilityLabel = "id_back".localized
         refreshPriceChart()
     }
 
@@ -67,12 +69,46 @@ class DrawerNetworkSelectionViewController: UIViewController {
     }
 
     func setStyle() {
-        if #available(iOS 15.0, *) {
-            tableView.sectionHeaderTopPadding = 0
-        }
         view.backgroundColor = UIColor.gBlackBg()
         tableView.backgroundColor = UIColor.gBlackBg()
+        tableView.sectionHeaderTopPadding = 0
         newWalletView.setStyle(CardStyle.defaultStyle)
+    }
+
+    func setNavigationBarItems() {
+        guard let barItem = navigationBar.topItem else { return }
+
+        let settingsBtn = UIButton(type: .system)
+        settingsBtn.translatesAutoresizingMaskIntoConstraints = false
+        settingsBtn.setImage(UIImage(resource: .icGearSixLight), for: .normal)
+        settingsBtn.accessibilityIdentifier = AccessibilityIds.HomeScreen.btnAppSettings
+        settingsBtn.accessibilityLabel = "id_app_settings".localized
+        settingsBtn.tintColor = .white
+        settingsBtn.layer.cornerRadius = 22
+        settingsBtn.layer.borderWidth = 1
+        settingsBtn.layer.borderColor = UIColor.gGrayCardBorder().cgColor
+        settingsBtn.backgroundColor = .gGrayCard()
+        settingsBtn.addTarget(self, action: #selector(settingsBtnTapped), for: .touchUpInside)
+
+        NSLayoutConstraint.activate([
+            settingsBtn.widthAnchor.constraint(equalToConstant: 44),
+            settingsBtn.heightAnchor.constraint(equalToConstant: 44)
+        ])
+
+        barItem.rightBarButtonItem = UIBarButtonItem(customView: settingsBtn)
+
+        if let logoImage = UIImage(named: "ic_logo_blockstream") {
+            let logo = UIImageView(image: logoImage)
+            logo.translatesAutoresizingMaskIntoConstraints = false
+            logo.contentMode = .scaleAspectFit
+
+            NSLayoutConstraint.activate([
+                logo.widthAnchor.constraint(equalToConstant: logoImage.size.width),
+                logo.heightAnchor.constraint(equalToConstant: logoImage.size.height)
+            ])
+
+            barItem.leftBarButtonItems = [leftNavigationBarButton, UIBarButtonItem(customView: logo)]
+        }
     }
 
     func getWalletFromTableView(_ indexPath: IndexPath) -> Wallet? {
@@ -104,18 +140,8 @@ class DrawerNetworkSelectionViewController: UIViewController {
         }
     }
 
-    @IBAction func btnSettings(_ sender: Any) {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogListViewController") as? DialogListViewController {
-            vc.delegate = self
-            vc.viewModel = DialogListViewModel(title: "Options".localized, type: .walletListPrefs, items: WalletListPrefs.getItems())
-            vc.modalPresentationStyle = .overFullScreen
-            present(vc, animated: false, completion: nil)
-        }
-    }
-
-    @IBAction func btnClose(_ sender: Any) {
-        dismiss(animated: true, completion: nil)
+    @IBAction func backButtonTapped(_ sender: Any) {
+        dismiss(animated: true)
     }
 
     private func refreshPriceChart() {
@@ -132,10 +158,12 @@ class DrawerNetworkSelectionViewController: UIViewController {
         refreshPriceChart()
     }
 
+    @objc private func settingsBtnTapped() {
+        delegate?.didSelectSettings()
+    }
 }
 
 extension DrawerNetworkSelectionViewController: UITableViewDataSource, UITableViewDelegate {
-
     func numberOfSections(in tableView: UITableView) -> Int {
         return HomeSection.allCases.count
     }
@@ -236,9 +264,6 @@ extension DrawerNetworkSelectionViewController: UITableViewDataSource, UITableVi
             return nil
         }
     }
-    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-
-    }
 }
 
 extension DrawerNetworkSelectionViewController {
@@ -255,8 +280,8 @@ extension DrawerNetworkSelectionViewController {
         section.addSubview(title)
         NSLayoutConstraint.activate([
             title.centerYAnchor.constraint(equalTo: section.centerYAnchor, constant: 10.0),
-            title.leadingAnchor.constraint(equalTo: section.leadingAnchor, constant: 25),
-            title.trailingAnchor.constraint(equalTo: section.trailingAnchor, constant: -25)
+            title.leadingAnchor.constraint(equalTo: section.leadingAnchor, constant: 24),
+            title.trailingAnchor.constraint(equalTo: section.trailingAnchor, constant: -24)
         ])
         return section
     }
@@ -280,25 +305,6 @@ extension DrawerNetworkSelectionViewController: UIScrollViewDelegate {
                c.wallet?.id == DrawerAnimationManager.shared.walletId {
                 DrawerAnimationManager.shared.walletId = nil
             }
-        }
-    }
-}
-extension DrawerNetworkSelectionViewController: DialogListViewControllerDelegate {
-    func didSwitchAtIndex(index: Int, isOn: Bool, type: DialogType) {}
-
-    func didSelectIndex(_ index: Int, with type: DialogType) {
-        switch type {
-        case .walletListPrefs:
-            switch index {
-            case 0:
-                delegate?.didSelectSettings()
-            case 1:
-                delegate?.didSelectAbout()
-            default:
-                break
-            }
-        default:
-            break
         }
     }
 }

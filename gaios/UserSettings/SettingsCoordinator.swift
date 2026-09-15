@@ -24,6 +24,7 @@ enum SettingsRoute {
     case autologout(DialogListViewModel)
     case rename
     case logout
+    case version
 }
 
 @MainActor
@@ -107,6 +108,11 @@ final class SettingsCoordinator {
             }
         case .rename:
             if let vc = dialogRenameViewController() {
+                vc.modalPresentationStyle = .overFullScreen
+                nav.present(vc, animated: false, completion: nil)
+            }
+        case .version:
+            if let vc = dialogAboutViewController() {
                 vc.modalPresentationStyle = .overFullScreen
                 nav.present(vc, animated: false, completion: nil)
             }
@@ -400,6 +406,16 @@ final class SettingsCoordinator {
         return nil
     }
 
+    func dialogAboutViewController() -> DialogAboutViewController? {
+        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
+        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogAboutViewController") as? DialogAboutViewController {
+            vc.modalPresentationStyle = .overFullScreen
+            vc.delegate = self
+            return vc
+        }
+        return nil
+    }
+
     func selectAutoLogout(autolock: AutoLockType) async throws {
         guard var settings = await wallet.wm.settings else { return }
         settings.autolock = autolock
@@ -534,5 +550,11 @@ extension SettingsCoordinator: JadeBoltzSwapViewControllerDelegate {
         Task { [weak self] in
             await self?.wallet.triggerRefresh(features: [.settings])
         }
+    }
+}
+
+extension SettingsCoordinator: DialogAboutViewControllerDelegate {
+    func openContactUs() {
+        navigate(to: .contactSupport(ZendeskErrorRequest(shareLogs: false)))
     }
 }

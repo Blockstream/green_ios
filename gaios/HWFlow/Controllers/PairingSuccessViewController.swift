@@ -23,7 +23,7 @@ class PairingSuccessViewController: HWFlowBaseViewController {
         setContent()
         setStyle()
         if bleHwManager.type == .Jade {
-            loadNavigationBtns()
+            setNavigationBarItems()
         }
     }
     
@@ -46,20 +46,31 @@ class PairingSuccessViewController: HWFlowBaseViewController {
         btnContinue.setStyle(.primary)
     }
     
-    func loadNavigationBtns() {
-        let optBtn = UIButton(type: .system)
-        optBtn.setImage(UIImage(named: "ic_dots_three"), for: .normal)
-        optBtn.addTarget(self, action: #selector(optionsBtnTapped), for: .touchUpInside)
-        navigationItem.rightBarButtonItems = [UIBarButtonItem(customView: optBtn)]
+    func setNavigationBarItems() {
+        let settingsBtn = UIButton(type: .system)
+        settingsBtn.translatesAutoresizingMaskIntoConstraints = false
+        settingsBtn.setImage(UIImage(resource: .icGearSixLight), for: .normal)
+        settingsBtn.accessibilityIdentifier = AccessibilityIds.PairingSuccessScreen.btnAppSettings
+        settingsBtn.accessibilityLabel = "id_app_settings".localized
+        settingsBtn.tintColor = .white
+        settingsBtn.layer.cornerRadius = 22
+        settingsBtn.layer.borderWidth = 1
+        settingsBtn.layer.borderColor = UIColor.gGrayCardBorder().cgColor
+        settingsBtn.backgroundColor = .gGrayCard()
+        settingsBtn.addTarget(self, action: #selector(settingsBtnTapped), for: .touchUpInside)
+
+        NSLayoutConstraint.activate([
+            settingsBtn.widthAnchor.constraint(equalToConstant: 44),
+            settingsBtn.heightAnchor.constraint(equalToConstant: 44)
+        ])
+
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: settingsBtn)
     }
     
-    @objc func optionsBtnTapped() {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogListViewController") as? DialogListViewController {
-            vc.delegate = self
-            vc.viewModel = DialogListViewModel(title: "Options".localized, type: .walletListPrefs, items: WalletListPrefs.getItems())
-            vc.modalPresentationStyle = .overFullScreen
-            present(vc, animated: false, completion: nil)
+    @objc private func settingsBtnTapped() {
+        let storyboard = UIStoryboard(name: "AppSettings", bundle: nil)
+        if let vc = storyboard.instantiateViewController(withIdentifier: "AppSettingsViewController") as? AppSettingsViewController {
+            navigationController?.pushViewController(vc, animated: true)
         }
     }
     
@@ -144,22 +155,6 @@ class PairingSuccessViewController: HWFlowBaseViewController {
             }
         }
     }
-    
-    func onAbout() {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogAboutViewController") as? DialogAboutViewController {
-            vc.modalPresentationStyle = .overFullScreen
-            vc.delegate = self
-            present(vc, animated: false, completion: nil)
-        }
-    }
-    
-    func onAppSettings() {
-        let storyboard = UIStoryboard(name: "AppSettings", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "AppSettingsViewController") as? AppSettingsViewController {
-            navigationController?.pushViewController(vc, animated: true)
-        }
-    }
 }
 extension PairingSuccessViewController: DialogListViewControllerDelegate {
     func didSwitchAtIndex(index: Int, isOn: Bool, type: DialogType) {}
@@ -176,15 +171,6 @@ extension PairingSuccessViewController: DialogListViewControllerDelegate {
 
     func didSelectIndex(_ index: Int, with type: DialogType) {
         switch type {
-        case .walletListPrefs:
-            switch index {
-            case 0:
-                onAppSettings()
-            case 1:
-                onAbout()
-            default:
-                break
-            }
         case .networkPrefs:
             switch NetworkPrefs(rawValue: index) {
             case .mainnet:
@@ -255,11 +241,5 @@ extension PairingSuccessViewController: GenuineCheckEndViewControllerDelegate {
             shareLogs: false,
             screenName: "FailedGenuineCheck")
         presentContactUsViewController(request: request)
-    }
-}
-
-extension PairingSuccessViewController: DialogAboutViewControllerDelegate {
-    func openContactUs() {
-        presentContactUsViewController(request: ZendeskErrorRequest(shareLogs: false))
     }
 }

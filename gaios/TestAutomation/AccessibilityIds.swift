@@ -34,6 +34,7 @@ struct AccessibilityIds {
     }
     struct AppSettingsScreen {
         static let view = "view_app_settings"
+        static let btnAbout = "btn_app_settings_about"
         static let switchEnableTestnet = "switch_app_settings_enable_testnet"
         static let switchEnableExperimental = "switch_app_settings_enable_experimental"
         static let btnPasteBTC = "btn_paste_btc"
@@ -56,9 +57,13 @@ struct AccessibilityIds {
     }
     struct HomeScreen {
         static let view = "view_home"
+        static let btnAppSettings = "btn_home_app_settings"
         // static let btnRenameWallet = "btn_home_rename_wallet"
         // static let btnDeleteWallet = "btn_home_delete_wallet"
         static let btnSetUpNewWallet = "btn_home_setup_new_wallet"
+    }
+    struct PairingSuccessScreen {
+        static let btnAppSettings = "btn_pairing_success_app_settings"
     }
     struct DrawerScreen {
         static let view = "view_drawer"

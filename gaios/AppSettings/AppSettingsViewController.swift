@@ -1,17 +1,12 @@
 import UIKit
 import core
 
-protocol AppSettingsViewControllerDelegate: AnyObject {
-    // func sendLogout()
-}
-
 class AppSettingsViewController: KeyboardViewController {
 
     @IBOutlet weak var tableView: UITableView!
 
     var viewModel = AppSettingsViewModel()
     var sectionHeaderH: CGFloat = 54.0
-    weak var delegate: AppSettingsViewControllerDelegate?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -19,7 +14,7 @@ class AppSettingsViewController: KeyboardViewController {
         title = "id_app_settings".localized
         register()
         setContent()
-        setStyle()
+        setNavigationBarItems()
         AnalyticsManager.shared.recordView(.appSettings)
         view.accessibilityIdentifier = AccessibilityIds.AppSettingsScreen.view
     }
@@ -35,7 +30,20 @@ class AppSettingsViewController: KeyboardViewController {
         tableView.refreshControl!.tintColor = UIColor.white
         tableView.refreshControl!.addTarget(self, action: #selector(pull(_:)), for: .valueChanged)
     }
-    func setStyle() {
+    func setNavigationBarItems() {
+        let infoButton = UIButton(type: .system)
+        infoButton.translatesAutoresizingMaskIntoConstraints = false
+        infoButton.setImage(UIImage(resource: .icInfoLight), for: .normal)
+        infoButton.accessibilityIdentifier = AccessibilityIds.AppSettingsScreen.btnAbout
+        infoButton.accessibilityLabel = "About Blockstream".localized
+        infoButton.addTarget(self, action: #selector(infoButtonTapped), for: .touchUpInside)
+
+        NSLayoutConstraint.activate([
+            infoButton.widthAnchor.constraint(equalToConstant: 44),
+            infoButton.heightAnchor.constraint(equalToConstant: 44)
+        ])
+
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: infoButton)
     }
     func register() {
         ["TitleCell", "AppSettingsCell", "ElectrumCell", "EditCell", "ProxyCell"].forEach {
@@ -45,6 +53,14 @@ class AppSettingsViewController: KeyboardViewController {
     @objc func pull(_ sender: UIRefreshControl? = nil) {
         DispatchQueue.main.asyncAfter(deadline: DispatchTime.now() + 1) {[weak self] in
             self?.tableView.refreshControl?.endRefreshing()
+        }
+    }
+    @objc func infoButtonTapped() {
+        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
+        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogAboutViewController") as? DialogAboutViewController {
+            vc.modalPresentationStyle = .overFullScreen
+            vc.delegate = self
+            present(vc, animated: false, completion: nil)
         }
     }
     override func keyboardWillShow(notification: Notification) {
@@ -342,5 +358,11 @@ extension AppSettingsViewController {
             title.trailingAnchor.constraint(equalTo: section.trailingAnchor, constant: 20)
         ])
         return section
+    }
+}
+
+extension AppSettingsViewController: DialogAboutViewControllerDelegate {
+    func openContactUs() {
+        presentContactUsViewController(request: ZendeskErrorRequest(shareLogs: false))
     }
 }
