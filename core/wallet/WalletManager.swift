@@ -164,12 +164,19 @@ public class WalletManager {
     }
 
     public func getAccounts(refresh: Bool = false) async throws -> [Account] {
-        var accounts = [Account]()
-        for backend in loggedInNetworkBackends.values {
-            let backendAccounts = try await backend.getAccounts(refresh: refresh)
-            accounts += backendAccounts
+        let backends = Array(loggedInNetworkBackends.values)
+        return try await withThrowingTaskGroup(of: [Account].self) { group in
+            for backend in backends {
+                group.addTask {
+                    try await backend.getAccounts(refresh: refresh)
+                }
+            }
+            var accounts = [Account]()
+            for try await backendAccounts in group {
+                accounts += backendAccounts
+            }
+            return accounts.sorted()
         }
-        return accounts.sorted()
     }
 
     public func getAccounts(network: GdkNetwork, refresh: Bool = false) async throws -> [Account] {
@@ -324,9 +331,13 @@ public class WalletManager {
         guard let settings = backend?.settings else {
             return
         }
-        for b in loggedInGdkNetworkBackends where b.key != backend?.networkId && settings != b.value.settings {
-            _ = try? await b.value.session.changeSettings(settings)
-            try? await b.value.loadSettings()
+        await withTaskGroup(of: Void.self) { group in
+            for b in loggedInGdkNetworkBackends where b.key != backend?.networkId && settings != b.value.settings {
+                group.addTask {
+                    _ = try? await b.value.session.changeSettings(settings)
+                    try? await b.value.loadSettings()
+                }
+            }
         }
     }
 
@@ -368,14 +379,22 @@ public class WalletManager {
 
     public func pause() async {
         logger.info("WM pause networkDisconnect")
-        for backend in connectedGdkNetworkBackends.values {
-            try? await backend.disconnectHint()
+        await withTaskGroup(of: Void.self) { group in
+            for backend in connectedGdkNetworkBackends.values {
+                group.addTask {
+                    try? await backend.disconnectHint()
+                }
+            }
         }
     }
     public func resume() async {
         logger.info("WM resume networkConnect")
-        for backend in connectedGdkNetworkBackends.values {
-            try? await backend.connectHint()
+        await withTaskGroup(of: Void.self) { group in
+            for backend in connectedGdkNetworkBackends.values {
+                group.addTask {
+                    try? await backend.connectHint()
+                }
+            }
         }
     }
 

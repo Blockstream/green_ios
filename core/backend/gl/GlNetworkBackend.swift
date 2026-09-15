@@ -91,7 +91,7 @@ public final class GlNetworkBackend: NetworkBackend {
 
     public func disconnect() async throws {
         await session.disconnect()
-        accountBackends = [:]
+        $accountBackends.withLock { $0.removeAll() }
     }
 
     public func broadcastTransaction(broadcastTransaction: BroadcastTransactionParams) async throws -> SendTransactionSuccess {
@@ -158,13 +158,13 @@ extension GlNetworkBackend: NewNotificationDelegate {
                 )
             Task { [weak self] in
                 guard let self else { return }
-                _ = try await self
-                    .accountBackend(self.account)
-                    .getBalance(confirmations: 0)
-                _ = try await accountBackend(self.account)
-                    .getTransactions(
-                        params: GetTransactionsParams(subaccount: 0)
-                    )
+                let accountBackend = self.accountBackend(self.account)
+                async let balance = accountBackend.getBalance(confirmations: 0)
+                async let transactions = accountBackend.getTransactions(
+                    params: GetTransactionsParams(subaccount: 0)
+                )
+                _ = try? await balance
+                _ = try? await transactions
                 newNotificationDelegate?.didReceive(
                     event: .invoicePaid(details),
                     networkId: networkId

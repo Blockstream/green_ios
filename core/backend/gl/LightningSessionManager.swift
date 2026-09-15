@@ -3,6 +3,7 @@ import GreenlightSDK
 import greenaddress
 import lightning
 import LiquidWalletKit
+import hw
 
 public final class LightningSessionManager {
 
@@ -94,16 +95,17 @@ public final class LightningSessionManager {
         return try await sdk.isPaidInvoice(paymentHash: paymentHash)
     }
 
+    public func connect() async {
+    }
     public func disconnect() async {
-        _ = try? await lifecycleTasks.add { [weak self] in
-            self?.sdk?.stop()
-            self?.sdk = nil
-            self?.connected = false
-            self?.logged = false
+        _ = try? await lifecycleTasks.add {
+            self.sdk?.stop()
+            self.sdk = nil
+            self.connected = false
+            self.logged = false
             return nil
         }
     }
-
     deinit {
         sdk?.stop()
     }
@@ -125,6 +127,11 @@ public final class LightningSessionManager {
         )
     }
 
+    public func subaccounts(_ refresh: Bool = false) async throws -> [Account] {
+        let subaccount = try await subaccount(0)
+        return [subaccount]
+    }
+
     public func transactions(_ params: GetTransactionsParams) async throws -> Transactions {
         guard let sdk else {
             throw GreenlightSDK.Error.Other("Not connected")
@@ -136,6 +143,15 @@ public final class LightningSessionManager {
         let list = try await sdk.getPayments()
             .map { Transaction.from(payment: $0, account: subaccount) }
         return Transactions(list: list)
+    }
+
+    public func transactions(subaccount: UInt32, first: Int = 0, count: Int = 30) async throws -> Transactions {
+        let params = GetTransactionsParams(
+            subaccount: subaccount,
+            first: first,
+            count: count
+        )
+        return try await transactions(params)
     }
 
     public func updateNodeInfoState() async throws -> NodeState? {
@@ -239,10 +255,9 @@ extension LightningSessionManager: GreenlightSDK.NodeEventListener {
         case .invoicePaid(let details):
             lightningLogger
                 .info(
-                    "Invoice paid \(details.paymentHash, privacy: .public) of \(details.amountMsat.satoshi, privacy: .public), updating node info"
+                    "Invoice paid \(details.paymentHash, privacy: .public) of \(details.amountMsat.satoshi, privacy: .public)"
                 )
             Task {
-                _ = try? await updateNodeInfoState()
                 newNotificationDelegate?
                     .didReceive(
                         event: .invoicePaid(details),
