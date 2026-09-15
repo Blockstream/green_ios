@@ -7,12 +7,12 @@ import hw
 
 public final class LightningSessionManager {
 
-    var sdk: LightningSdk?
-    var xpubHashId: String?
-    var streamTask: Task<Void, Never>?
+    @ThreadSafe var sdk: LightningSdk?
+    @ThreadSafe var xpubHashId: String?
+    @ThreadSafe var streamTask: Task<Void, Never>?
     let network: GdkNetwork
-    var connected: Bool = false
-    public var logged: Bool = false
+    @ThreadSafe var connected: Bool = false
+    @ThreadSafe public private(set) var logged: Bool = false
     weak var newNotificationDelegate: NewNotificationDelegate?
 
     public init(network: GdkNetwork, newNotificationDelegate: NewNotificationDelegate? = nil) {
@@ -39,7 +39,16 @@ public final class LightningSessionManager {
     }
 
     public func loginUser(params: GreenlightMnemonicAndCredentials, workingDir: String, isForceConnectAllowed: Bool) async throws -> LightningCredentials? {
+        let shouldLogin = $logged.withLock { logged -> Bool in
+            if logged { return false }
+            logged = true
+            return true
+        }
+        guard shouldLogin else {
+            return nil
+        }
         guard let greenlightKeys = LightningSdk.CREDENTIALS else {
+            logged = false
             throw GreenlightSDK.Error.Other("No greenlight keys found")
         }
         let sdk = LightningSdk(
@@ -54,13 +63,18 @@ public final class LightningSessionManager {
         } catch {
             // fallback to normal connect
             if isForceConnectAllowed {
-                try await sdk.connect(mnemonicAndCredentials: params, isRestore: false)
+                do {
+                    try await sdk.connect(mnemonicAndCredentials: params, isRestore: false)
+                } catch {
+                    logged = false
+                    throw error
+                }
             } else {
+                logged = false
                 throw error
             }
         }
         self.sdk = sdk
-        logged = true
         connected = true
         // store node credentials
         let nodeCredentials = try await sdk.getNodeCredentials(
@@ -90,7 +104,10 @@ public final class LightningSessionManager {
         sdk = nil
         connected = false
         logged = false
-        streamTask?.cancel()
+        $streamTask.withLock { task in
+            task?.cancel()
+            task = nil
+        }
     }
     deinit {
         sdk?.stop()
@@ -142,8 +159,9 @@ public final class LightningSessionManager {
     }
 
     public func updateNodeInfoState() async throws -> NodeState? {
-        try await sdk?.updateNodeInfoState()
-        return sdk?.nodeState
+        guard let sdk else { return nil }
+        try await sdk.updateNodeInfoState()
+        return sdk.nodeState
     }
 
     public func nodeState() -> NodeState? {
