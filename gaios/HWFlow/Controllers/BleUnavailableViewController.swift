@@ -1,6 +1,8 @@
 import Foundation
 import UIKit
-
+import AsyncBluetooth
+import Combine
+import CoreBluetooth
 
 enum BleUnavailableAction {
     case settings
@@ -24,6 +26,9 @@ class BleUnavailableViewController: UIViewController {
     @IBOutlet weak var btnSettings: UIButton!
 
     var state: BleUnavailableState = .other
+    var centralManager: CentralManager = .shared
+    private var bluetoothStateCancellable: AnyCancellable?
+    private var isDismissing = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -35,6 +40,8 @@ class BleUnavailableViewController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        observeBluetoothState()
+        guard !isDismissing else { return }
         UIView.animate(withDuration: 0.3) {
             self.view.alpha = 1.0
         }
@@ -61,16 +68,29 @@ class BleUnavailableViewController: UIViewController {
         btnSettings.setStyle(.primary)
     }
 
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-    }
-
     func dismiss(_ action: BleUnavailableAction) {
+        guard !isDismissing else { return }
+        isDismissing = true
+        bluetoothStateCancellable?.cancel()
+        bluetoothStateCancellable = nil
         UIView.animate(withDuration: 0.3, animations: {
             self.view.alpha = 0.0
         }, completion: { _ in
             self.dismiss(animated: false)
         })
+    }
+
+    private func observeBluetoothState() {
+        bluetoothStateCancellable = centralManager.eventPublisher
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] event in
+                guard case .didUpdateState(.poweredOn) = event else { return }
+                self?.dismiss(.cancel)
+            }
+
+        if centralManager.bluetoothState == .poweredOn {
+            dismiss(.cancel)
+        }
     }
 
     @IBAction func btnCancel(_ sender: Any) {

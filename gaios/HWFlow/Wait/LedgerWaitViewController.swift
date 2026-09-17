@@ -66,16 +66,18 @@ class LedgerWaitViewController: HWFlowBaseViewController {
         case .poweredOn:
             startScan()
         case .poweredOff:
-            showAlert(title: "id_error".localized, message: "id_enable_bluetooth".localized)
             stopScan()
+            showBleUnavailable()
         default:
             break
         }
     }
 
     func showBleUnavailable() {
+        guard !(presentedViewController is BleUnavailableViewController) else { return }
+        let centralManager = scanViewModel?.centralManager ?? CentralManager.shared
         var state: BleUnavailableState = .other
-        switch CentralManager.shared.bluetoothState {
+        switch centralManager.bluetoothState {
         case .unauthorized:
             state = .unauthorized
         case .poweredOff:
@@ -86,6 +88,7 @@ class LedgerWaitViewController: HWFlowBaseViewController {
         let storyboard = UIStoryboard(name: "BleUnavailable", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "BleUnavailableViewController") as? BleUnavailableViewController {
             vc.state = state
+            vc.centralManager = centralManager
             vc.modalPresentationStyle = .overFullScreen
             present(vc, animated: false, completion: nil)
         }
@@ -100,11 +103,10 @@ class LedgerWaitViewController: HWFlowBaseViewController {
             } catch {
                 switch error {
                 case BluetoothError.bluetoothUnavailable:
-                    showAlert(title: "id_error".localized, message: "id_enable_bluetooth".localized)
+                    showBleUnavailable()
                 default:
                     showAlert(title: "id_error".localized, message: error.localizedDescription)
                 }
-                showBleUnavailable()
             }
         }
     }

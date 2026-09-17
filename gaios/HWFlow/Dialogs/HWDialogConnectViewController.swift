@@ -159,8 +159,9 @@ class HWDialogConnectViewController: UIViewController {
     }
 
     func showBleUnavailable() {
+        let centralManager = viewModel?.bleHwManager.centralManager ?? CentralManager.shared
         var state: BleUnavailableState = .other
-        switch CentralManager.shared.bluetoothState {
+        switch centralManager.bluetoothState {
         case .unauthorized:
             state = .unauthorized
         case .poweredOff:
@@ -171,6 +172,7 @@ class HWDialogConnectViewController: UIViewController {
         let storyboard = UIStoryboard(name: "BleUnavailable", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "BleUnavailableViewController") as? BleUnavailableViewController {
             vc.state = state
+            vc.centralManager = centralManager
             vc.modalPresentationStyle = .overFullScreen
             present(vc, animated: false, completion: nil)
         }
