@@ -506,7 +506,7 @@
                         <subviews>
                             <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" scrollEnabled="NO" dataMode="prototypes" style="grouped" separatorStyle="none" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="18" estimatedSectionHeaderHeight="-1" sectionFooterHeight="18" estimatedSectionFooterHeight="-1" translatesAutoresizingMaskIntoConstraints="NO" id="VUo-Ij-1WY">
                                 <rect key="frame" x="0.0" y="94" width="390" height="682"/>
-                                <color key="backgroundColor" name="gBlackBg"/>
+                                <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                 <connections>
                                     <outlet property="dataSource" destination="3Up-Lu-l5n" id="IbX-Oc-js9"/>
                                     <outlet property="delegate" destination="3Up-Lu-l5n" id="2ae-h3-nXL"/>
@@ -514,7 +514,7 @@
                             </tableView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="Vhf-6W-dPY"/>
-                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <color key="backgroundColor" name="gBlackBg"/>
                         <constraints>
                             <constraint firstItem="VUo-Ij-1WY" firstAttribute="top" secondItem="Vhf-6W-dPY" secondAttribute="top" id="FdO-cC-vf4"/>
                             <constraint firstItem="VUo-Ij-1WY" firstAttribute="leading" secondItem="Vhf-6W-dPY" secondAttribute="leading" id="R2t-uR-NTh"/>
@@ -716,7 +716,7 @@
                                                                         <nil key="highlightedColor"/>
                                                                     </label>
                                                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SYM-MR-QUo">
-                                                                        <rect key="frame" x="20" y="61.666666666666657" width="350" height="45"/>
+                                                                        <rect key="frame" x="20" y="61.666666666666686" width="350" height="45"/>
                                                                         <subviews>
                                                                             <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="Fxs-wl-Q6J" customClass="SearchTextField" customModule="gaios" customModuleProvider="target">
                                                                                 <rect key="frame" x="0.0" y="0.0" width="305" height="45"/>
