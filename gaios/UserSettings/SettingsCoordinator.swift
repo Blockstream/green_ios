@@ -436,22 +436,19 @@ final class SettingsCoordinator {
                     selected: element == (wallet.wm.settings?.autolock ?? .fiveMinutes).string,
                     onSelected: { [weak self] index in
                         let autolock = AutoLockType.from(list[index])
-                        Task { [weak self] in
-                            self?.nav.startAnimating()
+                        Task { @MainActor [weak self] in
+                            let dialog = self?.nav.presentedViewController as? DialogListViewController
                             do {
                                 try await self?.selectAutoLogout(autolock: autolock)
-                                await MainActor.run {
-                                    self?.nav.stopAnimating()
-                                    self?.nav.dismiss(animated: true)
-                                }
+                                dialog?.dismiss(-1)
                             } catch {
-                                self?.nav.stopAnimating()
-                                self?.nav.topViewController?.showError(error)
+                                dialog?.showError(error)
                             }
                         }
                     }
                 )
-                })
+            }
+        )
     }
 
     func dialogAutoLogoutViewController(_ model: DialogListViewModel) -> DialogListViewController? {
