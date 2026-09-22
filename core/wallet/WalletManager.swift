@@ -224,13 +224,40 @@ public class WalletManager {
         }
     }
 
-    public func setNetworkBackend(_ backend: NetworkBackend, for networkId: NetworkId) {
+    public func setNetworkBackend(_ backend: NetworkBackend, for networkId: NetworkId) async {
+        try? await lifecycleTasks.add {
+            self.setNetworkBackendLocked(backend, for: networkId)
+        }
+    }
+
+    /// Replace GDK backends with a hardware login.
+    /// `old.disconnect()` stays on `lifecycleTasks`, so logout cannot snapshot the map in the middle.
+    public func updateNetworkBackends(from hwWm: WalletManager) async {
+        try? await lifecycleTasks.add {
+            await self.updateNetworkBackendsLocked(from: hwWm)
+        }
+    }
+
+    private func setNetworkBackendLocked(_ backend: NetworkBackend, for networkId: NetworkId) {
         $networkBackends.withLock { $0[networkId] = backend }
     }
 
-    @discardableResult
-    public func removeNetworkBackend(for networkId: NetworkId) -> NetworkBackend? {
-        $networkBackends.withLock { $0.removeValue(forKey: networkId) }
+    private func updateNetworkBackendsLocked(from hwWm: WalletManager) async {
+        hwDevice = hwWm.hwDevice
+        let loggedGdkBackends = hwWm.loggedInGdkNetworkBackends
+        for (networkId, backend) in loggedGdkBackends {
+            if let old = networkBackendOrNil(networkId), old !== backend {
+                try? await old.disconnect()
+            }
+            guard hwWm.$networkBackends.withLock({ $0.removeValue(forKey: networkId) }) != nil else {
+                continue
+            }
+            backend.newNotificationDelegate = self
+            backend.popupResolver = popupResolver ?? hwWm.popupResolver
+            backend.hwInterfaceResolver = hwInterfaceResolver ?? hwWm.hwInterfaceResolver
+            setNetworkBackendLocked(backend, for: networkId)
+        }
+        hwProtocol = hwWm.hwProtocol
     }
 
     private func initNetworkBackends(initNetworks: [NetworkId]? = nil) {

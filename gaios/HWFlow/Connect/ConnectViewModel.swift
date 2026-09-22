@@ -158,8 +158,8 @@ class ConnectViewModel: NSObject {
             WalletsRepository.shared.add(for: wallet, wm: wm)
         } else {
             let wm = try await applyMultisigBackends(from: wm)
-            bleHwManager.walletManager = wm
             WalletsStorage.shared.current = wallet
+            bleHwManager.walletManager = wm
         }
     }
 
@@ -197,9 +197,9 @@ class ConnectViewModel: NSObject {
             WalletsRepository.shared.wallets[wallet.id] = wm
         } else {
             let wm = try await applyMultisigBackends(from: wm)
-            bleHwManager.walletManager = wm
             WalletsStorage.shared.current = wallet
             WalletsRepository.shared.wallets[wallet.id] = wm
+            bleHwManager.walletManager = wm
         }
     }
 
@@ -207,19 +207,7 @@ class ConnectViewModel: NSObject {
         guard let current = WalletManager.current else {
             throw GaError.GenericError("No wallet session")
         }
-        current.hwDevice = hwWm.hwDevice
-        let loggedGdkBackends = hwWm.loggedInGdkNetworkBackends
-        for (networkId, backend) in loggedGdkBackends {
-            if let old = current.networkBackendOrNil(networkId), old !== backend {
-                try? await old.disconnect()
-            }
-            _ = hwWm.removeNetworkBackend(for: networkId)
-            backend.newNotificationDelegate = current
-            backend.popupResolver = current.popupResolver ?? hwWm.popupResolver
-            backend.hwInterfaceResolver = current.hwInterfaceResolver ?? hwWm.hwInterfaceResolver
-            current.setNetworkBackend(backend, for: networkId)
-        }
-        current.hwProtocol = hwWm.hwProtocol
+        await current.updateNetworkBackends(from: hwWm)
         await hwWm.disconnect()
         _ = try await current.getAccounts()
         return current
