@@ -219,20 +219,34 @@ public final class GdkNetworkBackend: NetworkBackend {
         }
     }
 
+    public func bcurEncode(params: BcurEncodeParams) async throws -> BcurEncodedData? {
+        try await lifecycleTasks.run {
+            try await self.session.bcurEncode(params: params)
+        }
+    }
+
+    public func httpRequest(params: [String: Any]) async -> [String: Any]? {
+        do {
+            return try await lifecycleTasks.run {
+                self.session.httpRequest(params: params)
+            }
+        } catch {
+            return nil
+        }
+    }
+
     public func connect(params: ConnectionParams) async throws {
         try await lifecycleTasks.add {
             try await self.connectLocked(params: params)
         }
     }
 
-    private func connectLocked(params: ConnectionParams) async throws {
+    private func connectLocked(params _: ConnectionParams) async throws {
         guard !isConnected else { return }
         do {
-            try await session.connect(network: self.gdkNetwork.network)
-            isConnected = session.connected
-            // SessionManager.disconnect() clears resolvers and swaps in a fresh
-            // GDKSession; re-wire so a disconnected backend instance stays reusable.
             setupSession()
+            try await session.connect()
+            isConnected = session.connected
             AnalyticsManager.shared.setupSession(session: session.session)
         } catch {
             isConnected = false

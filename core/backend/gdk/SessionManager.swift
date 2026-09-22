@@ -46,12 +46,29 @@ public class SessionManager {
     }
 
     public func connect() async throws {
+        guard !connected else { return }
         let settings = GdkSettings.read()
         if settings?.tor ?? false {
             await self.networkConnect()
         }
-        try await connect(network: self.gdkNetwork.network)
-        AnalyticsManager.shared.setupSession(session: self.session)
+        logger.info("Connecting to session \(self.networkId.rawValue)")
+        do {
+            gdkFailures = []
+            paused = false
+            session?.setNotificationHandler(notificationCompletionHandler: self.newNotification)
+            let netParams = settings?.toNetworkParams(gdkNetwork.network).toDict()
+            try session?.connect(netParams: netParams ?? [:])
+            connected = true
+            AnalyticsManager.shared.setupSession(session: self.session)
+        } catch {
+            connected = false
+            switch error {
+            case GaError.GenericError(let txt), GaError.SessionLost(let txt), GaError.TimeoutError(let txt):
+                throw LoginError.connectionFailed(txt ?? "")
+            default:
+                throw LoginError.connectionFailed()
+            }
+        }
     }
 
     public func disconnect() async throws {
@@ -64,27 +81,6 @@ public class SessionManager {
         hwInterfaceResolver = nil
         hwProtocol = nil
         session = GDKSession()
-    }
-
-    public func connect(network: String) async throws {
-        guard !connected else { return }
-        logger.info("Connecting to session \(self.networkId.rawValue)")
-        do {
-            gdkFailures = []
-            paused = false
-            session?.setNotificationHandler(notificationCompletionHandler: self.newNotification)
-            let params = GdkSettings.read()?.toNetworkParams(network).toDict()
-            try session?.connect(netParams: params ?? [:])
-            connected = true
-        } catch {
-            connected = false
-            switch error {
-            case GaError.GenericError(let txt), GaError.SessionLost(let txt), GaError.TimeoutError(let txt):
-                throw LoginError.connectionFailed(txt ?? "")
-            default:
-                throw LoginError.connectionFailed()
-            }
-        }
     }
 
     public func walletIdentifier(credentials: Credentials? = nil, masterXpub: String? = nil) throws -> WalletIdentifier? {

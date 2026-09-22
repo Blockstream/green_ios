@@ -8,7 +8,7 @@ import core
 class JadeManager {
 
     let jade: Jade
-    var pinServerSession: SessionManager? = nil
+    var pinServerBackend: GdkNetworkBackend?
     var warningPinShowed = false
 
     var customWhitelistUrls = [String]()
@@ -44,11 +44,18 @@ class JadeManager {
     }
 
     func connectPinServer(testnet: Bool) async throws {
-        if pinServerSession == nil {
+        if pinServerBackend == nil {
             let networkId: NetworkId = testnet ? .electrumTestnet : .electrumMainnet
-            pinServerSession = SessionManager(networkId)
+            pinServerBackend = GdkNetworkBackend(
+                network: networkId.gdkNetwork,
+                newNotificationDelegate: nil
+            )
         }
-        try await pinServerSession?.connect()
+        if let pinServerBackend {
+            try await pinServerBackend.connect(
+                params: ConnectionParams(name: pinServerBackend.network.network)
+            )
+        }
     }
 }
 
@@ -57,7 +64,7 @@ extension JadeManager: JadeGdkRequest {
         guard let params = params as? BcurEncodeParams else {
             throw BLEManagerError.genericErr(txt: "Invalid bcur")
         }
-        let res = try await pinServerSession?.bcurEncode(params: params)
+        let res = try await pinServerBackend?.bcurEncode(params: params)
         guard let res = res else {
             throw BLEManagerError.genericErr(txt: "Invalid bcur")
         }
@@ -139,8 +146,10 @@ extension JadeManager: JadeGdkRequest {
             switch await showTorWarning(domains: urls) {
             case .continue:
                 if AppSettings.shared.gdkSettings?.tor == true {
-                    try? await self.pinServerSession?.disconnect()
-                    try? await self.pinServerSession?.connect()
+                    try? await self.pinServerBackend?.disconnect()
+                    if let backend = self.pinServerBackend {
+                        try? await backend.connect(params: ConnectionParams(name: backend.network.network))
+                    }
                 }
                 return true
             case .cancel:
@@ -169,7 +178,7 @@ extension JadeManager: JadeGdkRequest {
     func httpRequest(params: [String: Any]) async -> [String: Any]? {
         var network: NetworkId? = .electrumMainnet
         try? await connectPinServer(testnet: network?.testnet ?? false)
-        let response = self.pinServerSession?.httpRequest(params: params)
+        let response = await self.pinServerBackend?.httpRequest(params: params)
         let urls = params["urls"] as? [String] ?? []
         if urls.contains(where: { $0.contains("/set_pin") }) {
             AnalyticsManager.shared.initializeJade(wallet: nil)

@@ -67,7 +67,7 @@ class BleJadeManager: JadeManager {
         let version = try await version()
         let testnet = try await isTestnet()
         try await connectPinServer(testnet: testnet)
-        let chain = pinServerSession?.gdkNetwork.chain ?? "mainnet"
+        let chain = pinServerBackend?.gdkNetwork.chain ?? "mainnet"
         switch version.jadeState {
         case "READY":
             return true
