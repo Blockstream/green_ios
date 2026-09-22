@@ -71,14 +71,18 @@ public final class LightningSessionManager {
                 throw error
             }
         }
-        self.sdk = sdk
-        connected = true
-        logged = true
-        // store node credentials
-        let nodeCredentials = try await sdk.getNodeCredentials(
-            mnemonic: params.mnemonic
-        )
-        return LightningCredentials(credentials: nodeCredentials)
+        do {
+            let nodeCredentials = try await sdk.getNodeCredentials(
+                mnemonic: params.mnemonic
+            )
+            self.sdk = sdk
+            connected = true
+            logged = true
+            return LightningCredentials(credentials: nodeCredentials)
+        } catch {
+            sdk.stop()
+            throw error
+        }
     }
 
     public func createInvoice(satoshi: UInt64, description: String) async throws -> LightningReceivePayment {
