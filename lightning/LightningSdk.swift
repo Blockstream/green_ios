@@ -6,7 +6,6 @@ public class LightningSdk {
     private let workingDir: String
     private let greenlightKeys: AppGreenlightCredentials
     private var greenlightSdk: GreenlightSdk?
-    private var nodeCredentials: Data?
     public var nodeInfo: GetInfoResponse?
     public var nodeState: NodeState?
     public var logListener: LogListener
@@ -62,8 +61,6 @@ public class LightningSdk {
                     greenlightKeys: greenlightKeys)
         }
         self.greenlightSdk = greenlightSdk
-        self.nodeCredentials = try await greenlightSdk.credentials()
-        try await updateNodeInfoState()
     }
 
     public func stop() {

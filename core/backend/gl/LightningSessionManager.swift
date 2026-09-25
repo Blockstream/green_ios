@@ -75,6 +75,7 @@ public final class LightningSessionManager {
             let nodeCredentials = try await sdk.getNodeCredentials(
                 mnemonic: params.mnemonic
             )
+            try await sdk.updateNodeInfoState()
             self.sdk = sdk
             connected = true
             logged = true
