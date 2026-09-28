@@ -105,6 +105,7 @@ actor WalletDataModel {
     }
 
     private func reloadBalancesFromCache() async {
+        if isFetchingBalance { return }
         let subaccounts = state.subaccounts
         guard !subaccounts.isEmpty else { return }
         var balancesForSubaccount = wm.cachedBalances(subaccounts: subaccounts)
@@ -126,6 +127,7 @@ actor WalletDataModel {
     }
 
     private func reloadTransactionsFromCache(reset: Bool) async {
+        if isFetchingTransactions { return }
         let subaccounts = state.subaccounts
         guard !subaccounts.isEmpty else { return }
         let txsByAccount = wm.cachedTransactions(subaccounts: subaccounts)
