@@ -3,7 +3,6 @@ import CoreBluetooth
 import AsyncBluetooth
 import SwiftCBOR
 import Combine
-import Semaphore
 
 public class BleJadeConnection: HWConnectionProtocol {
 
@@ -14,12 +13,13 @@ public class BleJadeConnection: HWConnectionProtocol {
     public let WRITE_CHARACTERISTIC_UUID = UUID(uuidString: "6e400002-b5a3-f393-e0a9-e50e24dcca9e")!
     public let CLIENT_CHARACTERISTIC_CONFIG = UUID(uuidString: "6e400003-b5a3-f393-e0a9-e50e24dcca9e")!
 
-    private var semaphore = AsyncSemaphore(value: 1)
-    private var semaphoreQueue = AsyncSemaphore(value: 0)
+    /// One GATT exchange at a time. The next request starts only after the previous response is done.
+    private let exchanges = SerialTasks<Void>()
+    /// Complete CBOR frames reassembled from notifications, delivered to the in-flight read.
+    private let responses = AsyncQueue<Data>()
     private var mtu = 128
     private var centralCancellables = Set<AnyCancellable>()
     private var characteristicCancellables = Set<AnyCancellable>()
-    private var queue = [Data]()
     private var closed = true
 
     public init(peripheral: Peripheral, centralManager: CentralManager?) {
@@ -51,8 +51,7 @@ public class BleJadeConnection: HWConnectionProtocol {
     }
 
     public func open() async throws {
-        semaphore = AsyncSemaphore(value: 1)
-        semaphoreQueue = AsyncSemaphore(value: 0)
+        responses.reset()
         try await centralManager?.connect(peripheral)
         mtu = peripheral.maximumWriteValueLength(for: .withResponse)
         print ("MTU \(mtu)")
@@ -65,6 +64,8 @@ public class BleJadeConnection: HWConnectionProtocol {
             }
         }
         try await setNotifyValue()
+        characteristicCancellables.forEach { $0.cancel() }
+        characteristicCancellables.removeAll()
         var buffer = Data()
         peripheral.characteristicValueUpdatedPublisher
             .filter { $0.characteristic.uuid.uuidString == self.CLIENT_CHARACTERISTIC_CONFIG.uuidString }
@@ -72,8 +73,7 @@ public class BleJadeConnection: HWConnectionProtocol {
                 buffer.append(event.value ?? Data())
                 let decode = try? CBOR.decode([UInt8](buffer), options: CBOROptions(maximumDepth: 1024))
                 if decode != nil {
-                    self?.queue.append(buffer)
-                    self?.semaphoreQueue.signal()
+                    self?.responses.enqueue(buffer)
                     buffer = Data()
                 }
             }).store(in: &characteristicCancellables)
@@ -93,13 +93,11 @@ public class BleJadeConnection: HWConnectionProtocol {
         throw HWError.Abort("Failure on bluetooth device initialization")
     }
 
+    /// Shares the exchange queue. `exchange` dequeues directly so it does not take that queue twice.
     public func read() async throws -> Data? {
-        try await semaphoreQueue.waitUnlessCancelled()
-        if queue.isEmpty {
-            return nil
+        try await exchanges.run {
+            try await self.responses.dequeue()
         }
-        let msg = queue.removeFirst()
-        return msg
     }
 
     public func write(_ data: Data) async throws {
@@ -110,28 +108,26 @@ public class BleJadeConnection: HWConnectionProtocol {
     }
 
     public func exchange(_ data: Data) async throws -> Data {
-        try await semaphore.waitUnlessCancelled()
-        if closed {
-            throw HWError.Disconnected("")
-        }
+        try await exchanges.run {
+            if self.closed {
+                throw HWError.Disconnected("")
+            }
 #if DEBUG
-        print(">= \(data.hex)")
+            print(">= \(data.hex)")
 #endif
-        try await write(data)
-        if let result = try await read() {
+            try await self.write(data)
+            guard let result = try await self.responses.dequeue() else {
+                throw HWError.Disconnected("")
+            }
 #if DEBUG
             print("<= \(result.hex)")
 #endif
-            semaphore.signal()
             return result
         }
-        semaphore.signal()
-        throw HWError.Disconnected("")
     }
 
     public func close() async throws {
-        semaphore.signal()
-        semaphoreQueue.signal()
+        responses.finish()
         await peripheral.cancelAllOperations()
         await centralManager?.cancelAllOperations()
         try? await centralManager?.cancelPeripheralConnection(peripheral)

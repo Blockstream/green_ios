@@ -601,7 +601,6 @@
 		816C3DFE298D0AF9003D29F1 /* DialogJadeCheckViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816C3DFD298D0AF9003D29F1 /* DialogJadeCheckViewController.swift */; };
 		816CAB5C2F19B4D7008887F7 /* SendAddressViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816CAB5B2F19B4CA008887F7 /* SendAddressViewModel.swift */; };
 		816CAB5E2F19C2D9008887F7 /* SendAddressViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816CAB5D2F19C2CF008887F7 /* SendAddressViewController.swift */; };
-		816E9BDB2BC5199C008DBFA7 /* SerialTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816E9BDA2BC5199C008DBFA7 /* SerialTasks.swift */; };
 		816F0AF423E4713600569A5D /* UIViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816F0AF323E4713600569A5D /* UIViewController.swift */; };
 		8173B8EC2AB19DB800C15C85 /* ZendeskSupportSDK in Frameworks */ = {isa = PBXBuildFile; productRef = 8173B8EB2AB19DB800C15C85 /* ZendeskSupportSDK */; };
 		8173B8EE2AB19DCD00C15C85 /* ZendeskSdk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8173B8ED2AB19DCD00C15C85 /* ZendeskSdk.swift */; };
@@ -690,6 +689,9 @@
 		819F1AEC2A0E6CAB00ECF999 /* AccountTypeOption.swift in Sources */ = {isa = PBXBuildFile; fileRef = 819F1AEB2A0E6CAB00ECF999 /* AccountTypeOption.swift */; };
 		819FDFC32EC2B5CF00C8CE66 /* BoltzDataModel.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 819FDFC12EC2B5CF00C8CE66 /* BoltzDataModel.xcdatamodeld */; };
 		819FDFC72EC2B91B00C8CE66 /* BoltzController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 819FDFC62EC2B91B00C8CE66 /* BoltzController.swift */; };
+		81A568AC306BB42700969E9C /* SerialTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A568AB306BB42700969E9C /* SerialTasks.swift */; };
+		81A568AE306BB42D00969E9C /* AsyncQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A568AD306BB42D00969E9C /* AsyncQueue.swift */; };
+		81A568B0306BB4A400969E9C /* SerialTasks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816E9BDA2BC5199C008DBFA7 /* SerialTasks.swift */; };
 		81A5F7A92FE0C27E000B8F1B /* GdkNetworks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A5F7A82FE0C27E000B8F1B /* GdkNetworks.swift */; };
 		81A5F7AB2FE0C3D7000B8F1B /* Gdk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A5F7AA2FE0C3D7000B8F1B /* Gdk.swift */; };
 		81A5F7AF2FE0CFCF000B8F1B /* DictionaryEncoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81A5F7AE2FE0CFCF000B8F1B /* DictionaryEncoder.swift */; };
@@ -1758,6 +1760,8 @@
 		81A062CF245322B0003464A0 /* HWResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HWResolver.swift; sourceTree = "<group>"; };
 		81A062D124532454003464A0 /* HWProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HWProtocol.swift; sourceTree = "<group>"; };
 		81A34FEE29C547B8004B27F4 /* NetworkId.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkId.swift; sourceTree = "<group>"; };
+		81A568AB306BB42700969E9C /* SerialTasks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SerialTasks.swift; sourceTree = "<group>"; };
+		81A568AD306BB42D00969E9C /* AsyncQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AsyncQueue.swift; sourceTree = "<group>"; };
 		81A5F7A82FE0C27E000B8F1B /* GdkNetworks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GdkNetworks.swift; sourceTree = "<group>"; };
 		81A5F7AA2FE0C3D7000B8F1B /* Gdk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gdk.swift; sourceTree = "<group>"; };
 		81A5F7AE2FE0CFCF000B8F1B /* DictionaryEncoder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DictionaryEncoder.swift; sourceTree = "<group>"; };
@@ -4314,6 +4318,7 @@
 		81961AD829E4EC2E00E9B94D /* hw */ = {
 			isa = PBXGroup;
 			children = (
+				81A568AA306BB41400969E9C /* Utils */,
 				81A062CF245322B0003464A0 /* HWResolver.swift */,
 				81961B0429E4ECFA00E9B94D /* Extensions */,
 				818EE78226A5C52F008CD09E /* Protocols */,
@@ -4395,6 +4400,15 @@
 				81E04A3A2AA63C6800867705 /* Country.swift */,
 			);
 			path = AuthenticationFactors;
+			sourceTree = "<group>";
+		};
+		81A568AA306BB41400969E9C /* Utils */ = {
+			isa = PBXGroup;
+			children = (
+				81A568AD306BB42D00969E9C /* AsyncQueue.swift */,
+				81A568AB306BB42700969E9C /* SerialTasks.swift */,
+			);
+			path = Utils;
 			sourceTree = "<group>";
 		};
 		81A7F2C52F2D617000ECF35C /* SwapFee */ = {
@@ -6322,6 +6336,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				81A568B0306BB4A400969E9C /* SerialTasks.swift in Sources */,
 				810298CB2FE1753B00D41B76 /* GdkAccountBackend.swift in Sources */,
 				810298C02FE1737000D41B76 /* NetworkBackend.swift in Sources */,
 				81D1F9E92FDAE06E00ADF015 /* AccountType.swift in Sources */,
@@ -6381,7 +6396,6 @@
 				8177EE0F2B6C933300C2271C /* UIImage.swift in Sources */,
 				C79C85A82FD98CEE00501B33 /* NotificationDeviceManager.swift in Sources */,
 				81B0DC452E94792400CE6F5D /* LwkBoltzBackend.swift in Sources */,
-				816E9BDB2BC5199C008DBFA7 /* SerialTasks.swift in Sources */,
 				81FBF6792E65253100852F93 /* Wally.swift in Sources */,
 				8177EE172B6C933400C2271C /* String.swift in Sources */,
 				8177EE182B6C933400C2271C /* AuthenticationTypeHandler.swift in Sources */,
@@ -6423,6 +6437,8 @@
 			files = (
 				81961B1F29E4EEFE00E9B94D /* String.swift in Sources */,
 				81F328F429E9ABBE00D54F1D /* AuthResolver.swift in Sources */,
+				81A568AE306BB42D00969E9C /* AsyncQueue.swift in Sources */,
+				81A568AC306BB42700969E9C /* SerialTasks.swift in Sources */,
 				81961B0C29E4EE3C00E9B94D /* HWResolver.swift in Sources */,
 				817A0B3D2A41BE6100E2F80D /* HWConnectionProtocol.swift in Sources */,
 				817A0B3F2A41C8E200E2F80D /* JadeMessage.swift in Sources */,

@@ -4,7 +4,6 @@ import AsyncBluetooth
 import SwiftCBOR
 import Combine
 import greenaddress
-import Semaphore
 
 public class BleLedgerConnection: HWConnectionProtocol {
 
@@ -17,10 +16,11 @@ public class BleLedgerConnection: HWConnectionProtocol {
 
     public var connected = false
     private var MTU = 128
-    private let semaphore = AsyncSemaphore(value: 1)
-    private let semaphoreQueue = AsyncSemaphore(value: 0)
+    /// One GATT exchange at a time. The next request starts only after the previous response is done.
+    private let exchanges = SerialTasks<Void>()
+    /// Notifications delivered to the in-flight read.
+    private let responses = AsyncQueue<Data>()
     private var cancellable: AnyCancellable?
-    private var queue = [Data]()
     private let reqMtu = Data([0x08, 0x00, 0x00, 0x00, 0x00])
 
     public enum LedgerError: Error {
@@ -77,6 +77,7 @@ public class BleLedgerConnection: HWConnectionProtocol {
     }
 
     public func open() async throws {
+        responses.reset()
         try await centralManager?.connect(peripheral)
         let mtu = peripheral.maximumWriteValueLength(for: .withResponse)
         try await peripheral.discoverServices(nil)
@@ -88,12 +89,11 @@ public class BleLedgerConnection: HWConnectionProtocol {
         }
         try await peripheral.setNotifyValue(true, forCharacteristicWithUUID: READ_CHARACTERISTIC_CONFIG, ofServiceWithUUID: BleLedgerConnection.SERVICE_UUID)
 
+        cancellable?.cancel()
         cancellable = peripheral.characteristicValueUpdatedPublisher
             .filter { $0.characteristic.uuid.uuidString == self.READ_CHARACTERISTIC_CONFIG.uuidString }
             .sink(receiveValue: { [weak self] event in
-                self?.queue.append(event.value ?? Data())
-                self?.semaphoreQueue.signal()
-                self?.semaphore.signal()
+                self?.responses.enqueue(event.value ?? Data())
             })
 
         let resMtu = try await exchange(reqMtu)
@@ -102,13 +102,11 @@ public class BleLedgerConnection: HWConnectionProtocol {
         connected = true
     }
 
+    /// Shares the exchange queue. `exchange` dequeues directly so it does not take that queue twice.
     public func read() async throws -> Data? {
-        await semaphoreQueue.wait()
-        if queue.isEmpty {
-            return nil
+        try await exchanges.run {
+            try await self.responses.dequeue()
         }
-        let msg = queue.removeFirst()
-        return msg
     }
 
     public func write(_ data: Data) async throws {
@@ -119,6 +117,9 @@ public class BleLedgerConnection: HWConnectionProtocol {
     }
 
     public func close() async throws {
+        responses.finish()
+        cancellable?.cancel()
+        cancellable = nil
         try await centralManager?.cancelPeripheralConnection(peripheral)
         connected = false
     }
@@ -236,21 +237,22 @@ public class BleLedgerConnection: HWConnectionProtocol {
     }
 
     public func exchange(_ data: Data) async throws -> Data {
+        try await exchanges.run {
 #if DEBUG
-        print("=> " + data.map { String(format: "%02hhx", $0) }.joined())
+            print("=> " + data.map { String(format: "%02hhx", $0) }.joined())
 #endif
-        guard let buf = try? BleLedgerConnection.wrapCommandAPDU(command: data, packetSize: MTU) else {
-            throw GaError.GenericError()
-        }
-        await semaphore.wait()
-        try await write(buf)
-        if let buffer = try await read() {
-            semaphore.signal()
+            guard let buf = try? BleLedgerConnection.wrapCommandAPDU(command: data, packetSize: self.MTU) else {
+                throw GaError.GenericError()
+            }
+            try await self.write(buf)
+            guard let buffer = try await self.responses.dequeue() else {
+                return Data()
+            }
             let res = try BleLedgerConnection.unwrapResponseAPDU(data: buffer, packetSize: buffer.count)
 #if DEBUG
             print("<= " + res.map { String(format: "%02hhx", $0) }.joined())
 #endif
-            let ignoreSW = reqMtu == data
+            let ignoreSW = self.reqMtu == data
             if ignoreSW {
                 return res
             }
@@ -261,8 +263,6 @@ public class BleLedgerConnection: HWConnectionProtocol {
             }
             return command
         }
-        semaphore.signal()
-        return Data()
     }
 
     func exchangeApduSplit(cla: UInt8, ins: UInt8, p1: UInt8, p2: UInt8, data: Data) async throws -> Data {
