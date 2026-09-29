@@ -10,13 +10,7 @@ struct DialogSignViewModel {
     var isHW: Bool { WalletsStorage.shared.current?.isHW ?? false }
     
     @MainActor var session: SessionManager? {
-        if isHW && BleHwManager.shared.walletManager != nil {
-            if BleHwManager.shared.isConnected() {
-                return BleHwManager.shared.walletManager?
-                    .gdkAccountBackendOrNil(subaccount)?.session
-            }
-        }
-        return WalletManager.current?.gdkAccountBackendOrNil(subaccount)?.session
+        WalletManager.current?.gdkAccountBackendOrNil(subaccount)?.session
     }
 
     func sign(message: String) async throws -> String? {

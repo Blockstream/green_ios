@@ -7,7 +7,6 @@ import core
 class BleLedgerManager {
 
     let bleLedger: BleLedger
-    var walletManager: WalletManager?
     var version: String?
 
     init(bleLedger: BleLedger) {

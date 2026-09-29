@@ -67,14 +67,12 @@ class BleJadeManager: JadeManager {
         _ = try await jade.addEntropy()
         let version = try await version()
         let testnet = try await isTestnet()
-        try await connectPinServer(testnet: testnet)
-        let chain = pinServerBackend?.gdkNetwork.chain ?? "mainnet"
         switch version.jadeState {
         case "READY":
             return true
-        case "TEMP":
-            return try await jade.unlock(network: chain)
         default:
+            try await connectPinServer(testnet: testnet)
+            let chain = pinServerBackend?.gdkNetwork.chain ?? "mainnet"
             return try await jade.auth(network: chain)
         }
     }

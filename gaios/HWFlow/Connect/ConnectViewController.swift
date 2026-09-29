@@ -304,7 +304,7 @@ class ConnectViewController: HWFlowBaseViewController {
             let bleHw = viewModel.bleHwManager
             // Skip login only if the ble session belongs to this wallet:
             // two wallets on the same device must not share a session.
-            let alreadyLogged = bleHw.isLogged()
+            let alreadyLogged = WalletManager.current?.logged(on: bleHw.hwProtocol) == true
                 && WalletsStorage.shared.current?.id == viewModel.wallet.id
             if !alreadyLogged {
                 try await viewModel.loginJade()
@@ -327,12 +327,12 @@ class ConnectViewController: HWFlowBaseViewController {
         }
     }
     func handleBiometricSetup() async throws {
-        let subaccounts = viewModel.bleHwManager.walletManager?.accounts
+        let subaccounts = WalletManager.current?.accounts
         let hasNoMultisig = (subaccounts ?? []).filter({$0.network.multisig}).isEmpty
         if hasNoMultisig {
             let action = await suspendEnableBiometricsDialogViewController()
             if action == .bio {
-                if let wm = viewModel.bleHwManager.walletManager {
+                if let wm = WalletManager.current {
                     try? await viewModel.createJadeWatchonly(wm: wm)
                 }
             }

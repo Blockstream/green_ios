@@ -66,7 +66,6 @@ class BleHwManager {
     var type: DeviceType = .Jade
     var jade: BleJadeManager?
     var ledger: BleLedgerManager?
-    var walletManager: WalletManager?
     var peripheralID: UUID? {
         didSet { setup() }
     }
@@ -132,18 +131,7 @@ class BleHwManager {
         return !peripherals.filter { peripheral?.identifier == $0.identifier }.isEmpty
     }
 
-    func isLogged() -> Bool {
-        guard isConnected(),
-              let walletManager,
-              let current = WalletManager.current,
-              walletManager === current else {
-            return false
-        }
-        return current.logged
-    }
-
     func disconnect() async throws {
-        walletManager = nil
         switch type {
         case .Jade:
             try await jade?.disconnect()
@@ -182,60 +170,15 @@ class BleHwManager {
         }
     }
 
-    func getMasterXpub(chain: String) async throws -> String? {
+    func getMasterXpub(chain: String) async throws -> String {
         switch type {
         case .Jade:
-            return try await jade?.getMasterXpub(chain: chain)
+            guard let jade else { throw HWError.Abort("Invalid Device") }
+            return try await jade.getMasterXpub(chain: chain)
         case .Ledger:
-            return try await ledger?.getMasterXpub()
+            guard let ledger else { throw HWError.Abort("Invalid Device") }
+            return try await ledger.getMasterXpub()
         }
-    }
-
-    func login(wallet: Wallet, fullRestore: Bool) async throws -> (Wallet, WalletManager) {
-        AnalyticsManager.shared.loginWalletStart()
-        var wallet = wallet
-        let walletManager = WalletManager(networkId: wallet.networkId)
-        let device = try await getHwProtocol()
-        walletManager.popupResolver = await PopupResolver()
-        walletManager.hwInterfaceResolver = HwPopupResolver()
-        walletManager.hwProtocol = hwProtocol
-        let lightningCredentials = try? AuthenticationTypeHandler.getCredentials(method: .AuthKeyLightning, for: wallet.keychainLightning)
-        let boltzCredentials = try? AuthenticationTypeHandler.getCredentials(method: .AuthKeyBoltz, for: wallet.keychain)
-        do {
-            if let masterXpub = try await getMasterXpub(chain: wallet.gdkNetwork.chain) {
-                let credentials = Credentials(masterXpub: masterXpub)
-                let res = try await walletManager.login(
-                   credentials: credentials,
-                   lightningCredentials: lightningCredentials,
-                   boltzCredentials: boltzCredentials,
-                   device: device,
-                   fullRestore: fullRestore,
-                   creation: false
-                )
-                wallet.applyLoginResult(res, credentials: credentials)
-            }
-        } catch {
-            let text = toBleError(error, network: nil).localizedDescription
-            AnalyticsManager.shared
-                .failedWalletLogin(
-                    wallet: wallet,
-                    error: error,
-                    prettyError: text
-                )
-            throw error
-        }
-        switch type {
-        case .Jade:
-            wallet.boardType = jade?.version?.boardType
-            wallet.efusemac = jade?.version?.efusemac
-        case .Ledger:
-            break
-        }
-        self.walletManager = walletManager
-        AnalyticsManager.shared
-            .loginWalletEnd(wallet: wallet, loginType: .hardware)
-        AnalyticsManager.shared.activeWalletStart()
-        return (wallet, walletManager)
     }
 
     func validateAddress(account: Account, address: Address) async throws -> Bool {

@@ -38,7 +38,7 @@ class JadeBoltzExportViewController: UIViewController {
         super.viewDidAppear(animated)
         // Connect jade if there is no active connection
         if viewModel.mainWallet.isJade {
-            if !BleHwManager.shared.isConnected() || !BleHwManager.shared.isLogged() {
+            if !BleHwManager.shared.isConnected() || WalletManager.current?.logged(on: BleHwManager.shared.hwProtocol) != true {
                 let vc = hWDialogConnectViewController()
                 present(vc, animated: true)
             }

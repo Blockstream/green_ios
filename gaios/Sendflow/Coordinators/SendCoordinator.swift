@@ -1024,9 +1024,9 @@ extension SendCoordinator: SendLwkSignViewModelDelegate {
             throw TransactionError.invalid(localizedDescription: "No subaccount selected")
         }
         if isHW,
-           let wm = BleHwManager.shared.walletManager,
            BleHwManager.shared.isConnected(),
-           BleHwManager.shared.isLogged() {
+           let wm = WalletManager.current,
+           wm.logged(on: BleHwManager.shared.hwProtocol) {
             session = try wm.gdkAccountBackend(subaccount).session
         }
         return try await TransactionBuilder.sendGdkTransaction(

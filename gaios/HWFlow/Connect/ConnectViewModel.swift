@@ -164,19 +164,10 @@ class ConnectViewModel {
         // check silently master blinding key
         _ = try await bleHwManager.jade?.silentMasterBlindingKey()
         updateState?(.login)
-        if bleHwManager.isLogged() {
+        if WalletManager.current?.logged(on: bleHwManager.hwProtocol) == true {
             return
         }
-        let (wallet, wm) = try await bleHwManager.login(wallet: wallet, fullRestore: firstConnection)
-        self.wallet = wallet
-        if storeConnection {
-            WalletsStorage.shared.current = wallet
-            WalletsRepository.shared.add(for: wallet, wm: wm)
-        } else {
-            let wm = try await applyMultisigBackends(from: wm)
-            WalletsStorage.shared.current = wallet
-            bleHwManager.walletManager = wm
-        }
+        try await loginWithDevice()
     }
 
     func createJadeWatchonly(wm: WalletManager) async throws {
@@ -206,27 +197,100 @@ class ConnectViewModel {
             }
         }
         updateState?(.login)
-        let (wallet, wm) = try await bleHwManager.login(wallet: wallet, fullRestore: firstConnection)
-        self.wallet = wallet
+        try await loginWithDevice()
+    }
+
+    /// First pairing creates a session manager. Reconnect logs into the open one.
+    func loginWithDevice() async throws {
         if storeConnection {
-            WalletsStorage.shared.current = wallet
-            WalletsRepository.shared.wallets[wallet.id] = wm
+            try await loginNewWallet()
         } else {
-            let wm = try await applyMultisigBackends(from: wm)
-            WalletsStorage.shared.current = wallet
-            WalletsRepository.shared.wallets[wallet.id] = wm
-            bleHwManager.walletManager = wm
+            try await loginIntoCurrent()
         }
     }
 
-    func applyMultisigBackends(from hwWm: WalletManager) async throws -> WalletManager {
+    func loginNewWallet() async throws {
+        AnalyticsManager.shared.loginWalletStart()
+        let wm = WalletManager(networkId: wallet.networkId)
+        wm.popupResolver = await PopupResolver()
+        wm.hwInterfaceResolver = HwPopupResolver()
+        do {
+            guard try await login(wm) else { return }
+        } catch {
+            let text = bleHwManager.toBleError(error, network: nil).localizedDescription
+            AnalyticsManager.shared.failedWalletLogin(
+                wallet: wallet,
+                error: error,
+                prettyError: text
+            )
+            throw error
+        }
+        WalletsStorage.shared.current = wallet
+        if bleHwManager.type == .Jade {
+            WalletsRepository.shared.add(for: wallet, wm: wm)
+        } else {
+            WalletsRepository.shared.wallets[wallet.id] = wm
+        }
+        AnalyticsManager.shared.loginWalletEnd(wallet: wallet, loginType: .hardware)
+        AnalyticsManager.shared.activeWalletStart()
+    }
+
+    func loginIntoCurrent() async throws {
         guard let current = WalletManager.current else {
             throw GaError.GenericError("No wallet session")
         }
-        await current.updateNetworkBackends(from: hwWm)
-        await hwWm.disconnect()
-        _ = try await current.getAccounts()
-        return current
+        try await verifyMasterXpub()
+        let gdkBackends = Array(current.loggedInGdkNetworkBackends.values)
+        for backend in gdkBackends {
+            try? await backend.disconnect()
+        }
+        _ = try await login(current)
+    }
+
+    func verifyMasterXpub() async throws {
+        guard let expectedHash = wallet.xpubHashId else {
+            return
+        }
+        let masterXpub = try await bleHwManager.getMasterXpub(chain: wallet.gdkNetwork.chain)
+        let identifier = try Gdk.getWalletIdentifier(
+            gdkNetwork: wallet.gdkNetwork.network,
+            credentials: Credentials(masterXpub: masterXpub)
+        )
+        guard identifier.xpubHashId == expectedHash else {
+            throw LoginError.walletMismatch("Connect the hardware wallet used to create it and try again.")
+        }
+    }
+
+    /// Returns false when the device has no master xpub.
+    func login(_ wm: WalletManager) async throws -> Bool {
+        wm.hwProtocol = bleHwManager.hwProtocol
+        let device = try await bleHwManager.getHwProtocol()
+        let lightningCredentials = try? AuthenticationTypeHandler.getCredentials(
+            method: .AuthKeyLightning,
+            for: wallet.keychainLightning
+        )
+        let boltzCredentials = try? AuthenticationTypeHandler.getCredentials(
+            method: .AuthKeyBoltz,
+            for: wallet.keychain
+        )
+        let masterXpub = try await bleHwManager.getMasterXpub(chain: wallet.gdkNetwork.chain)
+        let credentials = Credentials(masterXpub: masterXpub)
+        let res = try await wm.login(
+            credentials: credentials,
+            lightningCredentials: lightningCredentials,
+            boltzCredentials: boltzCredentials,
+            device: device,
+            fullRestore: firstConnection,
+            creation: false
+        )
+        var wallet = wallet
+        wallet.applyLoginResult(res, credentials: credentials)
+        if bleHwManager.type == .Jade {
+            wallet.boardType = bleHwManager.jade?.version?.boardType
+            wallet.efusemac = bleHwManager.jade?.version?.efusemac
+        }
+        self.wallet = wallet
+        return true
     }
 
     func getCredentials(method: AuthenticationTypeHandler.AuthType) async throws -> Credentials {

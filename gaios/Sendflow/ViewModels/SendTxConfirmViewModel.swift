@@ -29,14 +29,7 @@ class SendTxConfirmViewModel {
         try? wm?.networkBackend(subaccount.networkId)
     }
     var accountBackend: AccountBackend? {
-        if isJade && BleHwManager.shared.walletManager != nil {
-            if BleHwManager.shared.isConnected() {
-                return BleHwManager.shared.walletManager?
-                    .accountBackendOrNil(subaccount)
-            }
-        }
-        return WalletManager.current?
-            .accountBackendOrNil(subaccount)
+        WalletManager.current?.accountBackendOrNil(subaccount)
     }
     var sendTransaction: SendTransactionSuccess?
     var error: Error?

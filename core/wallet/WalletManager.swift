@@ -51,6 +51,16 @@ public class WalletManager {
     public var testnet: Bool { !prominentNetwork.mainnet}
     public var connected: Bool { prominentNetworkBackend?.isConnected ?? false }
     public var logged: Bool { prominentNetworkBackend?.isLoggedIn ?? false }
+
+    /// True when this session is logged in through the given hardware device.
+    public func logged(on device: HWProtocol?) -> Bool {
+        guard logged,
+              let sessionProtocol = hwProtocol as AnyObject?,
+              let deviceProtocol = device as AnyObject? else {
+            return false
+        }
+        return sessionProtocol === deviceProtocol
+    }
     public var settings: Settings? { prominentNetworkBackend?.settings }
     public var isWatchonly: Bool { prominentNetworkBackend?.isWatchOnly ?? false}
 
@@ -230,34 +240,8 @@ public class WalletManager {
         }
     }
 
-    /// Replace GDK backends with a hardware login.
-    /// `old.disconnect()` stays on `lifecycleTasks`, so logout cannot snapshot the map in the middle.
-    public func updateNetworkBackends(from hwWm: WalletManager) async {
-        try? await lifecycleTasks.add {
-            await self.updateNetworkBackendsLocked(from: hwWm)
-        }
-    }
-
     private func setNetworkBackendLocked(_ backend: NetworkBackend, for networkId: NetworkId) {
         $networkBackends.withLock { $0[networkId] = backend }
-    }
-
-    private func updateNetworkBackendsLocked(from hwWm: WalletManager) async {
-        hwDevice = hwWm.hwDevice
-        let loggedGdkBackends = hwWm.loggedInGdkNetworkBackends
-        for (networkId, backend) in loggedGdkBackends {
-            if let old = networkBackendOrNil(networkId), old !== backend {
-                try? await old.disconnect()
-            }
-            guard hwWm.$networkBackends.withLock({ $0.removeValue(forKey: networkId) }) != nil else {
-                continue
-            }
-            backend.newNotificationDelegate = self
-            backend.popupResolver = popupResolver ?? hwWm.popupResolver
-            backend.hwInterfaceResolver = hwInterfaceResolver ?? hwWm.hwInterfaceResolver
-            setNetworkBackendLocked(backend, for: networkId)
-        }
-        hwProtocol = hwWm.hwProtocol
     }
 
     private func initNetworkBackends(initNetworks: [NetworkId]? = nil) {
