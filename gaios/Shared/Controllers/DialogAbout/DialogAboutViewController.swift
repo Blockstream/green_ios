@@ -158,6 +158,10 @@ class DialogAboutViewController: KeyboardViewController {
         SafeNavigationManager.shared.navigate(url)
     }
 
+    func openSocialLink(_ url: URL) {
+        SafeNavigationManager.shared.navigate(url, exitApp: true)
+    }
+
     func openContactUs() {
         dismiss(.contactUs)
     }
@@ -192,22 +196,21 @@ class DialogAboutViewController: KeyboardViewController {
     }
 
     @IBAction func didTap(_ sender: UIButton) {
-
         switch sender.tag {
         case 1: // web
-            navigate(ExternalUrls.aboutBlockstreamGreenWebSite)
-        case 2: // tw
-            navigate(ExternalUrls.aboutBlockstreamTwitter)
+            openSocialLink(ExternalUrls.aboutBlockstreamGreenWebSite)
+        case 2: // x
+            openSocialLink(ExternalUrls.aboutBlockstreamX)
         case 3: // in
-            navigate(ExternalUrls.aboutBlockstreamLinkedIn)
+            openSocialLink(ExternalUrls.aboutBlockstreamLinkedIn)
         case 4: // fb
-            navigate(ExternalUrls.aboutBlockstreamFacebook)
+            openSocialLink(ExternalUrls.aboutBlockstreamFacebook)
         case 5: // tel
-            navigate(ExternalUrls.aboutBlockstreamTelegram)
+            openSocialLink(ExternalUrls.aboutBlockstreamTelegram)
         case 6: // git
-            navigate(ExternalUrls.aboutBlockstreamGitHub)
+            openSocialLink(ExternalUrls.aboutBlockstreamGitHub)
         case 7: // you
-            navigate(ExternalUrls.aboutBlockstreamYouTube)
+            openSocialLink(ExternalUrls.aboutBlockstreamYouTube)
         default:
             break
         }

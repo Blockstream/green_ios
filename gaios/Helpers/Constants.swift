@@ -21,7 +21,7 @@ enum ExternalUrls {
     static let passphraseReadMore = URL(string: "https://help.blockstream.com/hc/en-us/articles/8712301763737")!
 
     static let aboutBlockstreamGreenWebSite = URL(string: "https://blockstream.com/green/")!
-    static let aboutBlockstreamTwitter = URL(string: "https://twitter.com/Blockstream")!
+    static let aboutBlockstreamX = URL(string: "https://x.com/Blockstream")!
     static let aboutBlockstreamLinkedIn = URL(string: "https://www.linkedin.com/company/blockstream")!
     static let aboutBlockstreamFacebook = URL(string: "https://www.facebook.com/Blockstream")!
     static let aboutBlockstreamTelegram = URL(string: "https://t.me/blockstream_green")!
