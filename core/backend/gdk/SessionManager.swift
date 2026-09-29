@@ -604,20 +604,14 @@ public class SessionManager {
     }
 
     public func networkConnect() async {
-        try? await reconnectionTasks.add {
-            let hint = ReconnectHintParams(torHint: "connect", hint: "connect")
-            log("reconnectHint", hint.toDict() ?? [:])
-            try? self.session?.reconnectHint(hint: hint.toDict() ?? [:])
-        }
+        let hint = ReconnectHintParams(torHint: "connect", hint: "connect")
+        try? self.session?.reconnectHint(hint: hint.toDict() ?? [:])
     }
 
     public func networkDisconnect() async {
         paused = true
-        try? await reconnectionTasks.add {
-            let hint = ReconnectHintParams(torHint: "disconnect", hint: "disconnect")
-            log("reconnectHint", hint.toDict() ?? [:])
-            try? self.session?.reconnectHint(hint: hint.toDict() ?? [:])
-        }
+        let hint = ReconnectHintParams(torHint: "disconnect", hint: "disconnect")
+        try? self.session?.reconnectHint(hint: hint.toDict() ?? [:])
     }
 
     public func httpRequest(params: [String: Any]) -> [String: Any]? {
