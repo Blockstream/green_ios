@@ -12,6 +12,7 @@ public class BleJadeConnection: HWConnectionProtocol {
     public static let SERVICE_UUID = UUID(uuidString: "6e400001-b5a3-f393-e0a9-e50e24dcca9e")!
     public let WRITE_CHARACTERISTIC_UUID = UUID(uuidString: "6e400002-b5a3-f393-e0a9-e50e24dcca9e")!
     public let CLIENT_CHARACTERISTIC_CONFIG = UUID(uuidString: "6e400003-b5a3-f393-e0a9-e50e24dcca9e")!
+    private static let MAX_OUTPUT_MSG_SIZE = 5 * 1024
 
     /// One GATT exchange at a time. The next request starts only after the previous response is done.
     private let exchanges = SerialTasks<Void>()
@@ -67,16 +68,32 @@ public class BleJadeConnection: HWConnectionProtocol {
         characteristicCancellables.forEach { $0.cancel() }
         characteristicCancellables.removeAll()
         var buffer = Data()
+        var failed = false
         peripheral.characteristicValueUpdatedPublisher
             .filter { $0.characteristic.uuid.uuidString == self.CLIENT_CHARACTERISTIC_CONFIG.uuidString }
             .sink(receiveValue: { [weak self] event in
-                buffer.append(event.value ?? Data())
+                guard let self, !failed else { return }
+                let chunk = event.value ?? Data()
+                if chunk.count > Self.MAX_OUTPUT_MSG_SIZE || buffer.count > Self.MAX_OUTPUT_MSG_SIZE - chunk.count {
+                    buffer = Data()
+                    failed = true
+                    self.failOversizedFrame()
+                    return
+                }
+                buffer.append(chunk)
                 let decode = try? CBOR.decode([UInt8](buffer), options: CBOROptions(maximumDepth: 1024))
                 if decode != nil {
-                    self?.responses.enqueue(buffer)
+                    self.responses.enqueue(buffer)
                     buffer = Data()
                 }
             }).store(in: &characteristicCancellables)
+    }
+
+    /// Drops a partial frame that can never be a valid Jade message and closes the link.
+    private func failOversizedFrame() {
+        closed = true
+        responses.finish()
+        Task { try? await self.close() }
     }
 
     func setNotifyValue() async throws {
