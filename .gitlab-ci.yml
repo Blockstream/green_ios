@@ -45,6 +45,13 @@ check_localization:
     - python3 tools/check_localization.py
 
 # BUILD
+
+.build_simulator: &build_simulator
+  - if [ "$GDK_COMMIT" != "latest" ]; then GDK_OPT="-c $GDK_COMMIT"; fi
+  - ./tools/fetch_gdk_binaries.sh $GDK_OPT
+  - fastlane build_unsigned_debug
+  - cd debug/Build/Products/Debug-iphonesimulator && zip -r "$CI_PROJECT_DIR/gaios.app.zip" gaios.app
+
 build_strings:
   stage: build
   when: manual
@@ -66,22 +73,25 @@ build_strings:
 
 qa_debug_simulator:
   stage: build
-  when: manual
   extends: .setup_env
   tags:
     - mini
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == "dev"
+    - if: $CI_COMMIT_BRANCH
+      when: manual
+      allow_failure: true
   artifacts:
     name: "green-ios-debug-$CI_COMMIT_REF_NAME"
-    expire_in: 1 day
+    expire_in: 2 weeks
     when: on_success
     paths:
-      - debug/Build/Products/Debug-iphonesimulator/gaios.app
+      - gaios.app.zip
   variables:
     GDK_COMMIT: "latest"
   script:
-    - if [ "$GDK_COMMIT" != "latest" ]; then GDK_OPT="-c $GDK_COMMIT"; fi
-    - ./tools/fetch_gdk_binaries.sh $GDK_OPT
-    - fastlane build_unsigned_debug
+    - *build_simulator
 
 development:
   stage: build
@@ -201,6 +211,11 @@ upload_apple_store:
 
 # GCLOUD
 
+.gcloud:
+  image: harbor.blockstream.io/google/blockstream/public/gcloud-docker-tf:27.3-1.9.8-r1
+  tags:
+    - ga
+
 .cp_gcloud: &cp_gcloud
   - echo gs://$URLPATH
   - TMPF=$(mktemp) || exit 1
@@ -208,29 +223,43 @@ upload_apple_store:
   - export GOOGLE_APPLICATION_CREDENTIALS=$TMPF
   - gcloud auth activate-service-account --key-file=$TMPF
   - gsutil cp -r $CI_PROJECT_DIR/$FOLDER gs://$URLPATH
-  - echo "https://storage.googleapis.com/$URLPATH/index.html"
+  - echo "https://storage.googleapis.com/$URLPATH$URL_SUFFIX"
 
 cp_gcloud_development:
-  image: harbor.blockstream.io/google/blockstream/public/gcloud-docker-tf:27.3-1.9.8-r1
+  extends: .gcloud
   needs: ["distribute_development"]
-  tags:
-    - ga
   stage: deploy
   variables:
     FOLDER: "dev"
     URLPATH: "green-ios-builds/$CI_PROJECT_NAME-$CI_COMMIT_SHA-dev"
+    URL_SUFFIX: "/index.html"
   script:
     - *cp_gcloud
 
 cp_gcloud_production:
-  image: harbor.blockstream.io/google/blockstream/public/gcloud-docker-tf:27.3-1.9.8-r1
+  extends: .gcloud
   needs: ["distribute_production"]
-  tags:
-    - ga
   stage: deploy
   variables:
     FOLDER: "prod"
     URLPATH: "green-ios-builds/$CI_PROJECT_NAME-$CI_COMMIT_SHA-prod"
+    URL_SUFFIX: "/index.html"
+  script:
+    - *cp_gcloud
+
+# QA AUTOMATION
+
+cp_gcloud_simulator:
+  extends: .gcloud
+  stage: deploy
+  needs: ["qa_debug_simulator"]
+  variables:
+    FOLDER: "gaios.app.zip"
+    URLPATH: "green-ios-builds/qa-automation/${CI_PROJECT_NAME}-${CI_COMMIT_SHA}-qa.app.zip"
+    URL_SUFFIX: ""
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH
   script:
     - *cp_gcloud
 
@@ -247,10 +276,7 @@ cp_gcloud_production:
   variables:
     GDK_COMMIT: latest
   script:
-    - if [ "$GDK_COMMIT" != "latest" ]; then GDK_OPT="-c $GDK_COMMIT"; fi
-    - ./tools/fetch_gdk_binaries.sh $GDK_OPT
-    - fastlane build_unsigned_debug
-    - cd debug/Build/Products/Debug-iphonesimulator && zip -r ../../../../gaios.app.zip gaios.app
+    - *build_simulator
   artifacts:
     paths:
       - gaios.app.zip
@@ -260,46 +286,34 @@ cp_gcloud_production:
 # E2E Upload Template
 .e2e_upload_template:
   stage: e2e
-  image: harbor.blockstream.io/google/blockstream/public/gcloud-docker-tf:27.3-1.9.8-r1
-  tags:
-    - ga
-  script:
-    - TMPF=$(mktemp) || exit 1
-    - echo $GCLOUD_PUSH_KEY > $TMPF
-    - export GOOGLE_APPLICATION_CREDENTIALS=$TMPF
-    - gcloud auth activate-service-account --key-file=$TMPF
-    - gsutil cp gaios.app.zip "gs://${GCS_BUCKET}/${E2E_APP_NAME}"
-    - echo "https://storage.googleapis.com/${GCS_BUCKET}/${E2E_APP_NAME}"
-
-# --- Nightly E2E Jobs ---
-
-e2e:nightly:build:
-  extends: .e2e_build_template
-  needs: []
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
-
-e2e:nightly:upload:
-  extends: .e2e_upload_template
-  needs: ["e2e:nightly:build"]
+  extends: .gcloud
   variables:
-    E2E_APP_NAME: "${CI_PROJECT_NAME}-${CI_COMMIT_SHA}-nightly.app.zip"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
+    FOLDER: "gaios.app.zip"
+    URLPATH: "${GCS_BUCKET}/${E2E_APP_NAME}"
+    URL_SUFFIX: ""
+  script:
+    - *cp_gcloud
 
-e2e:nightly:trigger:
+# E2E Trigger Template
+.e2e_trigger_template:
   stage: e2e
-  needs:
-    - e2e:nightly:upload
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "schedule"
   trigger:
     project: blockstream/green/maestro-blockstream
   variables:
-    UPSTREAM_IOS_APP_URL: "https://storage.googleapis.com/${GCS_BUCKET}/${CI_PROJECT_NAME}-${CI_COMMIT_SHA}-nightly.app.zip"
     UPSTREAM_IOS_APP_ID: "io.blockstream.greendev"
     UPSTREAM_MODE: "full"
     UPSTREAM_COMMIT_SHA: $CI_COMMIT_SHA
+
+# --- Nightly E2E Jobs ---
+
+e2e:nightly:trigger:
+  extends: .e2e_trigger_template
+  needs:
+    - cp_gcloud_simulator
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+  variables:
+    UPSTREAM_IOS_APP_URL: "https://storage.googleapis.com/${GCS_BUCKET}/qa-automation/${CI_PROJECT_NAME}-${CI_COMMIT_SHA}-qa.app.zip"
     UPSTREAM_TYPE: "nightly"
 
 # --- Release E2E Jobs ---
@@ -319,17 +333,12 @@ e2e:release:upload:
     - if: $CI_COMMIT_TAG =~ /^release_\d+\.\d+\.\d+/
 
 e2e:release:trigger:
-  stage: e2e
+  extends: .e2e_trigger_template
   needs:
     - e2e:release:upload
   rules:
     - if: $CI_COMMIT_TAG =~ /^release_\d+\.\d+\.\d+/
-  trigger:
-    project: blockstream/green/maestro-blockstream
   variables:
     UPSTREAM_IOS_APP_URL: "https://storage.googleapis.com/${GCS_BUCKET}/${CI_PROJECT_NAME}-${CI_COMMIT_TAG}.app.zip"
-    UPSTREAM_IOS_APP_ID: "io.blockstream.greendev"
-    UPSTREAM_MODE: "full"
-    UPSTREAM_COMMIT_SHA: $CI_COMMIT_SHA
     UPSTREAM_COMMIT_TAG: $CI_COMMIT_TAG
     UPSTREAM_TYPE: "release"
