@@ -21,9 +21,14 @@ actor SerialTasks<Success> {
     private func enqueue<T>(_ block: @Sendable @escaping () async throws -> T) async throws -> T {
         let task = Task { [previousTask] in
             await previousTask?.value
+            try Task.checkCancellation()
             return try await block()
         }
         previousTask = Task { _ = await task.result }
-        return try await task.value
+        return try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            task.cancel()
+        }
     }
 }
