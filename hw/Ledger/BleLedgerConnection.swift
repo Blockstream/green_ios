@@ -22,6 +22,7 @@ public class BleLedgerConnection: HWConnectionProtocol {
     /// Notifications delivered to the in-flight read.
     private let responses = AsyncQueue<Data>()
     private var cancellable: AnyCancellable?
+    private var centralCancellables = Set<AnyCancellable>()
     private let reqMtu = Data([0x08, 0x00, 0x00, 0x00, 0x00])
 
     public enum LedgerError: Error {
@@ -75,6 +76,28 @@ public class BleLedgerConnection: HWConnectionProtocol {
     public init(peripheral: Peripheral, centralManager: CentralManager?) {
         self.peripheral = peripheral
         self.centralManager = centralManager
+        self.listening()
+    }
+
+    public func listening() {
+        centralManager?.eventPublisher
+            .sink {
+                switch $0 {
+                case .didUpdateState(let state):
+                    guard state == .poweredOff else {
+                        return
+                    }
+                    Task { try await self.close() }
+                case .didDisconnectPeripheral(_, _, let error):
+                    print("Disconnected to \(error?.localizedDescription)")
+                    self.closed = true
+                    self.connected = false
+                    Task { try await self.close() }
+                default:
+                    break
+                }
+            }
+            .store(in: &centralCancellables)
     }
 
     public func open() async throws {
@@ -143,6 +166,10 @@ public class BleLedgerConnection: HWConnectionProtocol {
         cancellable?.cancel()
         cancellable = nil
         try? await centralManager?.cancelPeripheralConnection(peripheral)
+    }
+
+    deinit {
+        centralCancellables.forEach { $0.cancel() }
     }
 
     /**
