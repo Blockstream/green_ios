@@ -246,7 +246,7 @@ public class BleLedgerConnection: HWConnectionProtocol {
             }
             try await self.write(buf)
             guard let buffer = try await self.responses.dequeue() else {
-                return Data()
+                throw HWError.Disconnected("")
             }
             let res = try BleLedgerConnection.unwrapResponseAPDU(data: buffer, packetSize: buffer.count)
 #if DEBUG
