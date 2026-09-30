@@ -280,7 +280,11 @@ extension WOLoginViewController: DialogRenameViewControllerDelegate, DialogDelet
         Task {
             await WalletsStorage.shared.remove(wallet)
             await MainActor.run {
-                navigationController?.popViewController(animated: true)
+                if WalletsStorage.shared.wallets.isEmpty {
+                    WalletNavigator.navStarted()
+                } else {
+                    navigationController?.popViewController(animated: true)
+                }
                 AnalyticsManager.shared.deleteWallet()
             }
         }

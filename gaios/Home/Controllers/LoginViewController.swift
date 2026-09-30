@@ -532,7 +532,11 @@ extension LoginViewController: DialogRenameViewControllerDelegate, DialogDeleteV
             await WalletsStorage.shared.remove(wallet)
             await MainActor.run {
                 self.stopLoader()
-                navigationController?.popViewController(animated: true)
+                if WalletsStorage.shared.wallets.isEmpty {
+                    WalletNavigator.navStarted()
+                } else {
+                    navigationController?.popViewController(animated: true)
+                }
                 AnalyticsManager.shared.deleteWallet()
             }
         }
