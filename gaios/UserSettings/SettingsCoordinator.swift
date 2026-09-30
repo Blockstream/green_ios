@@ -25,6 +25,7 @@ enum SettingsRoute {
     case rename
     case logout
     case version
+    case swiftUIDemo
 }
 
 @MainActor
@@ -33,6 +34,7 @@ final class SettingsCoordinator {
     private let wallet: WalletDataModel
     private var mainWallet: Wallet
     private let onFinish: (() -> Void)?
+    private var demoCoordinator: DemoCoordinator?
 
     init(nav: UINavigationController, wallet: WalletDataModel, mainWallet: Wallet, onFinish: (() -> Void)?) {
         self.nav = nav
@@ -116,9 +118,21 @@ final class SettingsCoordinator {
                 vc.modalPresentationStyle = .overFullScreen
                 nav.present(vc, animated: false, completion: nil)
             }
+        case .swiftUIDemo:
+            let demoCoordinator = DemoCoordinator(
+                demoService: DemoService(),
+                navigationController: nav
+            )
+            self.demoCoordinator = demoCoordinator
+            let vc = demoCoordinator.start()
+            nav.pushViewController(vc, animated: true)
         case .logout:
             onFinish?()
         }
+    }
+
+    func releaseDemoCoordinator() {
+        demoCoordinator = nil
     }
 
     func pop() {

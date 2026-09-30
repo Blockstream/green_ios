@@ -18,6 +18,7 @@ enum SettingsItem: String, Codable, CaseIterable {
     case createAccount = "id_create_account"
     case swaps = "Swaps"
     case rescanSwaps = "Reset Stuck Swaps"
+    case swiftUIDemo = "SwiftUI Demo"
 
     var string: String { self.rawValue.localized }
 }

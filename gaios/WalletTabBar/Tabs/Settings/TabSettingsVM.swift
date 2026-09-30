@@ -122,6 +122,12 @@ class TabSettingsVM: TabViewModel {
                 icon: UIImage(named: "rightArrow"),
                 subtitle: "",
                 type: .rescanSwaps)
+        case .swiftUIDemo:
+            return gaios.TabSettingsCellModel(
+                title: SettingsItem.swiftUIDemo.string,
+                icon: UIImage(named: "rightArrow"),
+                subtitle: "",
+                type: .swiftUIDemo)
         }
     }
 

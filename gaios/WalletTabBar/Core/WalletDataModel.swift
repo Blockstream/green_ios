@@ -451,11 +451,15 @@ actor WalletDataModel {
         if !wm.isEphemeral && !mainWallet.isWatchonly && mainWallet.hasBoltzKey {
             accountItems += [.rescanSwaps]
         }
+        var aboutItems: [SettingsItem] = [.version, .supportID, .support]
+        if Bundle.main.debug {
+            aboutItems.append(.swiftUIDemo)
+        }
         return [
             .init(section: .header, items: [.header]),
             .init(section: .wallet, items: walletItems),
             .init(section: .account, items: accountItems),
-            .init(section: .about, items: [.version, .supportID, .support])
+            .init(section: .about, items: aboutItems)
         ]
     }
 

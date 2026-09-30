@@ -35,6 +35,7 @@ class TabSettingsVC: TabViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         attachCoordinator()
+        settingsCoordinator?.releaseDemoCoordinator()
     }
 
     private func attachCoordinator() {
@@ -194,6 +195,8 @@ extension TabSettingsVC: UITableViewDelegate, UITableViewDataSource {
             coordinator.navigate(to: .jadeBoltzSwap(coordinator.jadeBoltzSwapViewModel()))
         case .rescanSwaps:
             Task { await self.rescanSwaps() }
+        case .swiftUIDemo:
+            coordinator.navigate(to: .swiftUIDemo)
         }
     }
 
