@@ -15,6 +15,7 @@ public class BleLedgerConnection: HWConnectionProtocol {
     public let READ_CHARACTERISTIC_CONFIG = UUID(uuidString: "13D63400-2C97-0004-0001-4C6564676572")!
 
     public var connected = false
+    private var closed = true
     private var MTU = 128
     /// One GATT exchange at a time. The next request starts only after the previous response is done.
     private let exchanges = SerialTasks<Void>()
@@ -77,9 +78,17 @@ public class BleLedgerConnection: HWConnectionProtocol {
     }
 
     public func open() async throws {
+        try await exchanges.run {
+            try await self.openLocked()
+        }
+    }
+
+    /// Runs on `exchanges` so `reset()` cannot overlap an in-flight write. Calls `exchangeLocked`, not `exchange`.
+    private func openLocked() async throws {
         responses.reset()
+        closed = false
+        connected = false
         try await centralManager?.connect(peripheral)
-        let mtu = peripheral.maximumWriteValueLength(for: .withResponse)
         try await peripheral.discoverServices(nil)
         for service in peripheral.discoveredServices ?? [] {
             try await peripheral.discoverCharacteristics(nil, for: service)
@@ -95,8 +104,16 @@ public class BleLedgerConnection: HWConnectionProtocol {
             .sink(receiveValue: { [weak self] event in
                 self?.responses.enqueue(event.value ?? Data())
             })
+        if closed {
+            cancellable?.cancel()
+            cancellable = nil
+            throw HWError.Disconnected("")
+        }
 
-        let resMtu = try await exchange(reqMtu)
+        let resMtu = try await exchangeLocked(reqMtu)
+        guard resMtu.count >= 1 else {
+            throw LedgerError.IOError
+        }
         MTU = Int(resMtu[0]) - 3
         print ("MTU \(MTU)")
         connected = true
@@ -116,12 +133,16 @@ public class BleLedgerConnection: HWConnectionProtocol {
         }
     }
 
+    /// `finish()` is outside `exchanges` so an in-flight `dequeue` can unblock instead of deadlocking.
     public func close() async throws {
+        closed = true
+        connected = false
         responses.finish()
+        await peripheral.cancelAllOperations()
+        await centralManager?.cancelAllOperations()
         cancellable?.cancel()
         cancellable = nil
-        try await centralManager?.cancelPeripheralConnection(peripheral)
-        connected = false
+        try? await centralManager?.cancelPeripheralConnection(peripheral)
     }
 
     /**
@@ -238,31 +259,38 @@ public class BleLedgerConnection: HWConnectionProtocol {
 
     public func exchange(_ data: Data) async throws -> Data {
         try await exchanges.run {
-#if DEBUG
-            print("=> " + data.map { String(format: "%02hhx", $0) }.joined())
-#endif
-            guard let buf = try? BleLedgerConnection.wrapCommandAPDU(command: data, packetSize: self.MTU) else {
-                throw GaError.GenericError()
-            }
-            try await self.write(buf)
-            guard let buffer = try await self.responses.dequeue() else {
-                throw HWError.Disconnected("")
-            }
-            let res = try BleLedgerConnection.unwrapResponseAPDU(data: buffer, packetSize: buffer.count)
-#if DEBUG
-            print("<= " + res.map { String(format: "%02hhx", $0) }.joined())
-#endif
-            let ignoreSW = self.reqMtu == data
-            if ignoreSW {
-                return res
-            }
-            let command = res[0..<res.count-2]
-            let lastSW = (UInt16(res[res.count - 2]) << 8) + UInt16(res[res.count - 1])
-            if lastSW != SWCode.SW_OK.rawValue {
-                throw SWError(SWCode.init(rawValue: lastSW) ?? SWCode.SW_ABORT)
-            }
-            return command
+            try await self.exchangeLocked(data)
         }
+    }
+
+    private func exchangeLocked(_ data: Data) async throws -> Data {
+#if DEBUG
+        print("=> " + data.map { String(format: "%02hhx", $0) }.joined())
+#endif
+        guard let buf = try? BleLedgerConnection.wrapCommandAPDU(command: data, packetSize: self.MTU) else {
+            throw GaError.GenericError()
+        }
+        try await write(buf)
+        guard let buffer = try await responses.dequeue() else {
+            throw HWError.Disconnected("")
+        }
+        let res = try BleLedgerConnection.unwrapResponseAPDU(data: buffer, packetSize: buffer.count)
+#if DEBUG
+        print("<= " + res.map { String(format: "%02hhx", $0) }.joined())
+#endif
+        let ignoreSW = reqMtu == data
+        if ignoreSW {
+            return res
+        }
+        guard res.count >= 2 else {
+            throw LedgerError.IOError
+        }
+        let command = res[0..<res.count-2]
+        let lastSW = (UInt16(res[res.count - 2]) << 8) + UInt16(res[res.count - 1])
+        if lastSW != SWCode.SW_OK.rawValue {
+            throw SWError(SWCode.init(rawValue: lastSW) ?? SWCode.SW_ABORT)
+        }
+        return command
     }
 
     func exchangeApduSplit(cla: UInt8, ins: UInt8, p1: UInt8, p2: UInt8, data: Data) async throws -> Data {

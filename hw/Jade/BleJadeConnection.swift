@@ -38,8 +38,6 @@ public class BleJadeConnection: HWConnectionProtocol {
                         return
                     }
                     Task { try await self.close() }
-                case .didConnectPeripheral(let peripheral):
-                    self.closed = false
                 case .didDisconnectPeripheral(let peripheral, let isReconnecting, let error):
                     print("Disconnected to \(error?.localizedDescription)")
                     self.closed = true
@@ -52,7 +50,15 @@ public class BleJadeConnection: HWConnectionProtocol {
     }
 
     public func open() async throws {
+        try await exchanges.run {
+            try await self.openLocked()
+        }
+    }
+
+    /// Runs on `exchanges` so `reset()` cannot overlap an in-flight write. Must not call `exchange`/`read`/`write`.
+    private func openLocked() async throws {
         responses.reset()
+        closed = false
         try await centralManager?.connect(peripheral)
         mtu = peripheral.maximumWriteValueLength(for: .withResponse)
         print ("MTU \(mtu)")
@@ -87,6 +93,11 @@ public class BleJadeConnection: HWConnectionProtocol {
                     buffer = Data()
                 }
             }).store(in: &characteristicCancellables)
+        if closed {
+            characteristicCancellables.forEach { $0.cancel() }
+            characteristicCancellables.removeAll()
+            throw HWError.Disconnected("")
+        }
     }
 
     /// Drops a partial frame that can never be a valid Jade message and closes the link.
@@ -143,12 +154,15 @@ public class BleJadeConnection: HWConnectionProtocol {
         }
     }
 
+    /// `finish()` is outside `exchanges` so an in-flight `dequeue` can unblock instead of deadlocking.
     public func close() async throws {
+        closed = true
         responses.finish()
         await peripheral.cancelAllOperations()
         await centralManager?.cancelAllOperations()
         try? await centralManager?.cancelPeripheralConnection(peripheral)
         characteristicCancellables.forEach { $0.cancel() }
+        characteristicCancellables.removeAll()
     }
 
     deinit {
