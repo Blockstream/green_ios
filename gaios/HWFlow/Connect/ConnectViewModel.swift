@@ -129,9 +129,6 @@ class ConnectViewModel {
     func connect() async throws {
         await stopScan()
         updateState?(.connect)
-        if bleHwManager.isConnected() {
-            return
-        }
         try await bleHwManager.connect()
         if isJade {
             try await bleHwManager.ping()

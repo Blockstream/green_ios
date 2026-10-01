@@ -80,9 +80,7 @@ class PairingSuccessViewController: HWFlowBaseViewController {
                 await scanViewModel.stopScan()
             }
             do {
-                if !bleHwManager.isConnected() {
-                    try await bleHwManager.connect()
-                }
+                try await bleHwManager.connect()
                 try await bleHwManager.ping()
                 if bleHwManager.type == .Jade {
                     version = try await bleHwManager.jade?.version()
