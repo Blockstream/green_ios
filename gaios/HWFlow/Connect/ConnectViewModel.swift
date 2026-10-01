@@ -25,7 +25,7 @@ class ConnectViewModel {
     var peripherals: [ScanListItem] = []
     var bleHwManager: BleHwManager { BleHwManager.shared }
     var delegate: ConnectViewModelDelegate?
-    private var bluetoothStateCancellable: AnyCancellable?
+    private var cancellables = Set<AnyCancellable>()
     var peripheralID: UUID? {
         didSet {
             bleHwManager.peripheralID = peripheralID
@@ -60,25 +60,26 @@ class ConnectViewModel {
             self.autologin = autologin
         }
 
+    deinit {
+        cancellables.forEach { $0.cancel() }
+        cancellables.removeAll()
+    }
+
     func startScan(deviceType: DeviceType) async throws {
         observeBluetoothState()
         if isScanning {
             return
         }
         isScanning = true
-        do {
-            try await bleHwManager.centralManager.waitUntilReady()
-            let uuid = deviceType == .Jade ? BleJadeConnection.SERVICE_UUID : BleLedger.SERVICE_UUID
-            let service = CBUUID(string: uuid.uuidString)
-            let connectedPeripherals = bleHwManager.centralManager.retrieveConnectedPeripherals(withServices: [service])
-            connectedPeripherals.forEach { addPeripheral($0, for: deviceType) }
-            let scanDataStream = try await bleHwManager.centralManager.scanForPeripherals(withServices: [service])
-            for await scanData in scanDataStream {
-                self.addPeripheral(scanData.peripheral, for: deviceType)
-            }
-        } catch {
-            isScanning = false
-            throw error
+        defer { isScanning = false }
+        try await bleHwManager.centralManager.waitUntilReady()
+        let uuid = deviceType == .Jade ? BleJadeConnection.SERVICE_UUID : BleLedger.SERVICE_UUID
+        let service = CBUUID(string: uuid.uuidString)
+        let connectedPeripherals = bleHwManager.centralManager.retrieveConnectedPeripherals(withServices: [service])
+        connectedPeripherals.forEach { addPeripheral($0, for: deviceType) }
+        let scanDataStream = try await bleHwManager.centralManager.scanForPeripherals(withServices: [service])
+        for await scanData in scanDataStream {
+            self.addPeripheral(scanData.peripheral, for: deviceType)
         }
     }
 
@@ -108,8 +109,8 @@ class ConnectViewModel {
     }
 
     private func observeBluetoothState() {
-        guard bluetoothStateCancellable == nil else { return }
-        bluetoothStateCancellable = bleHwManager.centralManager.eventPublisher
+        guard cancellables.isEmpty else { return }
+        bleHwManager.centralManager.eventPublisher
             .sink { [weak self] event in
                 guard case .didUpdateState(let state) = event else { return }
                 Task { [weak self] in
@@ -118,6 +119,7 @@ class ConnectViewModel {
                     self.delegate?.onUpdateState(state, isScanning: isScanning)
                 }
             }
+            .store(in: &cancellables)
     }
 
     func peripheral(_ peripheralID: UUID) -> Peripheral? {
