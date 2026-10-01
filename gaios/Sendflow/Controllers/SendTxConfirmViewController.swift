@@ -528,7 +528,10 @@ extension SendTxConfirmViewController: HWDialogConnectViewControllerDelegate {
     }
 
     func logged() {
-        send()
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            self?.send()
+        }
     }
 
     func cancel() {

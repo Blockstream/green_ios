@@ -4,6 +4,7 @@ import AsyncBluetooth
 import SwiftCBOR
 import Combine
 import greenaddress
+import os
 
 public class BleLedgerConnection: HWConnectionProtocol {
 
@@ -15,7 +16,11 @@ public class BleLedgerConnection: HWConnectionProtocol {
     public let READ_CHARACTERISTIC_CONFIG = UUID(uuidString: "13D63400-2C97-0004-0001-4C6564676572")!
 
     public var connected = false
-    private var closed = true
+    private let closedState = OSAllocatedUnfairLock(initialState: true)
+    private var closed: Bool {
+        get { closedState.withLock { $0 } }
+        set { closedState.withLock { $0 = newValue } }
+    }
     private var MTU = 128
     /// One GATT exchange at a time. The next request starts only after the previous response is done.
     private let exchanges = SerialTasks<Void>()
@@ -81,23 +86,47 @@ public class BleLedgerConnection: HWConnectionProtocol {
 
     public func listening() {
         centralManager?.eventPublisher
-            .sink {
-                switch $0 {
+            .sink { [weak self] event in
+                guard let self else { return }
+                switch event {
                 case .didUpdateState(let state):
                     guard state == .poweredOff else {
                         return
                     }
-                    Task { try await self.close() }
-                case .didDisconnectPeripheral(_, _, let error):
-                    print("Disconnected to \(error?.localizedDescription)")
-                    self.closed = true
-                    self.connected = false
-                    Task { try await self.close() }
+                    DispatchQueue.main.async { [self] in
+                        self.close()
+                    }
+                case .didDisconnectPeripheral(let peripheral, _, _):
+                    guard peripheral.identifier == self.peripheral.identifier else {
+                        return
+                    }
+                    DispatchQueue.main.async { [self] in
+                        self.close()
+                    }
                 default:
                     break
                 }
             }
             .store(in: &centralCancellables)
+    }
+
+    public func close() {
+        let firstClose = closedState.withLockUnchecked { isClosed -> Bool in
+            if isClosed { return false }
+            isClosed = true
+            return true
+        }
+        guard firstClose else { return }
+        connected = false
+        let peripheral = self.peripheral
+        let centralManager = self.centralManager
+        Task.detached {
+            await peripheral.cancelAllOperations()
+            try? await centralManager?.cancelPeripheralConnection(peripheral)
+        }
+        responses.finish()
+        cancellable?.cancel()
+        cancellable = nil
     }
 
     public func open() async throws {
@@ -108,10 +137,13 @@ public class BleLedgerConnection: HWConnectionProtocol {
 
     /// Runs on `exchanges` so `reset()` cannot overlap an in-flight write. Calls `exchangeLocked`, not `exchange`.
     private func openLocked() async throws {
-        responses.reset()
         closed = false
         connected = false
+        responses.reset()
         try await centralManager?.connect(peripheral)
+        if closed {
+            throw HWError.Disconnected("")
+        }
         try await peripheral.discoverServices(nil)
         for service in peripheral.discoveredServices ?? [] {
             try await peripheral.discoverCharacteristics(nil, for: service)
@@ -150,26 +182,29 @@ public class BleLedgerConnection: HWConnectionProtocol {
     }
 
     public func write(_ data: Data) async throws {
+        try await exchanges.run {
+            try await self.writeLocked(data)
+        }
+    }
+
+    /// Runs on `exchanges`. `exchangeLocked` calls this instead of `write` so it does not take that queue twice.
+    private func writeLocked(_ data: Data) async throws {
+        if closed {
+            throw HWError.Disconnected("")
+        }
         let chunks = data.chunked(into: MTU)
         for chunk in chunks {
+            if closed {
+                throw HWError.Disconnected("")
+            }
             try await peripheral.writeValue(chunk, forCharacteristicWithUUID: WRITE_CHARACTERISTIC_UUID, ofServiceWithUUID: BleLedgerConnection.SERVICE_UUID, type: .withResponse)
         }
     }
 
-    /// `finish()` is outside `exchanges` so an in-flight `dequeue` can unblock instead of deadlocking.
-    public func close() async throws {
-        closed = true
-        connected = false
-        responses.finish()
-        await peripheral.cancelAllOperations()
-        await centralManager?.cancelAllOperations()
-        cancellable?.cancel()
-        cancellable = nil
-        try? await centralManager?.cancelPeripheralConnection(peripheral)
-    }
-
     deinit {
+        close()
         centralCancellables.forEach { $0.cancel() }
+        centralCancellables.removeAll()
     }
 
     /**
@@ -291,13 +326,16 @@ public class BleLedgerConnection: HWConnectionProtocol {
     }
 
     private func exchangeLocked(_ data: Data) async throws -> Data {
+        if closed {
+            throw HWError.Disconnected("")
+        }
 #if DEBUG
         print("=> " + data.map { String(format: "%02hhx", $0) }.joined())
 #endif
         guard let buf = try? BleLedgerConnection.wrapCommandAPDU(command: data, packetSize: self.MTU) else {
             throw GaError.GenericError()
         }
-        try await write(buf)
+        try await writeLocked(buf)
         guard let buffer = try await responses.dequeue() else {
             throw HWError.Disconnected("")
         }

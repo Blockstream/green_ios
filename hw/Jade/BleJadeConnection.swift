@@ -3,6 +3,7 @@ import CoreBluetooth
 import AsyncBluetooth
 import SwiftCBOR
 import Combine
+import os
 
 public class BleJadeConnection: HWConnectionProtocol {
 
@@ -21,7 +22,11 @@ public class BleJadeConnection: HWConnectionProtocol {
     private var mtu = 128
     private var centralCancellables = Set<AnyCancellable>()
     private var characteristicCancellables = Set<AnyCancellable>()
-    private var closed = true
+    private let closedState = OSAllocatedUnfairLock(initialState: true)
+    private var closed: Bool {
+        get { closedState.withLock { $0 } }
+        set { closedState.withLock { $0 = newValue } }
+    }
 
     public init(peripheral: Peripheral, centralManager: CentralManager?) {
         self.peripheral = peripheral
@@ -31,17 +36,25 @@ public class BleJadeConnection: HWConnectionProtocol {
 
     public func listening() {
         centralManager?.eventPublisher
-            .sink {
-                switch $0 {
+            .sink { [weak self] event in
+                guard let self else { return }
+                switch event {
                 case .didUpdateState(let state):
+                    print("HW didUpdateState: \(state)")
                     guard state == .poweredOff else {
                         return
                     }
-                    Task { try await self.close() }
-                case .didDisconnectPeripheral(let peripheral, let isReconnecting, let error):
-                    print("Disconnected to \(error?.localizedDescription)")
-                    self.closed = true
-                    Task { try await self.close() }
+                    DispatchQueue.main.async { [self] in
+                        self.close()
+                    }
+                case .didDisconnectPeripheral(let peripheral, _, _):
+                    print("HW didDisconnectPeripheral")
+                    guard peripheral.identifier == self.peripheral.identifier else {
+                        return
+                    }
+                    DispatchQueue.main.async { [self] in
+                        self.close()
+                    }
                 default:
                     break
                 }
@@ -49,17 +62,44 @@ public class BleJadeConnection: HWConnectionProtocol {
             .store(in: &centralCancellables)
     }
 
+    public func close() {
+        let firstClose = closedState.withLockUnchecked { isClosed -> Bool in
+            if isClosed { return false }
+            isClosed = true
+            return true
+        }
+        guard firstClose else { return }
+        let peripheral = self.peripheral
+        let centralManager = self.centralManager
+        Task.detached {
+            await peripheral.cancelAllOperations()
+            try? await centralManager?.cancelPeripheralConnection(peripheral)
+        }
+        responses.finish()
+        characteristicCancellables.forEach { $0.cancel() }
+        characteristicCancellables.removeAll()
+    }
+
     public func open() async throws {
-        try await exchanges.run {
-            try await self.openLocked()
+        do {
+            try await exchanges.run {
+                if self.closed {
+                    try await self.openLocked()
+                }
+            }
+        } catch {
+            close()
+            throw error
         }
     }
 
-    /// Runs on `exchanges` so `reset()` cannot overlap an in-flight write. Must not call `exchange`/`read`/`write`.
     private func openLocked() async throws {
-        responses.reset()
         closed = false
+        responses.reset()
         try await centralManager?.connect(peripheral)
+        if closed {
+            throw HWError.Disconnected("")
+        }
         mtu = peripheral.maximumWriteValueLength(for: .withResponse)
         print ("MTU \(mtu)")
         try await peripheral.setNotifyValue(false, forCharacteristicWithUUID: CLIENT_CHARACTERISTIC_CONFIG, ofServiceWithUUID: BleJadeConnection.SERVICE_UUID)
@@ -71,8 +111,6 @@ public class BleJadeConnection: HWConnectionProtocol {
             }
         }
         try await setNotifyValue()
-        characteristicCancellables.forEach { $0.cancel() }
-        characteristicCancellables.removeAll()
         var buffer = Data()
         var failed = false
         peripheral.characteristicValueUpdatedPublisher
@@ -83,7 +121,7 @@ public class BleJadeConnection: HWConnectionProtocol {
                 if chunk.count > Self.MAX_OUTPUT_MSG_SIZE || buffer.count > Self.MAX_OUTPUT_MSG_SIZE - chunk.count {
                     buffer = Data()
                     failed = true
-                    self.failOversizedFrame()
+                    self.close()
                     return
                 }
                 buffer.append(chunk)
@@ -93,18 +131,6 @@ public class BleJadeConnection: HWConnectionProtocol {
                     buffer = Data()
                 }
             }).store(in: &characteristicCancellables)
-        if closed {
-            characteristicCancellables.forEach { $0.cancel() }
-            characteristicCancellables.removeAll()
-            throw HWError.Disconnected("")
-        }
-    }
-
-    /// Drops a partial frame that can never be a valid Jade message and closes the link.
-    private func failOversizedFrame() {
-        closed = true
-        responses.finish()
-        Task { try? await self.close() }
     }
 
     func setNotifyValue() async throws {
@@ -116,6 +142,9 @@ public class BleJadeConnection: HWConnectionProtocol {
             } catch {
                 attempts += 1
                 try await Task.sleep(nanoseconds: 3 * 1_000_000_000)
+                if closed {
+                    throw HWError.Disconnected("")
+                }
             }
         } while (attempts < 3)
         throw HWError.Abort("Failure on bluetooth device initialization")
@@ -123,49 +152,68 @@ public class BleJadeConnection: HWConnectionProtocol {
 
     /// Shares the exchange queue. `exchange` dequeues directly so it does not take that queue twice.
     public func read() async throws -> Data? {
-        try await exchanges.run {
-            try await self.responses.dequeue()
+        do {
+            return try await exchanges.run {
+                try await self.responses.dequeue()
+            }
+        } catch {
+            close()
+            throw error
         }
     }
 
     public func write(_ data: Data) async throws {
+        do {
+            try await exchanges.run {
+                try await self.writeLocked(data)
+            }
+        } catch {
+            close()
+            throw error
+        }
+    }
+
+    /// Runs on `exchanges`. `exchange` calls this instead of `write` so it does not take that queue twice.
+    private func writeLocked(_ data: Data) async throws {
+        if closed {
+            throw HWError.Disconnected("")
+        }
         let chunks = data.chunked(into: 128)
         for chunk in chunks {
+            if closed {
+                throw HWError.Disconnected("")
+            }
             try await peripheral.writeValue(chunk, forCharacteristicWithUUID: WRITE_CHARACTERISTIC_UUID, ofServiceWithUUID: BleJadeConnection.SERVICE_UUID, type: .withResponse)
         }
     }
 
     public func exchange(_ data: Data) async throws -> Data {
-        try await exchanges.run {
-            if self.closed {
-                throw HWError.Disconnected("")
-            }
+        do {
+            return try await exchanges.run {
+                if self.closed {
+                    throw HWError.Disconnected("")
+                }
 #if DEBUG
-            print(">= \(data.hex)")
+                print("HW => \(data.hex)")
 #endif
-            try await self.write(data)
-            guard let result = try await self.responses.dequeue() else {
-                throw HWError.Disconnected("")
-            }
+                try await self.writeLocked(data)
+                guard let result = try await self.responses.dequeue() else {
+                    throw HWError.Disconnected("")
+                }
 #if DEBUG
-            print("<= \(result.hex)")
+                print("HW <= \(result.hex)")
 #endif
-            return result
+                return result
+            }
+        } catch {
+            close()
+            throw error
         }
     }
 
-    /// `finish()` is outside `exchanges` so an in-flight `dequeue` can unblock instead of deadlocking.
-    public func close() async throws {
-        closed = true
-        responses.finish()
-        await peripheral.cancelAllOperations()
-        await centralManager?.cancelAllOperations()
-        try? await centralManager?.cancelPeripheralConnection(peripheral)
-        characteristicCancellables.forEach { $0.cancel() }
-        characteristicCancellables.removeAll()
-    }
-
     deinit {
+        close()
         centralCancellables.forEach { $0.cancel() }
+        centralCancellables.removeAll()
     }
 }
