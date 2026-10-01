@@ -1,7 +1,6 @@
 import Foundation
 import SwiftCBOR
 import Combine
-import Semaphore
 
 public protocol QRJadeResolver: AnyObject {
     func read() async throws -> Data

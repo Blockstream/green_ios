@@ -1,5 +1,5 @@
 {
-  "originHash" : "db381686036462bd3b17b61f02424a12ae90eed72aedc018e80e0a3b973526d5",
+  "originHash" : "3d8963702fe25cef299632bc0d077ca68733c34b2f0eb5f2a504118befbc5cc5",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -215,15 +215,6 @@
       "state" : {
         "revision" : "25ebb9ae75aef4451a94165b0b34ab9562647680",
         "version" : "3.0.0"
-      }
-    },
-    {
-      "identity" : "semaphore",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/groue/Semaphore",
-      "state" : {
-        "revision" : "f1c4a0acabeb591068dea6cffdd39660b86dec28",
-        "version" : "0.0.8"
       }
     },
     {

@@ -638,7 +638,6 @@
 		8177EE282B6C933400C2271C /* WalletsStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815A804329B3D44300269027 /* WalletsStorage.swift */; };
 		8177EE292B6C933400C2271C /* KeychainStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815A804529B3D4B600269027 /* KeychainStorage.swift */; };
 		8177EE2A2B6C933400C2271C /* LightningRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F328F629EC3D5C00D54F1D /* LightningRepository.swift */; };
-		817A0B312A3CC52500E2F80D /* Semaphore in Frameworks */ = {isa = PBXBuildFile; productRef = 817A0B302A3CC52500E2F80D /* Semaphore */; };
 		817A0B332A40428500E2F80D /* BleLedger.swift in Sources */ = {isa = PBXBuildFile; fileRef = 817A0B322A40428500E2F80D /* BleLedger.swift */; };
 		817A0B372A41AF8B00E2F80D /* BleLedgerCommands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 817A0B362A41AF8B00E2F80D /* BleLedgerCommands.swift */; };
 		817A0B392A41B0DB00E2F80D /* BleLedgerConnection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 817A0B382A41B0DB00E2F80D /* BleLedgerConnection.swift */; };
@@ -2042,7 +2041,6 @@
 				81A8F8DF29E4F6170052B214 /* greenaddress.framework in Frameworks */,
 				818BA7032A2F6A6300DFB03A /* AsyncBluetooth in Frameworks */,
 				81961AFB29E4EC7300E9B94D /* SwiftCBOR in Frameworks */,
-				817A0B312A3CC52500E2F80D /* Semaphore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -5315,7 +5313,6 @@
 			packageProductDependencies = (
 				81961AFA29E4EC7300E9B94D /* SwiftCBOR */,
 				818BA7022A2F6A6300DFB03A /* AsyncBluetooth */,
-				817A0B302A3CC52500E2F80D /* Semaphore */,
 			);
 			productName = hw;
 			productReference = 81961AD729E4EC2E00E9B94D /* hw.framework */;
@@ -5438,7 +5435,6 @@
 				81961ACC29E4E41600E9B94D /* XCRemoteSwiftPackageReference "rive-ios" */,
 				81B2350D2A6A8BCD00B8FF5D /* XCRemoteSwiftPackageReference "countly-sdk-ios" */,
 				818BA7012A2F6A6300DFB03A /* XCRemoteSwiftPackageReference "AsyncBluetooth" */,
-				817A0B2F2A3CC52500E2F80D /* XCRemoteSwiftPackageReference "Semaphore" */,
 				8173B8EA2AB19DB800C15C85 /* XCRemoteSwiftPackageReference "support_sdk_ios" */,
 				8114888C2B785A25004C7AB6 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
 				34F0EC292D783E140017C276 /* XCRemoteSwiftPackageReference "Charts" */,
@@ -8117,14 +8113,6 @@
 				version = 7.0.0;
 			};
 		};
-		817A0B2F2A3CC52500E2F80D /* XCRemoteSwiftPackageReference "Semaphore" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/groue/Semaphore";
-			requirement = {
-				kind = exactVersion;
-				version = 0.0.8;
-			};
-		};
 		818A8E452FACBC04005471BF /* XCRemoteSwiftPackageReference "gl-sdk-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/Blockstream/gl-sdk-swift";
@@ -8213,11 +8201,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 81B2350D2A6A8BCD00B8FF5D /* XCRemoteSwiftPackageReference "countly-sdk-ios" */;
 			productName = Countly;
-		};
-		817A0B302A3CC52500E2F80D /* Semaphore */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 817A0B2F2A3CC52500E2F80D /* XCRemoteSwiftPackageReference "Semaphore" */;
-			productName = Semaphore;
 		};
 		818A8E462FACBC04005471BF /* GreenlightSDK */ = {
 			isa = XCSwiftPackageProductDependency;

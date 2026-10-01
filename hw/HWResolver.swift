@@ -1,7 +1,6 @@
 import Foundation
 import UIKit
 import Combine
-import Semaphore
 
 public protocol HwResolverDelegate: AnyObject {
     func resolveCode(action: String, device: HWDevice, requiredData: [String: Any], chain: String?, hwDevice: HWProtocol?, interfaceDelegate: HwInterfaceResolver?) async throws -> HWResolverResult
@@ -13,7 +12,8 @@ public protocol HwInterfaceResolver: AnyObject {
 }
 
 public class HWResolver: HwResolverDelegate {
-    static let semaphore = AsyncSemaphore(value: 1)
+    /// One hardware resolve at a time, shared by every resolver.
+    private static let requests = SerialTasks<Void>()
     public init() {}
 
     public func resolveCode(
@@ -24,9 +24,8 @@ public class HWResolver: HwResolverDelegate {
         hwDevice: HWProtocol?,
         interfaceDelegate: HwInterfaceResolver?)
     async throws -> HWResolverResult {
-        await HWResolver.semaphore.wait()
-        do {
-            let res = try await resolve(
+        try await HWResolver.requests.run {
+            try await self.resolve(
                 action: action,
                 device: device,
                 requiredData: requiredData,
@@ -34,11 +33,6 @@ public class HWResolver: HwResolverDelegate {
                 hwDevice: hwDevice,
                 interfaceDelegate: interfaceDelegate
             )
-            HWResolver.semaphore.signal()
-            return res
-        } catch {
-            HWResolver.semaphore.signal()
-            throw error
         }
     }
 
@@ -74,7 +68,6 @@ public class HWResolver: HwResolverDelegate {
         case "get_blinding_factors":
             let params = HWBlindingFactorsParams(requiredData)
             let res = try await hw.getBlindingFactors(params: params)
-            HWResolver.semaphore.signal()
             return HWResolverResult(assetblinders: res.assetblinders, amountblinders: res.amountblinders)
         case "get_blinding_nonces":
             guard let scripts = requiredData["scripts"] as? [String],
@@ -97,7 +90,6 @@ public class HWResolver: HwResolverDelegate {
             return HWResolverResult(nonces: nonces, publicKeys: keys)
         case "get_blinding_public_keys":
             guard let scripts = requiredData["scripts"] as? [String] else {
-                HWResolver.semaphore.signal()
                 throw HWError.Abort("Invalid public keys request")
             }
             var keys = [String]()
