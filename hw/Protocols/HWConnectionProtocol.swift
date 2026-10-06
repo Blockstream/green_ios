@@ -5,5 +5,5 @@ public protocol HWConnectionProtocol {
     func exchange(_ data: Data) async throws -> Data
     func read() async throws -> Data?
     func write(_ data: Data) async throws
-    func close()
+    func close() async throws
 }

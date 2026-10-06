@@ -27,7 +27,7 @@ class BleJadeManager: JadeManager {
 
     public override func disconnect() async throws {
         print("BLEJadeConnection disconnect")
-        jade.connection.close()
+        try await jade.connection.close()
         try await super.disconnect()
     }
 

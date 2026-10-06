@@ -35,7 +35,7 @@ public class QRJadeConnection: HWConnectionProtocol {
         try await qrJadeResolver.write(data)
     }
     
-    public func close() {
+    public func close() async {
         // nothing to do
     }
 }

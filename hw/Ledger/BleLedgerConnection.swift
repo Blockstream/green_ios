@@ -93,16 +93,12 @@ public class BleLedgerConnection: HWConnectionProtocol {
                     guard state == .poweredOff else {
                         return
                     }
-                    DispatchQueue.main.async { [self] in
-                        self.close()
-                    }
+                    self.teardown()
                 case .didDisconnectPeripheral(let peripheral, _, _):
                     guard peripheral.identifier == self.peripheral.identifier else {
                         return
                     }
-                    DispatchQueue.main.async { [self] in
-                        self.close()
-                    }
+                    self.teardown()
                 default:
                     break
                 }
@@ -110,23 +106,31 @@ public class BleLedgerConnection: HWConnectionProtocol {
             .store(in: &centralCancellables)
     }
 
-    public func close() {
-        let firstClose = closedState.withLockUnchecked { isClosed -> Bool in
-            if isClosed { return false }
-            isClosed = true
-            return true
+    /// Starts `close()` only when the link is still open.
+    private func teardown() {
+        guard !closed else { return }
+        Task { [weak self] in
+            try? await self?.close()
         }
-        guard firstClose else { return }
+    }
+
+    public func close() async throws {
+        guard !closed else { return }
+        closed = true
         connected = false
-        let peripheral = self.peripheral
-        let centralManager = self.centralManager
-        Task.detached {
-            await peripheral.cancelAllOperations()
-            try? await centralManager?.cancelPeripheralConnection(peripheral)
-        }
+        // Wake an in-flight read so it can leave `exchanges` before teardown takes that queue.
         responses.finish()
+        try await exchanges.run {
+            await self.closeLocked()
+        }
+    }
+
+    /// Runs on `exchanges`. Callers already on that queue must not call `close()`.
+    private func closeLocked() async {
         cancellable?.cancel()
         cancellable = nil
+        await peripheral.cancelAllOperations()
+        try? await centralManager?.cancelPeripheralConnection(peripheral)
     }
 
     public func open() async throws {
@@ -202,9 +206,17 @@ public class BleLedgerConnection: HWConnectionProtocol {
     }
 
     deinit {
-        close()
+        responses.finish()
+        cancellable?.cancel()
+        cancellable = nil
         centralCancellables.forEach { $0.cancel() }
         centralCancellables.removeAll()
+        let peripheral = peripheral
+        let centralManager = centralManager
+        Task.detached {
+            await peripheral.cancelAllOperations()
+            try? await centralManager?.cancelPeripheralConnection(peripheral)
+        }
     }
 
     /**

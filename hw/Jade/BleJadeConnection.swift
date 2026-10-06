@@ -27,7 +27,6 @@ public class BleJadeConnection: HWConnectionProtocol {
         get { closedState.withLock { $0 } }
         set { closedState.withLock { $0 = newValue } }
     }
-
     public init(peripheral: Peripheral, centralManager: CentralManager?) {
         self.peripheral = peripheral
         self.centralManager = centralManager
@@ -44,17 +43,13 @@ public class BleJadeConnection: HWConnectionProtocol {
                     guard state == .poweredOff else {
                         return
                     }
-                    DispatchQueue.main.async { [self] in
-                        self.close()
-                    }
+                    self.teardown()
                 case .didDisconnectPeripheral(let peripheral, _, _):
                     print("HW didDisconnectPeripheral")
                     guard peripheral.identifier == self.peripheral.identifier else {
                         return
                     }
-                    DispatchQueue.main.async { [self] in
-                        self.close()
-                    }
+                    self.teardown()
                 default:
                     break
                 }
@@ -62,22 +57,28 @@ public class BleJadeConnection: HWConnectionProtocol {
             .store(in: &centralCancellables)
     }
 
-    public func close() {
-        let firstClose = closedState.withLockUnchecked { isClosed -> Bool in
-            if isClosed { return false }
-            isClosed = true
-            return true
+    /// Starts `close()` only when the link is still open.
+    private func teardown() {
+        guard !closed else { return }
+        Task { [weak self] in
+            try? await self?.close()
         }
-        guard firstClose else { return }
-        let peripheral = self.peripheral
-        let centralManager = self.centralManager
-        Task.detached {
-            await peripheral.cancelAllOperations()
-            try? await centralManager?.cancelPeripheralConnection(peripheral)
-        }
+    }
+
+    public func close() async throws {
+        guard !closed else { return }
+        closed = true
         responses.finish()
+        try await exchanges.run {
+            await self.closeLocked()
+        }
+    }
+
+    private func closeLocked() async {
         characteristicCancellables.forEach { $0.cancel() }
         characteristicCancellables.removeAll()
+        await peripheral.cancelAllOperations()
+        try? await centralManager?.cancelPeripheralConnection(peripheral)
     }
 
     public func open() async throws {
@@ -88,7 +89,7 @@ public class BleJadeConnection: HWConnectionProtocol {
                 }
             }
         } catch {
-            close()
+            try? await close()
             throw error
         }
     }
@@ -121,7 +122,7 @@ public class BleJadeConnection: HWConnectionProtocol {
                 if chunk.count > Self.MAX_OUTPUT_MSG_SIZE || buffer.count > Self.MAX_OUTPUT_MSG_SIZE - chunk.count {
                     buffer = Data()
                     failed = true
-                    self.close()
+                    self.teardown()
                     return
                 }
                 buffer.append(chunk)
@@ -157,7 +158,7 @@ public class BleJadeConnection: HWConnectionProtocol {
                 try await self.responses.dequeue()
             }
         } catch {
-            close()
+            try? await close()
             throw error
         }
     }
@@ -168,7 +169,7 @@ public class BleJadeConnection: HWConnectionProtocol {
                 try await self.writeLocked(data)
             }
         } catch {
-            close()
+            try? await close()
             throw error
         }
     }
@@ -206,14 +207,22 @@ public class BleJadeConnection: HWConnectionProtocol {
                 return result
             }
         } catch {
-            close()
+            try? await close()
             throw error
         }
     }
 
     deinit {
-        close()
+        responses.finish()
+        characteristicCancellables.forEach { $0.cancel() }
+        characteristicCancellables.removeAll()
         centralCancellables.forEach { $0.cancel() }
         centralCancellables.removeAll()
+        let peripheral = peripheral
+        let centralManager = centralManager
+        Task.detached {
+            await peripheral.cancelAllOperations()
+            try? await centralManager?.cancelPeripheralConnection(peripheral)
+        }
     }
 }

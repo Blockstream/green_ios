@@ -21,7 +21,7 @@ class BleLedgerManager {
     }
 
     public func disconnect() async throws {
-        bleLedger.close()
+        try await bleLedger.close()
     }
 
     public func version() async throws -> String? {
