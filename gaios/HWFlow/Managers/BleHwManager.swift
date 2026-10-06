@@ -124,6 +124,10 @@ class BleHwManager {
         }
     }
 
+    func connectionRequired() -> Bool {
+        !isConnected() || WalletManager.current?.logged(on: hwProtocol) != true
+    }
+
     func isConnected() -> Bool {
         let peripherals = centralManager.retrieveConnectedPeripherals(withServices: [
             CBUUID(string: BleJadeConnection.SERVICE_UUID.uuidString),

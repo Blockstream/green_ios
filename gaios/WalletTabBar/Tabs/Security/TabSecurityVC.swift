@@ -117,7 +117,11 @@ class TabSecurityVC: TabViewController {
                 }
             }
         }
-        presentConnectViewController(authentication: false)
+        if BleHwManager.shared.connectionRequired() {
+            presentConnectViewController(authentication: false)
+        } else {
+            completion?()
+        }
     }
     func onFwUpdate() {
         completion = {
@@ -127,7 +131,11 @@ class TabSecurityVC: TabViewController {
                 self?.stopLoader()
             }
         }
-        presentConnectViewController(authentication: false)
+        if BleHwManager.shared.connectionRequired() {
+            presentConnectViewController(authentication: false)
+        } else {
+            completion?()
+        }
     }
     func checkFirmware() async {
         let task = Task.detached {
@@ -206,7 +214,11 @@ extension TabSecurityVC: UpdateFirmwareViewControllerDelegate {
                 await self?.upgrade(version: version, firmware: firmware)
             }
         }
-        presentConnectViewController(authentication: true)
+        if BleHwManager.shared.connectionRequired() {
+            presentConnectViewController(authentication: true)
+        } else {
+            completion?()
+        }
     }
     func upgrade(version: String, firmware: Firmware) async {
         let task = Task.detached { [weak self] in

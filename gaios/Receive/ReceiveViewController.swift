@@ -478,7 +478,11 @@ class ReceiveViewController: KeyboardViewController {
         }
     }
     @IBAction func btnVerify(_ sender: Any) {
-        presentConnectViewController()
+        if BleHwManager.shared.connectionRequired() {
+            presentConnectViewController()
+        } else {
+            logged()
+        }
     }
     @IBAction func btnConfirm(_ sender: Any) {
         if vm.state.type == .bolt11 || vm.state.type == .lwkSwap {

@@ -119,8 +119,10 @@ class LTCreateViewController: UIViewController {
     @IBAction func tapNext(_ sender: Any) {
         if viewModel.isHW {
             trackJadeEnableStartIfNeeded()
-            presentConnectJadeViewController()
-            return
+            if BleHwManager.shared.connectionRequired() {
+                presentConnectJadeViewController()
+                return
+            }
         }
         Task { [weak self] in
             await self?.enableLightning()

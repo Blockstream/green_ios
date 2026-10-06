@@ -114,9 +114,7 @@ class CreateAccountViewModel {
     }
 
     func needsBluetoothConnection() -> Bool {
-        mainWallet.isJade && (
-            !BleHwManager.shared.isConnected() || WalletManager.current?.logged(on: BleHwManager.shared.hwProtocol) != true
-        )
+        mainWallet.isJade && BleHwManager.shared.connectionRequired()
     }
 
     func hasWatchonlyKey() -> Bool {

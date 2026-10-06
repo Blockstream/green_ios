@@ -295,7 +295,7 @@ class SendLwkSignViewController: UIViewController {
 
     func send() {
         if viewModel.mainWallet.isHW && viewModel.draft.subaccount?.isLightning == false {
-            if !BleHwManager.shared.isConnected() || WalletManager.current?.logged(on: BleHwManager.shared.hwProtocol) != true {
+            if BleHwManager.shared.connectionRequired() {
                 let vc = hWDialogConnectViewController()
                 present(vc, animated: true)
                 return

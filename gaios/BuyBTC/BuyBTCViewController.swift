@@ -500,7 +500,11 @@ extension BuyBTCViewController: SelectCountryViewControllerDelegate {
 extension BuyBTCViewController: MoreActionsViewControllerDelegate {
     func didSelectAction(_ indexPath: IndexPath) {
         if indexPath.row == 0 {
-            presentConnectViewController()
+            if BleHwManager.shared.connectionRequired() {
+                presentConnectViewController()
+            } else {
+                logged()
+            }
         }
     }
 }

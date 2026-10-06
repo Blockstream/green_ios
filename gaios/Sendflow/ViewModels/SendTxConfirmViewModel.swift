@@ -125,7 +125,7 @@ class SendTxConfirmViewModel {
         wm?.isWatchonly ?? false && network.singlesig && txType != .sweep && !importSignedPsbt
     }
     func needConnectHw() -> Bool {
-        mainWallet?.isHW ?? false
+        mainWallet?.isHW ?? false && BleHwManager.shared.connectionRequired()
     }
     func needExportPsbt() -> Bool {
         wm?.isWatchonly ?? false && network.singlesig && txType != .sweep && signedPsbt == nil

@@ -126,12 +126,14 @@ class AddressAuthViewController: KeyboardViewController {
 
     func onSign(_ row: Int) {
         guard let model = viewModel?.listCellModelsFilter[safe: row] else { return }
-        if let wm = WalletManager.current, let wallet = WalletsStorage.shared.current, wallet.isHW && wm.isWatchonly {
+        if WalletsStorage.shared.current?.isHW == true {
             selectedAddress = model.address
-            presentConnectViewController()
-        } else {
-            presentDialogSignViewController(account: viewModel.account, address: model.address)
+            if BleHwManager.shared.connectionRequired() {
+                presentConnectViewController()
+                return
+            }
         }
+        presentDialogSignViewController(account: viewModel.account, address: model.address)
     }
 
     @MainActor
