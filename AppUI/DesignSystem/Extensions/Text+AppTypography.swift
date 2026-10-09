@@ -1,6 +1,7 @@
 import SwiftUI
 
 extension Text {
+    @MainActor
     func font(_ typography: AppTypography.Style) -> some View {
         modifier(AppTypographyModifier(typography: typography))
     }

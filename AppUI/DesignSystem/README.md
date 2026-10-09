@@ -369,6 +369,105 @@ The setting is read once per process; relaunch after changing it. Liquid Glass i
 - Some icons and avatar surfaces use fixed dimensions. The hosting constraint described under Typography still applies.
 - [withoutSharedLiquidGlassBackground()](Components/AppNavigationBar/Extensions/ToolbarContent+LiquidGlass.swift) hides only the shared glass background. Components already apply it where needed.
 
+### Bottom sheets
+
+[AppBottomSheet](Components/AppBottomSheet/AppBottomSheet.swift) provides a title, a close button, and a content area inside a native SwiftUI sheet. It handles header typography, semantic colors, and presentation styling for the current system appearance.
+
+Use [`.appBottomSheet(...)`](Components/AppBottomSheet/View+AppBottomSheet.swift) for a sheet that fits its content. Use `AppBottomSheet` inside native `.sheet(...)` when you need header options or different heights. `AppBottomSheet` by itself does not present a sheet.
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `title` | Required | A `LocalizedStringKey` displayed in the header. |
+| `titleAlignment` | `.leading` | Use `.center` to center the title. |
+| `showsCloseButton` | `true` | Shows a button that dismisses the enclosing sheet. |
+
+#### Common usage
+
+Keep presentation state on the screen. Set it to `true` to open the sheet; native dismissal resets it to `false`. The helper uses the default header options, measures the header and content, and adds scrolling when the content exceeds the available space. The header stays above the scrolling content.
+
+```swift
+struct WalletsScreen: View {
+    @State private var showsWallets = false
+
+    var body: some View {
+        Button("id_wallets") {
+            showsWallets = true
+        }
+        .appBottomSheet(isPresented: $showsWallets, title: "id_wallets") {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Main wallet")
+                    .font(.body.m)
+
+                Button("id_done") {
+                    showsWallets = false
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+    }
+}
+```
+
+Content padding belongs to the call site. The component supplies the header's padding only. An optional `onDismiss` closure on `.appBottomSheet(...)` runs after the sheet closes; use it for cleanup, rather than treating every dismissal as a saved change.
+
+#### Custom header and heights
+
+Use native `.sheet(...)` to customize the header. The following example uses the same `showsWallets` state as above:
+
+```swift
+.sheet(isPresented: $showsWallets) {
+    AppBottomSheet(title: "id_wallets", titleAlignment: .center) {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Main wallet")
+                .font(.body.m)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+    }
+    .fitPresentationDetentsToContent(additionalDetents: [.medium, .large])
+}
+```
+
+A **detent** is a height at which the sheet can rest. Choose one sizing approach:
+
+| Modifier on `AppBottomSheet` | Height and scrolling |
+| --- | --- |
+| `.fitPresentationDetentsToContent()` | Measures content height and supplies an internal `ScrollView`. |
+| `.fitPresentationDetentsToContent(additionalDetents: [.medium, .large])` | Keeps the measured height and adds native heights the user can drag between. |
+| `.presentationDetents([.medium, .large])` | Uses native heights only; the caller must provide scrolling. |
+
+For native heights, put a `ScrollView`, `List`, or `Form` inside the content closure when the content can overflow:
+
+```swift
+.sheet(isPresented: $showsWallets) {
+    AppBottomSheet(title: "id_wallets") {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                ForEach(1...40, id: \.self) { number in
+                    Text("Wallet \(number)")
+                        .font(.body.m)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+    }
+    .presentationDetents([.medium, .large])
+}
+```
+
+#### Notes and limits
+
+- In fitted mode, pass content with a natural height, such as a `VStack`. Avoid nesting `ScrollView`, `List`, or `Form` inside its internal scroll view; use native detents and let those containers own scrolling instead.
+- Use one sizing modifier. Do not add `.presentationDetents(...)` on top of fitted sizing; pass extra heights through `additionalDetents`.
+- Set `showsCloseButton: false` in the initializer to hide the close button. This does not disable swipe dismissal. `.interactiveDismissDisabled(...)` controls interactive dismissal, but does not stop the component's close button from calling `dismiss()`.
+- The title is a VoiceOver heading. The close button has a native button trait, a `Close` label, and a 44 pt interaction frame around its 30 pt visual circle. Decorative header elements are hidden from accessibility. The `Close` label currently has no matching translation entry.
+- Accessibility inside the content belongs to the screen: use native controls, label icon-only actions, and hide decorative images. Supply localization keys for interface text; sample wallet names above are illustrative content.
+- Avoid fixed content heights that can clip multiline or larger text. Typography supports Dynamic Type; the app's temporary hosting constraint is described above.
+- Check long titles, larger text, keyboard input, and content changes on the actual screen. The fitted height updates after layout measurement and starts with a minimal height; it does not guarantee an animated resize.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
