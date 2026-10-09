@@ -4,6 +4,7 @@ import UserNotifications
 import core
 import AVFoundation
 import FirebaseMessaging
+import AppUI
 
 func getAppDelegate() -> AppDelegate? {
     return UIApplication.shared.delegate as? AppDelegate
@@ -13,20 +14,8 @@ func getAppDelegate() -> AppDelegate? {
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func setupAppearance() {
-        if #available(iOS 15.0, *) {
-            let appearance = UINavigationBarAppearance()
-            appearance.backgroundColor = UIColor.gBlackBg()
-            appearance.titleTextAttributes = [NSAttributedString.Key.foregroundColor: UIColor.white]
-            appearance.shadowImage = UIImage.imageWithColor(color: UIColor.gBlackBg())
-            appearance.backgroundImage = UIImage()
-            UINavigationBar.appearance().standardAppearance = appearance
-            UINavigationBar.appearance().scrollEdgeAppearance = appearance
-            UINavigationBar.appearance().isTranslucent = false
-        }
-        UINavigationBar.appearance().barTintColor = UIColor.gBlackBg()
-        UINavigationBar.appearance().tintColor = UIColor.white
-        UINavigationBar.appearance().titleTextAttributes = [NSAttributedString.Key.foregroundColor: UIColor.white]
-        UINavigationBar.appearance().isTranslucent = false
+        UINavigationBar.configureAppearance()
+
         UITextField.appearance().keyboardAppearance = .dark
         UITextField.appearance().tintColor = UIColor.white
         // To hide the bottom line of the navigation bar.

@@ -6,12 +6,14 @@ public struct DesignSystemCatalogView: View {
         case colors
         case typography
         case buttons
+        case navigationBar
 
         public var title: String {
             switch self {
             case .colors: return "Colors"
             case .typography: return "Typography"
             case .buttons: return "Buttons"
+            case .navigationBar: return "Navigation Bar"
             }
         }
 
@@ -20,6 +22,7 @@ public struct DesignSystemCatalogView: View {
             case .colors: DesignSystemColorCatalogView()
             case .typography: DesignSystemTypographyCatalogView()
             case .buttons: DesignSystemButtonCatalogView()
+            case .navigationBar: DesignSystemNavigationBarCatalogView()
             }
         }
     }
@@ -39,6 +42,7 @@ public struct DesignSystemCatalogView: View {
 
             Section("Components") {
                 catalogRow("Buttons", systemImage: "rectangle.and.hand.point.up.left", destination: .buttons)
+                catalogRow("Navigation Bar", systemImage: "rectangle.topthird.inset.filled", destination: .navigationBar)
             }
         }
         .listStyle(.insetGrouped)
@@ -74,6 +78,7 @@ private struct DesignSystemCatalogPreview: View {
                 path.append(destination)
             }
             .navigationTitle("Design System")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: DesignSystemCatalogView.Destination.self) { destination in
                 destination.content
                     .navigationTitle(destination.title)
@@ -82,6 +87,6 @@ private struct DesignSystemCatalogPreview: View {
     }
 }
 
-#Preview("Design System") {
+#Preview {
     DesignSystemCatalogPreview()
 }

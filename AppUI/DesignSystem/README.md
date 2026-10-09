@@ -203,6 +203,172 @@ Button("Delete", role: .destructive) {
 - Avoid fixed heights that can clip larger or localized text. Typography supports Dynamic Type; the app's temporary hosting constraint is described above.
 - Loading indicators and protection against repeated submissions belong to the screen. Disable the button while its action is unavailable or already running.
 
+### Navigation bars
+
+The [navigation bar components](Components/AppNavigationBar) supply leading, principal, and trailing items with design-system colors, typography, and Liquid Glass compatibility styling.
+
+The components are internal to **AppUI**. Navigation and actions belong to the screen.
+
+Add them directly inside `.toolbar { ... }`; each already supplies its own `ToolbarItem`.
+
+#### Choose an item
+
+| Component | Use |
+| --- | --- |
+| `AppNavigationBarLeadingWalletChip` | Leading wallet selector. |
+| `AppNavigationBarLeadingBackTitle` | Custom back arrow and title. |
+| `AppNavigationBarLeadingTitle` | Leading title. |
+| `AppNavigationBarLeadingLogo` | Blockstream logo. |
+| `AppNavigationBarPrincipalTitleIcon` | Central title with an icon. |
+| `AppNavigationBarTrailingTextAction` | Text action, such as Add Note. |
+| `AppNavigationBarTrailingWalletChip` | Trailing wallet selector. |
+| `AppNavigationBarTrailingIconButton` | Plain or bordered icon action. |
+| `AppNavigationBarTrailingAvatarButton` | Avatar with an optional badge. |
+| `AppNavigationBarTrailingGroup` | Two trailing components with adaptive spacing. |
+
+#### Common usage
+
+Keep the native title and add a trailing action:
+
+```swift
+screenContent
+    .navigationTitle("Wallet")
+    .navigationBarTitleDisplayMode(.inline)
+    .toolbar {
+        AppNavigationBarTrailingTextAction(title: "Add Note") {
+            showsNotes = true
+        }
+    }
+```
+
+#### Custom titles and wallet selectors
+
+Use a leading title or logo for home-style screens, or a principal title with an icon. Omit `.navigationTitle(...)` when supplying custom title content.
+
+```swift
+.toolbar {
+    AppNavigationBarLeadingTitle(title: "Transact")
+    AppNavigationBarTrailingWalletChip(title: "Main wallet") {
+        showsWallets = true
+    }
+}
+```
+
+Use `AppNavigationBarLeadingWalletChip` for a leading selector. Both chips truncate long wallet names.
+
+```swift
+.toolbar {
+    AppNavigationBarPrincipalTitleIcon(
+        title: "Send BTC",
+        image: .walletLight
+    )
+    AppNavigationBarTrailingTextAction(title: "Add Note") {
+        showsNotes = true
+    }
+}
+```
+
+#### Icon and avatar buttons
+
+In compatibility mode, `.plain` has no background or border; `.bordered` supplies both. Liquid Glass uses the same system styling for both variants.
+
+```swift
+.toolbar {
+    AppNavigationBarTrailingIconButton(
+        style: .bordered,
+        image: .scanLight,
+        accessibilityLabel: "Scan QR code"
+    ) {
+        showsScanner = true
+    }
+}
+```
+
+Avatar content supports `.icon(.userLight)` or `.initials("JA")`. The optional badge defaults to `nil`; available variants are `.add`, `.warning`, and `.dot`.
+
+```swift
+.toolbar {
+    AppNavigationBarTrailingAvatarButton(
+        content: .initials("JA"),
+        badge: .warning,
+        accessibilityLabel: "Profile, action required"
+    ) {
+        showsProfile = true
+    }
+}
+```
+
+Badges have no separate action and are hidden from VoiceOver. Include relevant status in the button's accessibility label.
+
+#### Two trailing actions
+
+Use [AppNavigationBarTrailingGroup](Components/AppNavigationBar/Components/AppNavigationBarTrailingGroup.swift) for two trailing text actions, wallet chips, icon buttons, or avatar buttons. It adapts grouping and spacing to the active appearance.
+
+```swift
+.toolbar {
+    AppNavigationBarLeadingLogo()
+
+    AppNavigationBarTrailingGroup {
+        AppNavigationBarTrailingIconButton(
+            style: .bordered,
+            image: .gearSixLight,
+            accessibilityLabel: "Settings"
+        ) {
+            showsSettings = true
+        }
+    } second: {
+        AppNavigationBarTrailingAvatarButton(
+            content: .icon(.userLight),
+            accessibilityLabel: "Profile"
+        ) {
+            showsProfile = true
+        }
+    }
+}
+```
+
+#### Back navigation
+
+Prefer the native back button. For a custom back-and-title layout, hide the native button and supply the dismissal action:
+
+```swift
+struct SettingsDetailScreen: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        Text("Settings details")
+            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarBackButtonHidden(true)
+            .toolbar {
+                AppNavigationBarLeadingBackTitle(title: "Settings") {
+                    dismiss()
+                }
+            }
+    }
+}
+```
+
+Back arrows support RTL. Verify swipe-back behavior when replacing the native button.
+
+#### Appearance setup
+
+[UINavigationBar.configureAppearance()](Components/AppNavigationBar/Extensions/UINavigationBar+DesignSystem.swift) configures global colors, typography, font registration, and the back indicator. [AppDelegate.setupAppearance()](../../gaios/AppDelegate.swift) already calls it; no per-screen setup is needed.
+
+| Environment | Presentation |
+| --- | --- |
+| iOS before 26 | Compatibility appearance with explicit backgrounds and borders. |
+| iOS 26+, `UIDesignRequiresCompatibility` is `true` | Compatibility appearance. |
+| iOS 26+, key is absent or `false` | Liquid Glass appearance. |
+
+The setting is read once per process; relaunch after changing it. Liquid Glass is experimental; the supplied design defines the compatibility appearance.
+
+#### Notes and limits
+
+- Localize titles and accessibility labels before passing them: these APIs accept `String`, so a localization key is displayed literally.
+- Leading titles and wallet names cap their text width at 180 pt. Check long translations and larger text with the screen's full toolbar.
+- Some icons and avatar surfaces use fixed dimensions. The hosting constraint described under Typography still applies.
+- [withoutSharedLiquidGlassBackground()](Components/AppNavigationBar/Extensions/ToolbarContent+LiquidGlass.swift) hides only the shared glass background. Components already apply it where needed.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
