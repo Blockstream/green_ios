@@ -1,8 +1,8 @@
 # Design System
 
-SwiftUI color and typography tokens.
+SwiftUI color and typography tokens and components for AppUI.
 
-Preview: **DEBUG build → Home → palette icon → Colors / Typography**.
+Preview: **DEBUG build → Home → palette icon**
 
 ## Tokens
 
@@ -133,6 +133,75 @@ Fonts are registered automatically from the `AppUI` framework bundle, once per p
 2. Add its file name and extension to `AppFontRegistration` in [AppFontRegistration.swift](Tokens/AppFontRegistration.swift).
 3. Store the font's **PostScript name** from Font Book as a private constant in [AppTypography.swift](Tokens/AppTypography.swift) and use it for `fontName`. It may differ from the file name.
 4. Add or update styles. Check the rendered font in the Typography catalog and supported languages on actual screens. An invalid name may silently use a system font.
+
+## Components
+
+### Buttons
+
+[AppButton](Components/AppButton.swift) uses semantic colors and typography for normal, pressed, and disabled states.
+
+Variants: `primary`, `secondary`, `tertiary`, `primaryInverted`, `negative`, and `secondaryInverted`.
+
+| Size | Base height* | Typography |
+| --- | --- | --- |
+| `xs` | 28 pt | `.label.mMedium` |
+| `sm` | 36 pt | `.label.mMedium` |
+| `md` | 40 pt | `.label.lMedium` |
+| `lg` | 56 pt | `.label.lMedium` |
+
+*For a single-line text label at the default text size. These are not fixed heights: larger text, multiline labels, or taller icons can increase the button's height.
+
+#### Common usage
+
+Buttons fill the available width by default. Use `.disabled(...)` for unavailable actions; the style handles the appearance and native `Button` handles interaction.
+
+```swift
+AppButton("Continue", variant: .primary, size: .lg) {
+    continueFlow()
+}
+.disabled(!canContinue)
+
+// Size to the label instead of filling the available width.
+AppButton("Skip", variant: .tertiary, size: .sm) {
+    skip()
+}
+.fixedSize(horizontal: true, vertical: false)
+```
+
+For custom label use the label closure. Place the image before or after the text; icon sizing and spacing belong to the call site.
+
+```swift
+AppButton(variant: .secondary, size: .md) {
+    showDetails()
+} label: {
+    HStack(spacing: 8) {
+        Text("Details")
+        Image(systemName: "arrow.right")
+            .accessibilityHidden(true)
+    }
+}
+```
+
+A native `Button` can use the same style. Prefer this when you need a button role or another native initializer that `AppButton` does not expose.
+
+```swift
+Button("Delete", role: .destructive) {
+    deleteItem()
+}
+.buttonStyle(.appButton(.negative, size: .md))
+```
+
+`.buttonStyle(AppButtonStyle(variant: .negative, size: .md))` is equivalent. Both forms also support `.disabled(...)` and `.fixedSize(horizontal: true, vertical: false)`.
+
+#### Notes and limits
+
+- Choose the variant and size instead of overriding the label's font, colors, background, or border. Explicit styling inside a custom label can override the design system appearance, including the disabled state.
+- Keep actions in the button's action closure. Do not replace it with `.onTapGesture` or manually manage the pressed state.
+- Hide decorative icons from accessibility. An icon-only label needs an explicit, localized `.accessibilityLabel(...)` describing the action; the API does not enforce this.
+- `negative` supplies visual styling; it does not assign the native `.destructive` role. Use `Button(role:...)` with the style when that role is needed.
+- Compact sizes do not automatically expand their touch area to 44 pt. Account for an adequate touch target when placing them on a screen.
+- Avoid fixed heights that can clip larger or localized text. Typography supports Dynamic Type; the app's temporary hosting constraint is described above.
+- Loading indicators and protection against repeated submissions belong to the screen. Disable the button while its action is unavailable or already running.
 
 ## Resources
 

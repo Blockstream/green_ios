@@ -142,8 +142,5 @@ private struct ColorSchemeSwatch: View {
 }
 
 #Preview {
-    NavigationStack {
-        DesignSystemColorCatalogView()
-            .navigationTitle("Colors")
-    }
+    DesignSystemColorCatalogView()
 }

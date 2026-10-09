@@ -140,8 +140,5 @@ private struct TypographyHeightPreferenceKey: PreferenceKey {
 }
 
 #Preview {
-    NavigationStack {
-        DesignSystemTypographyCatalogView()
-            .navigationTitle("Typography")
-    }
+    DesignSystemTypographyCatalogView()
 }

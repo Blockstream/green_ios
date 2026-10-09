@@ -5,11 +5,13 @@ public struct DesignSystemCatalogView: View {
     public enum Destination: Hashable {
         case colors
         case typography
+        case buttons
 
         public var title: String {
             switch self {
             case .colors: return "Colors"
             case .typography: return "Typography"
+            case .buttons: return "Buttons"
             }
         }
 
@@ -17,6 +19,7 @@ public struct DesignSystemCatalogView: View {
             switch self {
             case .colors: DesignSystemColorCatalogView()
             case .typography: DesignSystemTypographyCatalogView()
+            case .buttons: DesignSystemButtonCatalogView()
             }
         }
     }
@@ -30,14 +33,18 @@ public struct DesignSystemCatalogView: View {
     public var body: some View {
         List {
             Section("Tokens") {
-                tokenRow("Colors", systemImage: "paintbrush", destination: .colors)
-                tokenRow("Typography", systemImage: "textformat", destination: .typography)
+                catalogRow("Colors", systemImage: "paintbrush", destination: .colors)
+                catalogRow("Typography", systemImage: "textformat", destination: .typography)
+            }
+
+            Section("Components") {
+                catalogRow("Buttons", systemImage: "rectangle.and.hand.point.up.left", destination: .buttons)
             }
         }
         .listStyle(.insetGrouped)
     }
 
-    private func tokenRow(
+    private func catalogRow(
         _ title: String,
         systemImage: String,
         destination: Destination
