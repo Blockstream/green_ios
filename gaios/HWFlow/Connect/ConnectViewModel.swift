@@ -240,11 +240,7 @@ class ConnectViewModel {
             throw GaError.GenericError("No wallet session")
         }
         try await verifyMasterXpub()
-        let gdkBackends = Array(current.loggedInGdkNetworkBackends.values)
-        for backend in gdkBackends {
-            try? await backend.disconnect()
-        }
-        _ = try await login(current)
+        _ = try await login(current, reconnect: true)
     }
 
     func verifyMasterXpub() async throws {
@@ -261,10 +257,11 @@ class ConnectViewModel {
         }
     }
 
-    /// Returns false when the device has no master xpub.
-    func login(_ wm: WalletManager) async throws -> Bool {
-        wm.hwProtocol = bleHwManager.hwProtocol
-        let device = try await bleHwManager.getHwProtocol()
+    func login(_ wm: WalletManager, reconnect: Bool = false) async throws -> Bool {
+        guard let hwProtocol = bleHwManager.hwProtocol,
+              let device = try await bleHwManager.getHwProtocol() else {
+            throw HWError.Abort("Invalid Device")
+        }
         let lightningCredentials = try? AuthenticationTypeHandler.getCredentials(
             method: .AuthKeyLightning,
             for: wallet.keychainLightning
@@ -281,7 +278,9 @@ class ConnectViewModel {
             boltzCredentials: boltzCredentials,
             device: device,
             fullRestore: firstConnection,
-            creation: false
+            creation: false,
+            hwProtocol: hwProtocol,
+            reconnect: reconnect
         )
         var wallet = wallet
         wallet.applyLoginResult(res, credentials: credentials)

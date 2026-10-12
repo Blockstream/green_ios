@@ -29,8 +29,12 @@ extension WalletManager {
         device: HWDevice?,
         fullRestore: Bool,
         creation: Bool,
-        resolvedParentXpub: String?)
+        resolvedParentXpub: String?,
+        reconnect: Bool = false)
     async throws -> LoginUserResult? {
+        if reconnect, backend is GdkNetworkBackend, backend.isConnected {
+            try await backend.disconnect()
+        }
         try await backend
             .connect(params: createConnectionParams(network: backend.network))
         if let backend = backend as? GdkNetworkBackend {
@@ -85,17 +89,32 @@ extension WalletManager {
         device: HWDevice?,
         fullRestore: Bool,
         creation: Bool,
-        parentXpub: String? = nil
+        parentXpub: String? = nil,
+        hwProtocol: HWProtocol? = nil,
+        reconnect: Bool = false
     ) async throws -> LoginUserResult? {
         try await lifecycleTasks.run {
-            try await self.loginLocked(
+            if reconnect {
+                guard !self.networkBackends.isEmpty else {
+                    throw GaError.GenericError("No wallet session")
+                }
+                guard device != nil, hwProtocol != nil else {
+                    throw GaError.GenericError("Hardware device required for reconnect")
+                }
+            }
+            if let hwProtocol {
+                self.hwProtocol = hwProtocol
+            }
+            return try await self.loginLocked(
                 credentials: credentials,
                 lightningCredentials: lightningCredentials,
-                boltzCredentials: boltzCredentials,
+                // Hardware reconnect must preserve the active or in-flight Boltz session.
+                boltzCredentials: reconnect ? nil : boltzCredentials,
                 device: device,
                 fullRestore: fullRestore,
                 creation: creation,
-                parentXpub: parentXpub
+                parentXpub: parentXpub,
+                reconnect: reconnect
             )
         }
     }
@@ -107,7 +126,8 @@ extension WalletManager {
         device: HWDevice?,
         fullRestore: Bool,
         creation: Bool,
-        parentXpub: String?
+        parentXpub: String?,
+        reconnect: Bool
     ) async throws -> LoginUserResult? {
         isEphemeral = !(credentials.bip39Passphrase ?? "").isEmpty
         let lightningRestoreOnly = isEphemeral
@@ -131,7 +151,8 @@ extension WalletManager {
                             device: device,
                             fullRestore: fullRestore,
                             creation: creation,
-                            resolvedParentXpub: resolvedParentXpub)
+                            resolvedParentXpub: resolvedParentXpub,
+                            reconnect: reconnect)
                         return (networkId, .success(res))
                     } catch {
                         // An existing passphrase Lightning node is optional and discovered best-effort.
@@ -153,14 +174,15 @@ extension WalletManager {
                 $networkErrors.withLock { $0[networkId] = error }
             }
         }
+        let prominentResult = loginUserDatas[prominentNetworkId] ?? nil
+        // Other networks must not hide a failed primary-network login.
+        guard prominentResult != nil, prominentNetworkBackend?.isLoggedIn == true else {
+            throw networkErrors[prominentNetworkId] ?? LoginError.failed()
+        }
         let loggedBackends = networkBackends.filter { $0.value.isLoggedIn }
         logger.info("WM sessions: \(loggedBackends.count)")
-        if loggedBackends.count == 0 {
-            throw LoginError.failed()
-        }
         let accounts = try await updateAccounts()
         logger.info("WM subaccounts: \(accounts.count)")
-        let prominentResult = loginUserDatas.first { $0.key == prominentNetworkId }?.value
         if let boltzCredentials, let gdkResult = prominentResult {
             loginLwkBoltz(boltzCredentials: boltzCredentials, xpubHashId: gdkResult.xpubHashId)
         }
