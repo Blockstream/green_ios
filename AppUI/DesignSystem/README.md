@@ -1,6 +1,6 @@
 # Design System
 
-SwiftUI color and typography tokens and components for AppUI.
+SwiftUI color and typography tokens and reusable UI components.
 
 Preview: **DEBUG build → Home → palette icon**
 
@@ -467,6 +467,81 @@ For native heights, put a `ScrollView`, `List`, or `Form` inside the content clo
 - Accessibility inside the content belongs to the screen: use native controls, label icon-only actions, and hide decorative images. Supply localization keys for interface text; sample wallet names above are illustrative content.
 - Avoid fixed content heights that can clip multiline or larger text. Typography supports Dynamic Type; the app's temporary hosting constraint is described above.
 - Check long titles, larger text, keyboard input, and content changes on the actual screen. The fitted height updates after layout measurement and starts with a minimal height; it does not guarantee an animated resize.
+
+### Segmented controls
+
+[AppSegmentedControl](Components/AppSegmentedControl.swift) wraps a native `UISegmentedControl` with semantic colors and typography for normal, selected, and disabled states. UIKit handles interaction and selection animation; SwiftUI owns the selection binding and surrounding layout.
+
+The minimum height is 48 pt; the height is not fixed. Larger text can increase the height. The legacy control uses at least 44 pt internally, plus 2 pt of padding above and below. UIKit controls the selected segment's shape and appearance.
+
+#### Common usage
+
+The control fills the available width. Provide `Identifiable` items, a `Binding<Item.ID>`, and a closure returning each segment's text. The first argument is the control's accessibility label; it does not display a heading.
+
+```swift
+struct TransactionFilterView: View {
+    enum Filter: CaseIterable, Identifiable {
+        case all
+        case incoming
+        case outgoing
+
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .all: "All"
+            case .incoming: "Incoming"
+            case .outgoing: "Outgoing"
+            }
+        }
+    }
+
+    @State private var selection: Filter = .all
+
+    var body: some View {
+        AppSegmentedControl(
+            "Transaction filter",
+            selection: $selection,
+            items: Filter.allCases
+        ) { filter in
+            filter.title
+        }
+    }
+}
+```
+
+The examples use English strings. Pass a localized accessibility label and localized segment titles.
+
+Use `.disabled(...)` to disable the whole control. To show a subset, pass only the items you need and initialize the selection to one of them.
+
+```swift
+// With selection initialized to .incoming:
+AppSegmentedControl(
+    "Transaction direction",
+    selection: $selection,
+    items: [Filter.incoming, .outgoing]
+) { filter in
+    filter.title
+}
+.disabled(!canChangeFilter)
+```
+
+Tapping a segment updates the binding. Changing the binding in the parent updates the control, so no separate selection callback is needed:
+
+```swift
+selection = .incoming
+```
+
+Observe selection changes at the screen level when they need to trigger filtering or other work. Use `.frame(width: ...)` to constrain the width when the control should not fill its parent.
+
+#### Notes and limits
+
+- Items need stable, unique IDs. Array order determines the visual order, but selection uses the item's ID rather than its array index.
+- If the selected ID is missing from `items`, the control shows no selection and leaves the binding unchanged. When removing the selected item, choose a valid replacement in the parent. An empty array displays no segments.
+- Labels are single-line strings and can truncate. Use short titles and check localized text at narrow widths and larger text sizes. Icons, custom label views, individual disabled segments, and size variants are not exposed by this API.
+- The component applies its font and colors through UIKit. SwiftUI `.font(...)` and `.foregroundStyle(...)` do not automatically style the segment titles. Change the component's tokens when updating its design.
+- On iOS 26, `AppInterfaceStyle.usesLiquidGlass` chooses the native glass appearance when `UIDesignRequiresCompatibility` is absent or `false`. Older iOS uses the legacy appearance. Glass material and native selection geometry remain under UIKit's control.
+- Legacy styling hides UIKit's gray background images to show `.surface.base`, while keeping the native selection image. This depends on an undocumented internal image order. Check this appearance when updating supported iOS versions. Custom background images can change the native selection animation and rounded corners.
 
 ## Resources
 
