@@ -604,6 +604,62 @@ The style can also be applied to a parent such as `Form` to style its native tog
 - The title initializer accepts `LocalizedStringKey`. The English titles above are illustrative; provide translations for app-facing text. Use `Text(verbatim:)` for literal sample data such as the masked email address.
 - A constant binding displays a fixed state and does not persist user changes. Use parent-owned mutable state for interactive settings. Persistence and other side effects belong to the caller.
 
+### Checkboxes
+
+[AppCheckbox](Components/AppCheckbox.swift) is a SwiftUI checkbox backed by `Toggle` and a parent-owned `Binding<Bool>`. Its visible square is fixed at 20 x 20 pt, with a 12 x 12 pt checkmark. The checkmark scales and fades with a spring animation unless Reduce Motion is enabled.
+
+#### Common usage
+
+The control sizes to its label content. The string initializer takes a visible label as a `LocalizedStringKey`.
+
+```swift
+import SwiftUI
+
+// Example inside the AppUI module.
+struct CheckboxExample: View {
+    @State private var isSelected = false
+    @State private var isDisabled = false
+
+    var body: some View {
+        AppCheckbox("Receive updates", isOn: $isSelected)
+            .disabled(isDisabled)
+    }
+}
+```
+
+Tapping the checkbox or its label toggles the binding.
+
+For a styled or custom label, use the label closure:
+
+```swift
+AppCheckbox(isOn: $isSelected) {
+    Text("Receive updates")
+        .font(.label.lSemiBold)
+}
+.disabled(isDisabled)
+```
+
+For an icon-only checkbox, keep a meaningful label for accessibility:
+
+```swift
+AppCheckbox("Receive updates", isOn: $isSelected)
+    .labelStyle(.iconOnly)
+    .disabled(isDisabled)
+```
+
+The same styling can be applied to a native toggle:
+
+```swift
+Toggle("Receive updates", isOn: $isSelected)
+    .toggleStyle(.appCheckbox)
+```
+
+#### Notes and limits
+
+- `.disabled(true)` prevents interaction and changes the checkbox's border and checkmark colors. Label appearance follows SwiftUI and caller-provided styling.
+- The icon dimensions are fixed. Label typography comes from the caller and follows the applied font's behavior; app hosting constraints described under Typography still apply.
+- The control uses a custom `ToggleStyle` and inherits SwiftUI Toggle accessibility semantics. Reduce Motion disables the custom checkmark animation.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
