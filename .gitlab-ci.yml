@@ -31,7 +31,7 @@ check_format:
   stage: format
   extends: .setup_env
   tags:
-    - mini
+    - osx-m4
   script:
     - fastlane run swiftlint
 
@@ -40,7 +40,7 @@ check_localization:
   extends: .setup_env
   needs: []
   tags:
-    - mini
+    - osx-m4
   script:
     - python3 tools/check_localization.py
 
@@ -62,7 +62,7 @@ build_strings:
     paths:
       - translations
   tags:
-    - mini
+    - osx-m4
   variables:
     TX_TOKEN: $TX_TOKEN
   script:
@@ -75,7 +75,7 @@ qa_debug_simulator:
   stage: build
   extends: .setup_env
   tags:
-    - mini
+    - osx-m4
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
     - if: $CI_COMMIT_BRANCH == "dev"
