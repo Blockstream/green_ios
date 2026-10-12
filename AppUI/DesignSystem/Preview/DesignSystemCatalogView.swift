@@ -9,6 +9,7 @@ public struct DesignSystemCatalogView: View {
         case navigationBar
         case bottomSheets
         case segmentedControl
+        case switches
 
         public var title: String {
             switch self {
@@ -18,6 +19,7 @@ public struct DesignSystemCatalogView: View {
             case .navigationBar: return "Navigation Bar"
             case .bottomSheets: return "Bottom Sheets"
             case .segmentedControl: return "Segmented Control"
+            case .switches: return "Switches"
             }
         }
 
@@ -29,6 +31,7 @@ public struct DesignSystemCatalogView: View {
             case .navigationBar: DesignSystemNavigationBarCatalogView()
             case .bottomSheets: DesignSystemBottomSheetCatalogView()
             case .segmentedControl: DesignSystemSegmentedControlCatalogView()
+            case .switches: DesignSystemToggleCatalogView()
             }
         }
     }
@@ -51,6 +54,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Navigation Bar", systemImage: "rectangle.topthird.inset.filled", destination: .navigationBar)
                 catalogRow("Bottom Sheets", systemImage: "rectangle.bottomthird.inset.filled", destination: .bottomSheets)
                 catalogRow("Segmented Control", systemImage: "rectangle.split.3x1", destination: .segmentedControl)
+                catalogRow("Switches", systemImage: "switch.2", destination: .switches)
             }
         }
         .listStyle(.insetGrouped)

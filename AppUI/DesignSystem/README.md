@@ -543,6 +543,67 @@ Observe selection changes at the screen level when they need to trigger filterin
 - On iOS 26, `AppInterfaceStyle.usesLiquidGlass` chooses the native glass appearance when `UIDesignRequiresCompatibility` is absent or `false`. Older iOS uses the legacy appearance. Glass material and native selection geometry remain under UIKit's control.
 - Legacy styling hides UIKit's gray background images to show `.surface.base`, while keeping the native selection image. This depends on an undocumented internal image order. Check this appearance when updating supported iOS versions. Custom background images can change the native selection animation and rounded corners.
 
+### Toggles
+
+[AppToggle.swift](Components/AppToggle.swift) provides `AppToggle` and `AppToggleStyle`, available as `.toggleStyle(.appSwitch)`.
+
+#### Common usage
+
+The component takes a `Binding<Bool>` and either a localized title or a custom label view. The title is visible text. The parent owns the state; user interaction writes through the binding, and parent updates are reflected by the control.
+
+These examples belong inside the `AppUI` module: the component and style currently have internal access.
+
+```swift
+import SwiftUI
+
+struct ToggleExample: View {
+    @State private var emailEnabled = true
+
+    var body: some View {
+        Form {
+            AppToggle("Email", isOn: $emailEnabled)
+        }
+    }
+}
+```
+
+For a custom label, replace the `AppToggle` above with the following, using the same state:
+
+```swift
+AppToggle(isOn: $emailEnabled) {
+    HStack(alignment: .center, spacing: 12) {
+        Image(systemName: "envelope")
+            .foregroundStyle(.icon.subtle)
+            .accessibilityHidden(true)
+
+        VStack(alignment: .leading, spacing: 2) {
+            Text("Email")
+                .font(.label.lMedium)
+                .foregroundStyle(.text.primary)
+            Text(verbatim: "ja***@gm**")
+                .font(.label.m)
+                .foregroundStyle(.text.subtle)
+        }
+    }
+}
+```
+
+Alternatively, use native `Toggle` with the same style and state:
+
+```swift
+Toggle("Email", isOn: $emailEnabled)
+    .toggleStyle(.appSwitch)
+```
+
+The style can also be applied to a parent such as `Form` to style its native toggles. Disable either form of the control with `.disabled(true)`.
+
+#### Notes and limits
+
+- `AppToggle` adds no fixed width, height, padding, or card background. Its `LabeledContent` layout depends on the container and any `.labeledContentStyle` supplied by the caller. The switch retains its native size.
+- Icons and subtitles are caller-provided label content, not separate component parameters. Keep descriptive text in the label and hide decorative icons from accessibility.
+- The title initializer accepts `LocalizedStringKey`. The English titles above are illustrative; provide translations for app-facing text. Use `Text(verbatim:)` for literal sample data such as the masked email address.
+- A constant binding displays a fixed state and does not persist user changes. Use parent-owned mutable state for interactive settings. Persistence and other side effects belong to the caller.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
