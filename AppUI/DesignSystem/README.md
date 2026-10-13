@@ -804,6 +804,69 @@ Toggle("Restore account", isOn: $isSelected)
 - The label uses `.fixedSize(horizontal: false, vertical: true)` to retain its ideal height while allowing horizontal wrapping. Avoid fixed parent heights that clip long labels or larger text. The app's temporary Dynamic Type hosting constraint is described under Typography.
 - Example strings are illustrative; use localization keys for app-facing text. The decorative circle is hidden from accessibility. Keep a descriptive label, including for icon-only controls, and verify state announcements with VoiceOver on the actual screen.
 
+### Icon buttons
+
+[AppIconButton](Components/AppIconButton.swift) is an icon-only button with `primary` and `secondary` variants. It uses semantic colors for normal, pressed, and disabled states. Primary buttons have a filled background; secondary buttons have a brand-colored border and a transparent background in the normal state. Disabled buttons use the disabled background and icon colors without a border.
+
+| Size | Button size | Icon size | Corner radius | Secondary border |
+| --- | --- | --- | --- | --- |
+| `sm` | 24 pt | 16 pt | 4 pt | 0.6 pt |
+| `md` | 40 pt | 24 pt | 8 pt | 1 pt |
+| `lg` | 56 pt | 24 pt | 8 pt | 1 pt |
+
+The icon fits within its bounds while preserving its original aspect ratio.
+
+#### Common usage
+
+Pass an asset-catalog `ImageResource`, a variant, a size, and an action. The component creates and prepares the image for resizing and template rendering; callers do not need to add these modifiers.
+
+```swift
+import SwiftUI
+
+struct ScanActionExample: View {
+    @State private var showsScanner = false
+
+    var body: some View {
+        AppIconButton(
+            image: .scanLight,
+            variant: .primary,
+            size: .md
+        ) {
+            showsScanner = true
+        }
+        .accessibilityLabel("Scan QR code")
+        .sheet(isPresented: $showsScanner) {
+            Text("Scanner content")
+        }
+    }
+}
+```
+
+The screen owns presentation and scanning logic. The accessibility label describes the action and is not visible text; the English strings are illustrative and should have translations for app-facing use.
+
+For a compact secondary button with a disabled state, replace the button above with the following, using the same `showsScanner` state:
+
+```swift
+AppIconButton(
+    image: .scanLight,
+    variant: .secondary,
+    size: .sm
+) {
+    showsScanner = true
+}
+.accessibilityLabel("Scan QR code")
+.disabled(showsScanner)
+```
+
+`.disabled(...)` prevents interaction through the native `Button` and applies the disabled appearance. Pressed appearance is driven by the button style; the caller does not manage a pressed-state binding.
+
+#### Notes and limits
+
+- The initializer accepts only asset-catalog `ImageResource` values. SF Symbols, `Image` values, text, and custom label closures are not part of this API; use `AppButton` for text or composed labels.
+- Images use template rendering, so their original colors are replaced with the state's foreground color. Use icons intended for monochrome rendering.
+- Add a localized `.accessibilityLabel(...)` describing the action. The initializer does not require or supply an action label.
+- Icon bounds, padding, and button dimensions are fixed and do not scale with Dynamic Type. Adding an outer frame changes surrounding layout, not the component's internal dimensions.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
