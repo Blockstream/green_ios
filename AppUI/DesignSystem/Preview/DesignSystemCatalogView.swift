@@ -12,6 +12,7 @@ public struct DesignSystemCatalogView: View {
         case switches
         case checkboxes
         case links
+        case radio
 
         public var title: String {
             switch self {
@@ -24,6 +25,7 @@ public struct DesignSystemCatalogView: View {
             case .switches: return "Switches"
             case .checkboxes: return "Checkboxes"
             case .links: return "Links"
+            case .radio: return "Radio"
             }
         }
 
@@ -38,6 +40,7 @@ public struct DesignSystemCatalogView: View {
             case .switches: DesignSystemToggleCatalogView()
             case .checkboxes: DesignSystemCheckboxCatalogView()
             case .links: DesignSystemLinkCatalogView()
+            case .radio: DesignSystemRadioCatalogView()
             }
         }
     }
@@ -63,6 +66,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Switches", systemImage: "switch.2", destination: .switches)
                 catalogRow("Checkboxes", systemImage: "checkmark.square", destination: .checkboxes)
                 catalogRow("Links", systemImage: "link", destination: .links)
+                catalogRow("Radio", systemImage: "circle.inset.filled", destination: .radio)
             }
         }
         .listStyle(.insetGrouped)

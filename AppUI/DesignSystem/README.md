@@ -742,6 +742,68 @@ Button {
 - The component does not enforce a minimum touch target. Account for the compact interaction area in the surrounding screen layout.
 - Typography supports Dynamic Type, but the standard icon stays at 16x16 pt. The app's temporary hosting constraint described under Typography still applies. Check long translations and larger text in the actual layout.
 
+### Radio controls
+
+[AppRadio](Components/AppRadio.swift) wraps a native `Toggle` with a circular selection indicator. `AppRadioStyle` provides the same appearance through `.toggleStyle(.appRadio)`. Each control uses a parent-owned `Binding<Bool>` and can be selected or deselected independently.
+
+#### Common usage
+
+The first string is a visible label, accepted as `LocalizedStringKey`.
+
+```swift
+import SwiftUI
+
+struct RadioExample: View {
+    @State private var isSelected = false
+    @State private var isDisabled = false
+
+    var body: some View {
+        AppRadio("Restore account", isOn: $isSelected)
+            .disabled(isDisabled)
+    }
+}
+```
+
+Tapping the indicator or its label toggles the binding. Updating `isSelected` in the parent updates the control. Persistence, confirmation buttons, and actions on selected items belong to the screen.
+
+For a custom label, replace the `AppRadio` above with the following, using the same state:
+
+```swift
+AppRadio(isOn: $isSelected) {
+    VStack(alignment: .leading, spacing: 4) {
+        Text("Restore account")
+            .font(.label.lSemiBold)
+        Text("The account will appear in your wallet after confirmation.")
+            .font(.label.m)
+    }
+}
+.disabled(isDisabled)
+```
+
+For an icon-only control, keep a meaningful label:
+
+```swift
+AppRadio("Restore account", isOn: $isSelected)
+    .labelStyle(.iconOnly)
+    .disabled(isDisabled)
+```
+
+A native toggle can use the same style:
+
+```swift
+Toggle("Restore account", isOn: $isSelected)
+    .toggleStyle(.appRadio)
+    .disabled(isDisabled)
+```
+
+#### Notes and limits
+
+- Despite its name, `AppRadio` does not enforce mutually exclusive selection. Use separate bindings for independent options. For single selection, derive each Boolean binding from one parent-owned selection value and ignore attempts to deselect the active option. The private `RadioGroupExample` in the [Radio catalog](Preview/DesignSystemRadioCatalogView.swift) demonstrates this composition; it is not a design-system API. Its items require stable, unique IDs and a selection matching one of those IDs.
+- `.disabled(true)` prevents interaction and changes appearance without clearing the binding. Re-enabling the control restores its selected appearance when the value is still `true`.
+- The control sizes to its content and adds no fixed row height or padding.
+- The label uses `.fixedSize(horizontal: false, vertical: true)` to retain its ideal height while allowing horizontal wrapping. Avoid fixed parent heights that clip long labels or larger text. The app's temporary Dynamic Type hosting constraint is described under Typography.
+- Example strings are illustrative; use localization keys for app-facing text. The decorative circle is hidden from accessibility. Keep a descriptive label, including for icon-only controls, and verify state announcements with VoiceOver on the actual screen.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
