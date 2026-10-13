@@ -159,9 +159,29 @@ public struct Wallet: Codable, Equatable {
         }
     }
 
-    public mutating func applyLoginResult(_ result: LoginUserResult?, credentials: Credentials) {
+    public mutating func applyLoginResult(
+        _ result: LoginUserResult?,
+        credentials: Credentials,
+        isWatchonly: Bool? = nil,
+        boardType: JadeBoardType? = nil,
+        efusemac: String? = nil
+    ) {
+        // Hardware metadata is independent from the login result and must be
+        // applied even when the device reports no xpub.
+        if let boardType {
+            self.boardType = boardType
+        }
+        if let efusemac {
+            self.efusemac = efusemac
+        }
         guard let result else { return }
-        if credentials.isWatchonly, xpubHashId != nil {
+        // The wallet ids are authoritative only for a full (non watch-only)
+        // session. A watch-only session must not overwrite ids already known:
+        // this covers a hardware login that fell back to watch-only recovery,
+        // where the credentials are hardware but the resulting session is not.
+        // The ids are still set on the first watch-only login, when unknown.
+        let watchonly = isWatchonly ?? credentials.isWatchonly
+        if watchonly, xpubHashId != nil {
             return
         }
         xpubHashId = result.xpubHashId

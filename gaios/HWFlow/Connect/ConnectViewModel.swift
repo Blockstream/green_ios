@@ -257,6 +257,16 @@ class ConnectViewModel {
         }
     }
 
+    private func getWatchonlyRecoveryCredentials() async throws -> Credentials? {
+        if let res = try? await getCredentials(method: .AuthKeyWoCredentials) {
+            return res
+        } else if let res = try? await getCredentials(method: .AuthKeyWoBioCredentials) {
+            return res
+        } else {
+            throw LoginError.failed("Watch-only credentials not found.")
+        }
+    }
+
     func login(_ wm: WalletManager, reconnect: Bool = false) async throws -> Bool {
         guard let hwProtocol = bleHwManager.hwProtocol,
               let device = try await bleHwManager.getHwProtocol() else {
@@ -270,6 +280,7 @@ class ConnectViewModel {
             method: .AuthKeyBoltz,
             for: wallet.keychain
         )
+        let recoveryCredentials = try? await getWatchonlyRecoveryCredentials()
         let masterXpub = try await bleHwManager.getMasterXpub(chain: wallet.gdkNetwork.chain)
         let credentials = Credentials(masterXpub: masterXpub)
         let res = try await wm.login(
@@ -280,14 +291,17 @@ class ConnectViewModel {
             fullRestore: firstConnection,
             creation: false,
             hwProtocol: hwProtocol,
-            reconnect: reconnect
+            reconnect: reconnect,
+            recoveryCredentials: recoveryCredentials
         )
         var wallet = wallet
-        wallet.applyLoginResult(res, credentials: credentials)
-        if bleHwManager.type == .Jade {
-            wallet.boardType = bleHwManager.jade?.version?.boardType
-            wallet.efusemac = bleHwManager.jade?.version?.efusemac
-        }
+        wallet.applyLoginResult(
+            res,
+            credentials: credentials,
+            isWatchonly: wm.isWatchonly,
+            boardType: bleHwManager.jade?.version?.boardType,
+            efusemac: bleHwManager.jade?.version?.efusemac
+        )
         self.wallet = wallet
         return true
     }

@@ -30,36 +30,56 @@ extension WalletManager {
         fullRestore: Bool,
         creation: Bool,
         resolvedParentXpub: String?,
-        reconnect: Bool = false)
+        reconnect: Bool = false,
+        recoveryCredentials: Credentials? = nil)
     async throws -> LoginUserResult? {
-        if reconnect, backend is GdkNetworkBackend, backend.isConnected {
+        // Disconnect if a reconnect is required on connected gdk backend
+        if reconnect && backend.isConnected && backend is GdkNetworkBackend {
             try await backend.disconnect()
         }
-        try await backend
-            .connect(params: createConnectionParams(network: backend.network))
-        if let backend = backend as? GdkNetworkBackend {
-            // Disable gdk login on multisig on new wallet
+        // Ensure backend is connected
+        try await backend.connect(params: createConnectionParams(network: backend.network))
+
+        switch backend {
+        case let backend as GdkNetworkBackend:
             if creation && backend.network.multisig {
                 return nil
             }
-            logger.info("Connecting to gdk backend \(backend.network.network)")
-            return try await backend.login(
-                credentials: credentials,
-                device: device,
-                fullRestore: fullRestore,
-                creation: creation,
-                prominentNetworkId: prominentNetworkId
-            )
-        } else if let backend = backend as? GlNetworkBackend, let lightningCredentials {
-            logger.info("Connecting to gl backend \(backend.network.network)")
-            guard let parentXpub = resolvedParentXpub else {
+            do {
+                let result = try await backend.login(
+                    credentials: credentials,
+                    device: device,
+                    fullRestore: fullRestore,
+                    creation: creation,
+                    prominentNetworkId: prominentNetworkId
+                )
+                if reconnect && (result == nil || !backend.isLoggedIn || backend.isWatchOnly) {
+                    throw LoginError.failed()
+                }
+                return result
+            } catch {
+                // Only a login into the current manager (reconnect) may fall back to
+                // the previously stored watch-only session. A first login on a new
+                // manager must fail instead of silently creating a watch-only session.
+                if reconnect, let recoveryCredentials {
+                    try await restoreWatchonlySession(
+                        backend: backend,
+                        credentials: recoveryCredentials
+                    )
+                }
+                // Restored watch-only access is never hardware login success.
+                throw error
+            }
+        case let backend as GlNetworkBackend:
+            guard let lightningCredentials, let resolvedParentXpub else {
                 return nil
             }
+            logger.info("Connecting to gl backend \(backend.network.network)")
             return try await backend.login(
                 credentials: lightningCredentials,
                 restore: fullRestore || lightningRestoreOnly,
-                parentXpub: parentXpub)
-        } else if let backend = backend as? LwkNetworkBackend {
+                parentXpub: resolvedParentXpub)
+        case let backend as LwkNetworkBackend:
             logger.info("Connecting to lwk backend \(backend.network.network)")
             // disable watchonly for lwk
             if credentials.isWatchonly {
@@ -68,8 +88,30 @@ extension WalletManager {
             return try await backend.login(
                 credentials: credentials
             )
+        default:
+            return nil
         }
-        return nil
+    }
+
+    private func restoreWatchonlySession(
+        backend: GdkNetworkBackend,
+        credentials: Credentials
+    ) async throws {
+        try await backend.disconnect()
+        backend.hwProtocol = nil
+        try await backend.connect(params: createConnectionParams(network: backend.network))
+        let restored = try await backend.login(
+            credentials: credentials,
+            device: nil,
+            fullRestore: false,
+            creation: false,
+            prominentNetworkId: prominentNetworkId
+        )
+        guard restored != nil, backend.isLoggedIn, backend.isWatchOnly else {
+            throw LoginError.failed()
+        }
+        _ = try await backend.getAccounts(refresh: false)
+        try await backend.loadSettings()
     }
 
     public func loginLwkBoltz(boltzCredentials: Credentials, xpubHashId: String) {
@@ -82,6 +124,7 @@ extension WalletManager {
         }
     }
 
+    // swiftlint:disable:next function_parameter_count
     public func login(
         credentials: Credentials,
         lightningCredentials: Credentials?,
@@ -91,7 +134,8 @@ extension WalletManager {
         creation: Bool,
         parentXpub: String? = nil,
         hwProtocol: HWProtocol? = nil,
-        reconnect: Bool = false
+        reconnect: Bool = false,
+        recoveryCredentials: Credentials? = nil
     ) async throws -> LoginUserResult? {
         try await lifecycleTasks.run {
             if reconnect {
@@ -114,11 +158,13 @@ extension WalletManager {
                 fullRestore: fullRestore,
                 creation: creation,
                 parentXpub: parentXpub,
-                reconnect: reconnect
+                reconnect: reconnect,
+                recoveryCredentials: recoveryCredentials
             )
         }
     }
 
+    // swiftlint:disable:next function_parameter_count
     private func loginLocked(
         credentials: Credentials,
         lightningCredentials: Credentials?,
@@ -127,7 +173,8 @@ extension WalletManager {
         fullRestore: Bool,
         creation: Bool,
         parentXpub: String?,
-        reconnect: Bool
+        reconnect: Bool,
+        recoveryCredentials: Credentials?
     ) async throws -> LoginUserResult? {
         isEphemeral = !(credentials.bip39Passphrase ?? "").isEmpty
         let lightningRestoreOnly = isEphemeral
@@ -152,7 +199,8 @@ extension WalletManager {
                             fullRestore: fullRestore,
                             creation: creation,
                             resolvedParentXpub: resolvedParentXpub,
-                            reconnect: reconnect)
+                            reconnect: reconnect,
+                            recoveryCredentials: recoveryCredentials)
                         return (networkId, .success(res))
                     } catch {
                         // An existing passphrase Lightning node is optional and discovered best-effort.

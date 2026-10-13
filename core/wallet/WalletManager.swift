@@ -54,7 +54,7 @@ public class WalletManager {
 
     /// True when this session is logged in through the given hardware device.
     public func logged(on device: HWProtocol?) -> Bool {
-        guard logged,
+        guard logged, !isWatchonly,
               let sessionProtocol = hwProtocol as AnyObject?,
               let deviceProtocol = device as AnyObject? else {
             return false
