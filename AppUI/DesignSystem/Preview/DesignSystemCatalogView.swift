@@ -11,6 +11,7 @@ public struct DesignSystemCatalogView: View {
         case segmentedControl
         case switches
         case checkboxes
+        case links
 
         public var title: String {
             switch self {
@@ -22,6 +23,7 @@ public struct DesignSystemCatalogView: View {
             case .segmentedControl: return "Segmented Control"
             case .switches: return "Switches"
             case .checkboxes: return "Checkboxes"
+            case .links: return "Links"
             }
         }
 
@@ -35,6 +37,7 @@ public struct DesignSystemCatalogView: View {
             case .segmentedControl: DesignSystemSegmentedControlCatalogView()
             case .switches: DesignSystemToggleCatalogView()
             case .checkboxes: DesignSystemCheckboxCatalogView()
+            case .links: DesignSystemLinkCatalogView()
             }
         }
     }
@@ -59,6 +62,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Segmented Control", systemImage: "rectangle.split.3x1", destination: .segmentedControl)
                 catalogRow("Switches", systemImage: "switch.2", destination: .switches)
                 catalogRow("Checkboxes", systemImage: "checkmark.square", destination: .checkboxes)
+                catalogRow("Links", systemImage: "link", destination: .links)
             }
         }
         .listStyle(.insetGrouped)

@@ -660,6 +660,88 @@ Toggle("Receive updates", isOn: $isSelected)
 - The icon dimensions are fixed. Label typography comes from the caller and follows the applied font's behavior; app hosting constraints described under Typography still apply.
 - The control uses a custom `ToggleStyle` and inherits SwiftUI Toggle accessibility semantics. Reduce Motion disables the custom checkmark animation.
 
+### Links
+
+[AppLink](Components/AppLink.swift) displays an underlined action with design-system typography and semantic colors. It wraps a native SwiftUI `Button`.
+
+The action belongs to the screen; `AppLink` does not accept a destination URL or open one automatically. Typography metrics refer to the default text size, not fixed or minimum control heights. Links size to their label content without additional padding or a full-width frame.
+
+#### Common usage
+
+The title initializer takes visible text as a `LocalizedStringKey`. It includes a trailing external-link icon by default. The icon is fixed at 16x16 pt, with 4 pt between the text and icon.
+
+```swift
+import SwiftUI
+
+// Example inside the AppUI module.
+struct LinkExample: View {
+    @State private var showsDetails = false
+    @State private var isDisabled = false
+
+    var body: some View {
+        AppLink("Learn more", size: .m) {
+            showsDetails = true
+        }
+        .disabled(isDisabled)
+        .sheet(isPresented: $showsDetails) {
+            Text("Wallet details")
+                .font(.body.m)
+                .foregroundStyle(.text.primary)
+                .padding(20)
+        }
+    }
+}
+```
+
+The English strings are illustrative; provide translations for app-facing titles. Set `hasIcon: false` for a text-only link. The following alternatives replace the `AppLink` above and use the same screen-owned state:
+
+```swift
+AppLink("Learn more", size: .l, hasIcon: false) {
+    showsDetails = true
+}
+.disabled(isDisabled)
+```
+
+Use the label closure for custom content. Icon placement, dimensions, spacing, and accessibility inside that label belong to the caller. Apply the typography token directly to `Text` when its line-height handling is needed:
+
+```swift
+AppLink(size: .m, action: { showsDetails = true }, label: {
+    HStack(spacing: 4) {
+        Image(.arrowSquareOutLight)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 16, height: 16)
+            .accessibilityHidden(true)
+
+        Text("Learn more")
+            .font(.label.mMedium)
+    }
+})
+.disabled(isDisabled)
+```
+
+A native `Button` can use the same style:
+
+```swift
+Button {
+    showsDetails = true
+} label: {
+    Text("Learn more")
+        .font(.label.mMedium)
+}
+.buttonStyle(.appLink(size: .m))
+.disabled(isDisabled)
+```
+
+#### Notes and limits
+
+- The style applies font, underline, and foreground color. The standard label also applies the text token's line-height handling; the generic style alone applies only the font. Explicit styling inside custom content can override the inherited appearance.
+- The standard label's icon is decorative and hidden from accessibility. Native `Button` supplies action semantics; provide a meaningful accessibility label for icon-only custom content.
+- `.disabled(...)` is the supported way to disable the action. Loading state, repeated-submission protection, navigation, and other side effects belong to the screen.
+- Pressed content currently has the same appearance as enabled content.
+- The component does not enforce a minimum touch target. Account for the compact interaction area in the surrounding screen layout.
+- Typography supports Dynamic Type, but the standard icon stays at 16x16 pt. The app's temporary hosting constraint described under Typography still applies. Check long translations and larger text in the actual layout.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
