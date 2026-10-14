@@ -867,6 +867,67 @@ AppIconButton(
 - Add a localized `.accessibilityLabel(...)` describing the action. The initializer does not require or supply an action label.
 - Icon bounds, padding, and button dimensions are fixed and do not scale with Dynamic Type. Adding an outer frame changes surrounding layout, not the component's internal dimensions.
 
+### Action tiles and bars
+
+[AppActionTile](Components/AppActionTile.swift) displays an icon above a single-line label and runs an action. [AppActionBar](Components/AppActionBar.swift) arranges caller-provided content horizontally with fixed 8 pt spacing and groups Liquid Glass effects when enabled.
+
+A standard tile has a base height of 76 pt at the default text size: a 20 pt icon, 4 pt spacing, a 20 pt minimum label height, and 16 pt vertical padding on each side. This is not a fixed height; the icon and minimum label height scale with Dynamic Type.
+
+#### Common usage
+
+Tiles fill the available width. Add only the actions the screen needs; conditionally removing a tile allows the remaining tiles to expand. The bar does not define wallet variants or decide which actions are available.
+
+The parent supplies visibility, availability, and action closures:
+
+```swift
+import SwiftUI
+
+struct WalletActionsExample: View {
+    let showsBuy: Bool
+    let isSwapDisabled: Bool
+    let onBuy: () -> Void
+    let onSend: () -> Void
+    let onReceive: () -> Void
+    let onSwap: () -> Void
+
+    var body: some View {
+        AppActionBar {
+            if showsBuy {
+                AppActionTile("Buy", icon: .coinsLight, action: onBuy)
+            }
+            AppActionTile("Send", icon: .arrowLineUpLight, action: onSend)
+            AppActionTile("Receive", icon: .arrowLineDownLight, action: onReceive)
+            AppActionTile("Swap", icon: .arrowsDownUpLight, action: onSwap)
+                .disabled(isSwapDisabled)
+        }
+    }
+}
+```
+
+The first argument is the visible title and accepts `LocalizedStringKey`, followed by `icon` and `action`. The English labels above are illustrative; supply localization keys or translated strings for app-facing text. Actions and any navigation, loading, or transaction work belong to the parent screen.
+
+The icon parameter accepts `ImageResource` from the asset catalog. Pass a generated resource such as `.arrowsDownUpLight` directly; SF Symbols are not supported by the tile initializer.
+
+Use the label closure for custom content. Keep text to one line and provide an explicit accessibility label when the visible content does not describe the action:
+
+```swift
+AppActionTile(
+    icon: .arrowsDownUpLight,
+    action: onSwap,
+    label: { Text("Swap") }
+)
+.accessibilityLabel("Swap assets")
+```
+
+Apply `.disabled(...)` to a tile for an individual action, or to `AppActionBar` to disable the whole group. Use `.frame(width: ...)` to constrain a standalone tile or the bar.
+
+#### Notes and limits
+
+- Labels are single-line and can truncate. Keep titles short and check localized text at the actual width. The bar remains horizontal and does not automatically reflow at larger text sizes; screen layout owns that decision.
+- The icon is scaled to fit a square with a 20 pt base size and is hidden from accessibility. Native `Button` supplies interaction semantics and uses the label content for its accessible name. There is no separate accessibility-label initializer parameter; use `.accessibilityLabel(...)` when needed.
+- On iOS 26+, `AppInterfaceStyle.usesLiquidGlass` enables native interactive glass with a constant tint taken from the normal state's background. Disabled label content is dimmed before the glass effect, and glass interactivity is disabled. Pressing does not change the tint or add a custom overlay.
+- `AppActionBar` wraps its row in `GlassEffectContainer` in glass mode; older iOS or compatibility mode uses the same horizontal layout without the container.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)

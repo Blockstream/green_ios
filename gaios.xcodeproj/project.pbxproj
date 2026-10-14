@@ -898,6 +898,9 @@
 		C7C61BA6307E5A4400FC804F /* AppRadio.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BA5307E5A4400FC804F /* AppRadio.swift */; };
 		C7C61BA8307E5DD300FC804F /* DesignSystemIconButtonCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BA7307E5DC800FC804F /* DesignSystemIconButtonCatalogView.swift */; };
 		C7C61BAA307E5DE000FC804F /* AppIconButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BA9307E5DDD00FC804F /* AppIconButton.swift */; };
+		C7C61BAC307E6E3E00FC804F /* AppActionTile.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BAB307E6E3A00FC804F /* AppActionTile.swift */; };
+		C7C61BB0307E6E5D00FC804F /* DesignSystemActionTileAndBarCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BAF307E6E5300FC804F /* DesignSystemActionTileAndBarCatalogView.swift */; };
+		C7C61BB2307E78CB00FC804F /* AppActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BB1307E78C500FC804F /* AppActionBar.swift */; };
 		C7CB70B8307CE34A008EDEED /* DesignSystemToggleCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CB70B7307CE346008EDEED /* DesignSystemToggleCatalogView.swift */; };
 		C7CB70BD307CF886008EDEED /* DesignSystemCheckboxCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CB70BC307CF884008EDEED /* DesignSystemCheckboxCatalogView.swift */; };
 		C7D51CA9307696440043194E /* View+AppTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = C759197730666CF800A4FE04 /* View+AppTypography.swift */; };
@@ -1994,6 +1997,9 @@
 		C7C61BA5307E5A4400FC804F /* AppRadio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRadio.swift; sourceTree = "<group>"; };
 		C7C61BA7307E5DC800FC804F /* DesignSystemIconButtonCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemIconButtonCatalogView.swift; sourceTree = "<group>"; };
 		C7C61BA9307E5DDD00FC804F /* AppIconButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIconButton.swift; sourceTree = "<group>"; };
+		C7C61BAB307E6E3A00FC804F /* AppActionTile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActionTile.swift; sourceTree = "<group>"; };
+		C7C61BAF307E6E5300FC804F /* DesignSystemActionTileAndBarCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemActionTileAndBarCatalogView.swift; sourceTree = "<group>"; };
+		C7C61BB1307E78C500FC804F /* AppActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActionBar.swift; sourceTree = "<group>"; };
 		C7CB70B7307CE346008EDEED /* DesignSystemToggleCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemToggleCatalogView.swift; sourceTree = "<group>"; };
 		C7CB70BC307CF884008EDEED /* DesignSystemCheckboxCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemCheckboxCatalogView.swift; sourceTree = "<group>"; };
 		C7D648B02FC4838A00D5D23D /* CoinControlViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinControlViewController.swift; sourceTree = "<group>"; };
@@ -4939,6 +4945,8 @@
 				C7AF9B1A307E3A51008879FC /* AppLink.swift */,
 				C7C61BA5307E5A4400FC804F /* AppRadio.swift */,
 				C7C61BA9307E5DDD00FC804F /* AppIconButton.swift */,
+				C7C61BAB307E6E3A00FC804F /* AppActionTile.swift */,
+				C7C61BB1307E78C500FC804F /* AppActionBar.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -5193,6 +5201,7 @@
 				C7D7EAA5307E2BA600B8BDA4 /* DesignSystemLinkCatalogView.swift */,
 				C7C61B9D307E506600FC804F /* DesignSystemRadioCatalogView.swift */,
 				C7C61BA7307E5DC800FC804F /* DesignSystemIconButtonCatalogView.swift */,
+				C7C61BAF307E6E5300FC804F /* DesignSystemActionTileAndBarCatalogView.swift */,
 				C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */,
 			);
 			path = Preview;
@@ -5866,6 +5875,7 @@
 				34A65DBF30752C290034B958 /* DemoVM.swift in Sources */,
 				C71C83D2307E41B900C51766 /* AppCheckbox.swift in Sources */,
 				C7AF9B1B307E3A51008879FC /* AppLink.swift in Sources */,
+				C7C61BAC307E6E3E00FC804F /* AppActionTile.swift in Sources */,
 				34A65DC030752C290034B958 /* DemoView.swift in Sources */,
 				C7F948463077E92600BA8073 /* DesignSystemBottomSheetCatalogView.swift in Sources */,
 				34A65DC130752C290034B958 /* MockDemoService.swift in Sources */,
@@ -5887,6 +5897,7 @@
 				C7D51CAF307696440043194E /* DesignSystemColorCatalogView.swift in Sources */,
 				C7D51CB0307696440043194E /* Color+AppColors.swift in Sources */,
 				C7017AB8307E2EFD00B932C6 /* ToolbarContent+LiquidGlass.swift in Sources */,
+				C7C61BB0307E6E5D00FC804F /* DesignSystemActionTileAndBarCatalogView.swift in Sources */,
 				C7017AB9307E2EFD00B932C6 /* AppNavigationBarTrailingGroup.swift in Sources */,
 				C7017ABA307E2EFD00B932C6 /* UINavigationBar+DesignSystem.swift in Sources */,
 				C7017ABB307E2EFD00B932C6 /* AppNavigationBarLeadingItems.swift in Sources */,
@@ -5897,6 +5908,7 @@
 				C7017ABD307E2EFD00B932C6 /* AppBottomSheet.swift in Sources */,
 				C7017ABE307E2EFD00B932C6 /* AppNavigationBarTrailingItems.swift in Sources */,
 				C7017ABF307E2EFD00B932C6 /* AppNavigationBarPrincipalItems.swift in Sources */,
+				C7C61BB2307E78CB00FC804F /* AppActionBar.swift in Sources */,
 				C7017AC0307E2EFD00B932C6 /* AppNavigationBarAvatarAppearance.swift in Sources */,
 				C7C61BA6307E5A4400FC804F /* AppRadio.swift in Sources */,
 				C7017AC1307E2EFD00B932C6 /* AppButton.swift in Sources */,
