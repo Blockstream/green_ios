@@ -15,6 +15,8 @@ public struct DesignSystemCatalogView: View {
         case radio
         case iconButtons
         case actionTileAndBar
+        case buySendAmountFields
+
 
         public var title: String {
             switch self {
@@ -30,10 +32,11 @@ public struct DesignSystemCatalogView: View {
             case .radio: return "Radio"
             case .iconButtons: return "Icon Buttons"
             case .actionTileAndBar: return "Action Tile & Bar"
+            case .buySendAmountFields: return "Buy/Send amount fields"
             }
         }
 
-        @ViewBuilder public var content: some View {
+        @MainActor @ViewBuilder public var content: some View {
             switch self {
             case .colors: DesignSystemColorCatalogView()
             case .typography: DesignSystemTypographyCatalogView()
@@ -47,6 +50,7 @@ public struct DesignSystemCatalogView: View {
             case .radio: DesignSystemRadioCatalogView()
             case .iconButtons: DesignSystemIconButtonCatalogView()
             case .actionTileAndBar: DesignSystemActionTileAndBarCatalogView()
+            case .buySendAmountFields: DesignSystemBuySendAmountFieldCatalogView()
             }
         }
     }
@@ -75,6 +79,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Radio", systemImage: "circle.inset.filled", destination: .radio)
                 catalogRow("Icon Buttons", systemImage: "button.programmable.square", destination: .iconButtons)
                 catalogRow("Action Tile & Bar", systemImage: "hand.tap", destination: .actionTileAndBar)
+                catalogRow("Buy/Send amount fields", systemImage: "textformat.123", destination: .buySendAmountFields)
             }
         }
         .listStyle(.insetGrouped)

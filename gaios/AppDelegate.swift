@@ -16,6 +16,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func setupAppearance() {
         UINavigationBar.configureAppearance()
 
+        // TODO: Remove this after all text fields have been migrated to SwiftUI
         UITextField.appearance().keyboardAppearance = .dark
         UITextField.appearance().tintColor = UIColor.white
         // To hide the bottom line of the navigation bar.

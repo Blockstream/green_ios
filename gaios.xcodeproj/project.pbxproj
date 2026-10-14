@@ -923,6 +923,8 @@
 		C7D648D52FC6E23200D5D23D /* CoinFilterCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C7D648D32FC6E23200D5D23D /* CoinFilterCell.xib */; };
 		C7D648D92FC6E2A000D5D23D /* CoinFilterViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D648D82FC6E2A000D5D23D /* CoinFilterViewController.swift */; };
 		C7D7EAA6307E2BAD00B8BDA4 /* DesignSystemLinkCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D7EAA5307E2BA600B8BDA4 /* DesignSystemLinkCatalogView.swift */; };
+		C7E1FB2B307F7BC600EE9C75 /* DesignSystemBuySendAmountFieldCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E1FB2A307F7BB400EE9C75 /* DesignSystemBuySendAmountFieldCatalogView.swift */; };
+		C7E1FB2D307F7BDD00EE9C75 /* AppBuySendAmountField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E1FB2C307F7BCD00EE9C75 /* AppBuySendAmountField.swift */; };
 		C7E400EB2FE9599400188624 /* ShowMnemonicHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E400EA2FE9599400188624 /* ShowMnemonicHeaderView.swift */; };
 		C7E400EE2FE959B400188624 /* ShowMnemonicHeaderView.xib in Resources */ = {isa = PBXBuildFile; fileRef = C7E400ED2FE959B400188624 /* ShowMnemonicHeaderView.xib */; };
 		C7E400F32FE959E800188624 /* ShowMnemonicFooterView.xib in Resources */ = {isa = PBXBuildFile; fileRef = C7E400F22FE959E800188624 /* ShowMnemonicFooterView.xib */; };
@@ -2011,6 +2013,8 @@
 		C7D648D32FC6E23200D5D23D /* CoinFilterCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CoinFilterCell.xib; sourceTree = "<group>"; };
 		C7D648D82FC6E2A000D5D23D /* CoinFilterViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinFilterViewController.swift; sourceTree = "<group>"; };
 		C7D7EAA5307E2BA600B8BDA4 /* DesignSystemLinkCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemLinkCatalogView.swift; sourceTree = "<group>"; };
+		C7E1FB2A307F7BB400EE9C75 /* DesignSystemBuySendAmountFieldCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemBuySendAmountFieldCatalogView.swift; sourceTree = "<group>"; };
+		C7E1FB2C307F7BCD00EE9C75 /* AppBuySendAmountField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppBuySendAmountField.swift; sourceTree = "<group>"; };
 		C7E400EA2FE9599400188624 /* ShowMnemonicHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShowMnemonicHeaderView.swift; sourceTree = "<group>"; };
 		C7E400ED2FE959B400188624 /* ShowMnemonicHeaderView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ShowMnemonicHeaderView.xib; sourceTree = "<group>"; };
 		C7E400F22FE959E800188624 /* ShowMnemonicFooterView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ShowMnemonicFooterView.xib; sourceTree = "<group>"; };
@@ -4947,6 +4951,7 @@
 				C7C61BA9307E5DDD00FC804F /* AppIconButton.swift */,
 				C7C61BAB307E6E3A00FC804F /* AppActionTile.swift */,
 				C7C61BB1307E78C500FC804F /* AppActionBar.swift */,
+				C7E1FB2C307F7BCD00EE9C75 /* AppBuySendAmountField.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -5202,6 +5207,7 @@
 				C7C61B9D307E506600FC804F /* DesignSystemRadioCatalogView.swift */,
 				C7C61BA7307E5DC800FC804F /* DesignSystemIconButtonCatalogView.swift */,
 				C7C61BAF307E6E5300FC804F /* DesignSystemActionTileAndBarCatalogView.swift */,
+				C7E1FB2A307F7BB400EE9C75 /* DesignSystemBuySendAmountFieldCatalogView.swift */,
 				C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */,
 			);
 			path = Preview;
@@ -5870,6 +5876,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C79E757A30792F8F000DCEEC /* DesignSystemSegmentedControlCatalogView.swift in Sources */,
+				C7E1FB2B307F7BC600EE9C75 /* DesignSystemBuySendAmountFieldCatalogView.swift in Sources */,
 				34A65DBD30752C290034B958 /* Models.swift in Sources */,
 				34A65DBE30752C290034B958 /* DemoAccountsView.swift in Sources */,
 				34A65DBF30752C290034B958 /* DemoVM.swift in Sources */,
@@ -5900,6 +5907,7 @@
 				C7C61BB0307E6E5D00FC804F /* DesignSystemActionTileAndBarCatalogView.swift in Sources */,
 				C7017AB9307E2EFD00B932C6 /* AppNavigationBarTrailingGroup.swift in Sources */,
 				C7017ABA307E2EFD00B932C6 /* UINavigationBar+DesignSystem.swift in Sources */,
+				C7E1FB2D307F7BDD00EE9C75 /* AppBuySendAmountField.swift in Sources */,
 				C7017ABB307E2EFD00B932C6 /* AppNavigationBarLeadingItems.swift in Sources */,
 				C7017ABC307E2EFD00B932C6 /* View+AppBottomSheet.swift in Sources */,
 				C7503315307E378300F64820 /* AppSegmentedControl.swift in Sources */,

@@ -928,6 +928,100 @@ Apply `.disabled(...)` to a tile for an individual action, or to `AppActionBar` 
 - On iOS 26+, `AppInterfaceStyle.usesLiquidGlass` enables native interactive glass with a constant tint taken from the normal state's background. Disabled label content is dimmed before the glass effect, and glass interactivity is disabled. Pressing does not change the tint or add a custom overlay.
 - `AppActionBar` wraps its row in `GlassEffectContainer` in glass mode; older iOS or compatibility mode uses the same horizontal layout without the container.
 
+### Buy/send amount fields
+
+[AppBuySendAmountField](Components/AppBuySendAmountField.swift) combines a large amount input, an optional conversion, a clear button, and a unit label or selector.
+
+The input row has a base height of 84 pt at the default text size. A custom layout keeps the amount centered as the unit changes width. Without conversion, the amount or placeholder is vertically centered; a nonempty conversion moves the amount upward and fades in below it without changing the row height. Reduce Motion disables the custom animations. Feedback adds a message row below the input; a single-line message adds 40 pt at the default text size.
+
+#### Common usage
+
+The component normally fills the available width. Its minimum width preserves space for both accessories and can exceed a narrower parent's proposal. The parent owns the editable string and selected unit. User edits and clearing update `text`; parent updates are reflected in the field. Provide `onSelectUnit` to show the selector arrow and handle unit selection outside the component. Without the callback, the unit is a static label.
+
+```swift
+import SwiftUI
+
+struct AmountEntryExample: View {
+    @State private var amount = ""
+    @State private var unit = "USD"
+    @State private var showsUnitPicker = false
+    @FocusState private var amountIsFocused: Bool
+
+    var body: some View {
+        VStack {
+            AppBuySendAmountField(
+                text: $amount,
+                unit: unit,
+                placeholder: "300",
+                focused: $amountIsFocused,
+                accessibilityLabel: "Amount, \(unit)",
+                clearAccessibilityLabel: "Clear amount",
+                unitAccessibilityLabel: "Currency"
+            ) {
+                showsUnitPicker = true
+            }
+
+            Button("Dismiss keyboard") {
+                amountIsFocused = false
+            }
+        }
+        .sheet(isPresented: $showsUnitPicker) {
+            Picker("Currency", selection: $unit) {
+                Text("USD").tag("USD")
+                Text("BTC").tag("BTC")
+            }
+            .pickerStyle(.wheel)
+            .presentationDetents([.height(250)])
+        }
+    }
+}
+```
+
+The optional `focused` parameter accepts a `FocusState<Bool>.Binding`. Set it to `true` to focus the field or `false` to dismiss the keyboard. If omitted, the component manages its own input focus.
+
+To show a conversion and feedback, replace the field above with the following, using the same `amount` and focus state. The strings below are fixed display examples; the screen must calculate the actual conversion and validation result.
+
+```swift
+AppBuySendAmountField(
+    text: $amount,
+    unit: "USD",
+    conversion: "≈ 0.00367647 BTC",
+    feedback: .error("Insufficient funds."),
+    focused: $amountIsFocused
+)
+```
+
+Use `.warning("Check the amount before continuing.")` for a warning or `nil` to remove feedback. Use `.disabled(true)` to disable the whole component.
+
+`Feedback` accepts an `AttributedString`, so warnings and errors can include styled inline links that activate through SwiftUI's `openURL` environment action:
+
+```swift
+if var message = try? AttributedString(
+    markdown: "Recommended amount is at least 85,000 sats to avoid high funding fees. [Learn why](https://blockstream.com)."
+) {
+    for run in message.runs where run.link != nil {
+        message[run.range].font = AppTypography.Label.smSemiBold.font
+        message[run.range].underlineStyle = .single
+        message[run.range].foregroundColor = .text.primary
+    }
+
+    AppBuySendAmountField(
+        text: $amount,
+        unit: "sats",
+        conversion: "≈ 40.80 USD",
+        feedback: .warning(message)
+    )
+}
+```
+
+#### Notes and limits
+
+- Parsing, input normalization, decimal precision, validation, exchange rates, and unit conversion belong to the screen. `.decimalPad` selects the keyboard; it does not validate pasted or hardware-keyboard input. Changing `unit` does not convert or reset `text`.
+- Clearing writes an empty string, focuses the input, and moves VoiceOver focus to the text field. The clear button is disabled and hidden from accessibility while the string is empty or the component is disabled. The central focus area and accessory hit regions fill the row height. Disabling the component preserves the binding and displays the amount and supplied conversion in disabled colors; placeholder and feedback are hidden.
+- Conversion is a selectable, single-line string and can truncate at narrow widths. Pass `nil` or an empty string to remove it. Clearing the amount does not clear conversion automatically; update it in the parent. Long amounts use the native text field's horizontal scrolling.
+- VoiceOver visits the amount and conversion first, then the unit, and then the clear button, followed by any visible feedback row. The amount's accessibility label can include the current unit, as shown above. Nonempty feedback is appended to that label and is also exposed as a combined message element below the field. Visible feedback changes post an immediate accessibility announcement; they are not debounced. Programmatic keyboard focus through `focused` does not move VoiceOver focus.
+- `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
