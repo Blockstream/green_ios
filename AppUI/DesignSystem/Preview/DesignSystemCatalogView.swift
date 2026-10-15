@@ -17,6 +17,7 @@ public struct DesignSystemCatalogView: View {
         case actionTileAndBar
         case buySendAmountFields
         case standardCenteredAmountField
+        case feeAmountField
 
         public var title: String {
             switch self {
@@ -34,6 +35,7 @@ public struct DesignSystemCatalogView: View {
             case .actionTileAndBar: return "Action Tile & Bar"
             case .buySendAmountFields: return "Buy/Send amount fields"
             case .standardCenteredAmountField: return "Standard Centered Amount Field"
+            case .feeAmountField: return "Fee Amount Field"
             }
         }
 
@@ -53,6 +55,7 @@ public struct DesignSystemCatalogView: View {
             case .actionTileAndBar: DesignSystemActionTileAndBarCatalogView()
             case .buySendAmountFields: DesignSystemBuySendAmountFieldCatalogView()
             case .standardCenteredAmountField: DesignSystemStandardCenteredAmountFieldCatalogView()
+            case .feeAmountField: DesignSystemFeeAmountFieldCatalogView()
             }
         }
     }
@@ -83,6 +86,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Action Tile & Bar", systemImage: "hand.tap", destination: .actionTileAndBar)
                 catalogRow("Buy/Send amount fields", systemImage: "textformat.123", destination: .buySendAmountFields)
                 catalogRow("Standard Centered Amount Field", systemImage: "textformat.123", destination: .standardCenteredAmountField)
+                catalogRow("Fee Amount Field", systemImage: "number", destination: .feeAmountField)
             }
         }
         .listStyle(.insetGrouped)

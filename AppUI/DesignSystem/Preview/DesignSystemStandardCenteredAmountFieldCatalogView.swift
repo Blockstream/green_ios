@@ -250,10 +250,6 @@ struct DesignSystemStandardCenteredAmountFieldCatalogView: View {
     }
 }
 
-extension URL: @retroactive Identifiable {
-    public var id: String { absoluteString }
-}
-
 private struct SafariPreview: UIViewControllerRepresentable {
     let url: URL
 

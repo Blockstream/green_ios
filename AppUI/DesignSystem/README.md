@@ -1115,6 +1115,83 @@ if var message = try? AttributedString(
 - VoiceOver visits the amount and conversion first, then the unit, and then the clear button, followed by any visible feedback row. `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`, defaulting to `Amount`, `Clear amount`, and `Currency`. The unit is exposed as an accessibility value. Nonempty feedback is included in the editor label and is available as a combined accessibility element below the row; changes to visible feedback request an announcement while enabled, regardless of editor focus.
 - `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...`, `Warning: ...`, and `Info: ...` prefixes via `String(localized:)`.
 
+### Fee amount fields
+
+[AppFeeAmountField](Components/AppFeeAmountField.swift) provides a decimal text input with a trailing fee-rate unit, defaulting to `sats/vB`.
+
+#### Common usage
+
+The parent owns the text binding and supplies validation feedback. The field fills the available width; its height comes from content and internal padding, with no fixed or minimum height.
+
+```swift
+import SwiftUI
+
+struct FeeAmountExample: View {
+    @State private var feeRate = ""
+    @State private var feedback: AppFeeAmountField.Feedback?
+    @FocusState private var isFeeFocused: Bool
+
+    var body: some View {
+        VStack(spacing: 12) {
+            AppFeeAmountField(
+                text: $feeRate,
+                placeholder: "1.0",
+                feedback: feedback,
+                focused: $isFeeFocused
+            )
+
+            Button("Focus fee rate") { isFeeFocused = true }
+            Button("Dismiss keyboard") { isFeeFocused = false }
+        }
+    }
+}
+```
+
+Typing updates `feeRate`; parent updates to that value appear in the field. `focused` is optional: omit it when programmatic focus control is unnecessary. The component manages focus internally in that case.
+
+Using the same example state, provide error or warning feedback after validation:
+
+```swift
+feedback = .error("Enter a fee rate greater than zero.")
+feedback = .warning("This fee rate is higher than recommended.")
+feedback = nil // Remove feedback.
+```
+
+`Feedback` accepts an `AttributedString`, so warnings and errors can include styled inline links that activate through SwiftUI's `openURL` environment action:
+
+```swift
+if var message = try? AttributedString(
+    markdown: "This fee rate is higher than recommended. [Learn why](https://blockstream.com)."
+) {
+    for run in message.runs where run.link != nil {
+        message[run.range].font = AppTypography.Label.smSemiBold.font
+        message[run.range].underlineStyle = .single
+        message[run.range].foregroundColor = .text.primary
+    }
+
+    feedback = .warning(message)
+}
+```
+
+For a different unit or accessibility wording, replace the field in the example with:
+
+```swift
+AppFeeAmountField(
+    text: $feeRate,
+    unit: "sat/vB",
+    accessibilityLabel: "Fee rate",
+    unitAccessibilityLabel: "Satoshis per virtual byte"
+)
+```
+
+`unit` is a visible `String`, while `placeholder`, `accessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. `accessibilityLabel` and `unitAccessibilityLabel` describe the input and unit to VoiceOver; they do not add visible labels. Example strings are illustrative. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+
+#### Notes and limits
+
+- `.disabled(true)` prevents editing, applies disabled text colors, and hides the placeholder and feedback. Existing input text remains visible, and the binding is preserved. Re-enabling restores any feedback still supplied by the parent.
+- The unit is a text label. Long units truncate in the middle on one line, sharing the available width with the input. Supply a matching `unitAccessibilityLabel` when changing the unit's meaning.
+- The decimal keyboard is an input aid. Parsing, locale handling, numeric limits, fee estimation, and transaction validation belong to the parent; the component binds the raw string.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
