@@ -294,6 +294,7 @@ extension CreateAccountViewController: UITableViewDelegate, UITableViewDataSourc
         let storyboard = UIStoryboard(name: "HWDialogs", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "HWDialogConnectViewController") as? HWDialogConnectViewController {
             vc.delegate = self
+            vc.targetNetwork = pendingPolicy.flatMap { viewModel.hardwareLoginNetwork(policy: $0) }
             vc.authentication = true
             vc.modalPresentationStyle = .overFullScreen
             present(vc, animated: false, completion: nil)
@@ -305,7 +306,7 @@ extension CreateAccountViewController: UITableViewDelegate, UITableViewDataSourc
         pendingPolicy = policy
         pendingParams = params
         // Jade singlesig and multisig both require a live BLE session
-        if viewModel.needsBluetoothConnection() {
+        if viewModel.needsBluetoothConnection(policy: policy) {
             presentConnectViewController()
             return
         }

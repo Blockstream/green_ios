@@ -128,7 +128,7 @@ class AddressAuthViewController: KeyboardViewController {
         guard let model = viewModel?.listCellModelsFilter[safe: row] else { return }
         if WalletsStorage.shared.current?.isHW == true {
             selectedAddress = model.address
-            if BleHwManager.shared.connectionRequired() {
+            if BleHwManager.shared.connectionRequired(network: viewModel?.account.networkId) {
                 presentConnectViewController()
                 return
             }
@@ -140,6 +140,7 @@ class AddressAuthViewController: KeyboardViewController {
     func presentConnectViewController() {
         let storyboard = UIStoryboard(name: "HWDialogs", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "HWDialogConnectViewController") as? HWDialogConnectViewController {
+            vc.targetNetwork = viewModel?.account.networkId
             vc.delegate = self
             vc.modalPresentationStyle = .overFullScreen
             present(vc, animated: false, completion: nil)

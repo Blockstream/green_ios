@@ -52,10 +52,12 @@ public class WalletManager {
     public var connected: Bool { prominentNetworkBackend?.isConnected ?? false }
     public var logged: Bool { prominentNetworkBackend?.isLoggedIn ?? false }
 
-    /// True when this session is logged in through the given hardware device.
-    public func logged(on device: HWProtocol?) -> Bool {
-        guard logged, !isWatchonly,
-              let sessionProtocol = hwProtocol as AnyObject?,
+    /// True when the requested network has a full session through this device.
+    /// Wallet-wide callers default to the prominent network.
+    public func logged(on device: HWProtocol?, network: NetworkId? = nil) -> Bool {
+        guard let backend = gdkNetworkBackendOrNil(network ?? prominentNetworkId),
+              backend.isConnected, backend.isLoggedIn, !backend.isWatchOnly,
+              let sessionProtocol = backend.hwProtocol as AnyObject?,
               let deviceProtocol = device as AnyObject? else {
             return false
         }

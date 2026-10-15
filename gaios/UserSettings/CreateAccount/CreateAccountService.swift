@@ -44,6 +44,9 @@ struct CreateAccountService {
         if !backend.logged {
             try await login(backend: backend)
         }
+        if mainWallet.isJade, !wm.logged(on: BleHwManager.shared.hwProtocol, network: network) {
+            throw wm.networkErrors[network] ?? LoginError.failed()
+        }
         let action = try await createOrUnarchiveSubaccount(
             backend: backend,
             params: params,
@@ -58,6 +61,9 @@ struct CreateAccountService {
         do {
             let credentials = try await getCredentials(networkId: backend.networkId)
             let device = getDevice()
+            if mainWallet.isHW {
+                backend.hwProtocol = BleHwManager.shared.hwProtocol
+            }
             try await backend.session
                 .register(credentials: credentials, hw: device)
             _ = try await backend.login(

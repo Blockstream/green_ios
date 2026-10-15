@@ -229,6 +229,7 @@ class DialogAmpViewController: UIViewController {
         let storyboard = UIStoryboard(name: "HWDialogs", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "HWDialogConnectViewController") as? HWDialogConnectViewController {
             vc.delegate = self
+            vc.targetNetwork = vm.hardwareLoginNetwork
             vc.authentication = true
             vc.modalPresentationStyle = .overFullScreen
             present(vc, animated: false, completion: nil)

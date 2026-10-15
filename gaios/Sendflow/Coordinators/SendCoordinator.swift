@@ -1026,7 +1026,7 @@ extension SendCoordinator: SendLwkSignViewModelDelegate {
         if isHW,
            BleHwManager.shared.isConnected(),
            let wm = WalletManager.current,
-           wm.logged(on: BleHwManager.shared.hwProtocol) {
+           wm.logged(on: BleHwManager.shared.hwProtocol, network: subaccount.networkId) {
             session = try wm.gdkAccountBackend(subaccount).session
         }
         return try await TransactionBuilder.sendGdkTransaction(

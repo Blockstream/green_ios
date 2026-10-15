@@ -113,8 +113,19 @@ class CreateAccountViewModel {
         }
     }
 
-    func needsBluetoothConnection() -> Bool {
-        mainWallet.isJade && BleHwManager.shared.connectionRequired()
+    func hardwareLoginNetwork(policy: AccountTypeOption) -> NetworkId? {
+        guard let network = policy.getNetwork(testnet: wm.testnet, liquid: isLiquidSelection) else {
+            return nil
+        }
+        // Unregistered multisig networks are registered by CreateAccountService.
+        if network.multisig, wm.gdkNetworkBackendOrNil(network)?.isLoggedIn != true {
+            return nil
+        }
+        return network
+    }
+
+    func needsBluetoothConnection(policy: AccountTypeOption) -> Bool {
+        mainWallet.isJade && BleHwManager.shared.connectionRequired(network: hardwareLoginNetwork(policy: policy))
     }
 
     func hasWatchonlyKey() -> Bool {

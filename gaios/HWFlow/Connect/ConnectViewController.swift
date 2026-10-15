@@ -304,7 +304,7 @@ class ConnectViewController: HWFlowBaseViewController {
             let bleHw = viewModel.bleHwManager
             // Skip login only if the ble session belongs to this wallet:
             // two wallets on the same device must not share a session.
-            let alreadyLogged = WalletManager.current?.logged(on: bleHw.hwProtocol) == true
+            let alreadyLogged = WalletManager.current?.logged(on: bleHw.hwProtocol, network: viewModel.targetNetwork) == true
                 && WalletsStorage.shared.current?.id == viewModel.wallet.id
             if !alreadyLogged {
                 try await viewModel.loginJade()

@@ -15,6 +15,7 @@ protocol ConnectViewModelDelegate: AnyObject {
 class ConnectViewModel {
 
     var wallet: Wallet
+    var targetNetwork: NetworkId?
     var firstConnection: Bool = false
     var storeConnection: Bool = true
     var autologin: Bool = true
@@ -47,7 +48,9 @@ class ConnectViewModel {
         delegate: (any ConnectViewModelDelegate)? = nil,
         peripheralID: UUID? = nil,
         type: DeviceType = .Jade,
-        autologin: Bool = true) {
+        autologin: Bool = true,
+        targetNetwork: NetworkId? = nil) {
+            self.targetNetwork = targetNetwork
             self.wallet = wallet
             self.state = state
             self.firstConnection = firstConnection
@@ -164,7 +167,8 @@ class ConnectViewModel {
         // check silently master blinding key
         _ = try await bleHwManager.jade?.silentMasterBlindingKey()
         updateState?(.login)
-        if WalletManager.current?.logged(on: bleHwManager.hwProtocol) == true {
+        if WalletsStorage.shared.current?.id == wallet.id,
+           WalletManager.current?.logged(on: bleHwManager.hwProtocol, network: targetNetwork) == true {
             return
         }
         try await loginWithDevice()
@@ -241,6 +245,11 @@ class ConnectViewModel {
         }
         try await verifyMasterXpub()
         _ = try await login(current, reconnect: true)
+        // A successful prominent login does not imply that the requested network upgraded.
+        if let targetNetwork,
+           !current.logged(on: bleHwManager.hwProtocol, network: targetNetwork) {
+            throw current.networkErrors[targetNetwork] ?? LoginError.failed()
+        }
     }
 
     func verifyMasterXpub() async throws {

@@ -24,6 +24,7 @@ class HWDialogConnectViewController: UIViewController {
     @IBOutlet weak var progressView: ProgressView!
 
     var viewModel: ConnectViewModel?
+    var targetNetwork: NetworkId?
     var authentication: Bool = true
     var delegate: HWDialogConnectViewControllerDelegate?
 
@@ -47,7 +48,8 @@ class HWDialogConnectViewController: UIViewController {
                 wallet: wallet,
                 firstConnection: false,
                 storeConnection: false,
-                type: wallet.isJade ? .Jade : .Ledger
+                type: wallet.isJade ? .Jade : .Ledger,
+                targetNetwork: targetNetwork
             )
         }
         viewModel?.updateState = { self.state = $0 }

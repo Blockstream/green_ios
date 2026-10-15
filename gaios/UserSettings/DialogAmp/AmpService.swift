@@ -116,6 +116,9 @@ class AmpService: Sendable {
         if !gdkGreenLiquidNetworkBackend.isLoggedIn {
             let credentials = try await getCredentials(networkId: gdkGreenLiquidNetworkBackend.networkId)
             let device = getDevice()
+            if mainWallet.isHW {
+                gdkGreenLiquidNetworkBackend.hwProtocol = BleHwManager.shared.hwProtocol
+            }
             try await gdkGreenLiquidNetworkBackend.session.register(credentials: credentials, hw: device)
             _ = try await gdkGreenLiquidNetworkBackend
                 .login(
@@ -134,6 +137,9 @@ class AmpService: Sendable {
                     .gdkAccountBackend(firstAccount)
                     .updateAccount(hidden: true)
             }
+        }
+        if mainWallet.isJade, !wm.logged(on: BleHwManager.shared.hwProtocol, network: gdkGreenLiquidNetworkId) {
+            throw wm.networkErrors[gdkGreenLiquidNetworkId] ?? LoginError.failed()
         }
         let account = try await gdkGreenLiquidNetworkBackend
             .createAccount(

@@ -169,8 +169,14 @@ class DialogAmpViewModel: Sendable {
         service?.onCreate(type)
     }
 
+    var hardwareLoginNetwork: NetworkId? {
+        let network: NetworkId = wm.testnet ? .greenTestnetLiquid : .greenLiquid
+        // AmpService registers a new multisig session after connecting the device.
+        return wm.gdkNetworkBackendOrNil(network)?.isLoggedIn == true ? network : nil
+    }
+
     func needsBluetoothConnection() -> Bool {
-        mainWallet.isJade && BleHwManager.shared.connectionRequired()
+        mainWallet.isJade && BleHwManager.shared.connectionRequired(network: hardwareLoginNetwork)
     }
 
     func hasWatchonlyKey() -> Bool {

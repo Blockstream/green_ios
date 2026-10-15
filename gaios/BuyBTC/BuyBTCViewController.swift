@@ -332,6 +332,7 @@ class BuyBTCViewController: KeyboardViewController {
     func presentConnectViewController() {
         let storyboard = UIStoryboard(name: "HWDialogs", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "HWDialogConnectViewController") as? HWDialogConnectViewController {
+            vc.targetNetwork = viewModel.account.networkId
             vc.delegate = self
             vc.modalPresentationStyle = .overFullScreen
             present(vc, animated: false, completion: nil)
@@ -500,7 +501,7 @@ extension BuyBTCViewController: SelectCountryViewControllerDelegate {
 extension BuyBTCViewController: MoreActionsViewControllerDelegate {
     func didSelectAction(_ indexPath: IndexPath) {
         if indexPath.row == 0 {
-            if BleHwManager.shared.connectionRequired() {
+            if BleHwManager.shared.connectionRequired(network: viewModel.account.networkId) {
                 presentConnectViewController()
             } else {
                 logged()

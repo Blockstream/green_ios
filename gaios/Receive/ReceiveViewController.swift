@@ -426,6 +426,7 @@ class ReceiveViewController: KeyboardViewController {
     func presentConnectViewController() {
         let storyboard = UIStoryboard(name: "HWDialogs", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "HWDialogConnectViewController") as? HWDialogConnectViewController {
+            vc.targetNetwork = vm.state.subaccount.networkId
             vc.delegate = self
             vc.modalPresentationStyle = .overFullScreen
             present(vc, animated: false, completion: nil)
@@ -478,7 +479,7 @@ class ReceiveViewController: KeyboardViewController {
         }
     }
     @IBAction func btnVerify(_ sender: Any) {
-        if BleHwManager.shared.connectionRequired() {
+        if BleHwManager.shared.connectionRequired(network: vm.state.subaccount.networkId) {
             presentConnectViewController()
         } else {
             logged()

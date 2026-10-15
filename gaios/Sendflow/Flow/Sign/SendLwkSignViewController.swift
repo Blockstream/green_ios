@@ -272,6 +272,7 @@ class SendLwkSignViewController: UIViewController {
         // swiftlint:disable:next force_cast
         let vc = storyboard.instantiateViewController(withIdentifier: "HWDialogConnectViewController") as! HWDialogConnectViewController
         vc.delegate = self
+        vc.targetNetwork = viewModel.subaccountFrom.networkId
         vc.authentication = true
         vc.modalPresentationStyle = .overFullScreen
         return vc
@@ -295,7 +296,7 @@ class SendLwkSignViewController: UIViewController {
 
     func send() {
         if viewModel.mainWallet.isHW && viewModel.draft.subaccount?.isLightning == false {
-            if BleHwManager.shared.connectionRequired() {
+            if BleHwManager.shared.connectionRequired(network: viewModel.subaccountFrom.networkId) {
                 let vc = hWDialogConnectViewController()
                 present(vc, animated: true)
                 return

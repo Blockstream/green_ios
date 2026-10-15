@@ -124,8 +124,8 @@ class BleHwManager {
         }
     }
 
-    func connectionRequired() -> Bool {
-        !isConnected() || WalletManager.current?.logged(on: hwProtocol) != true
+    func connectionRequired(network: NetworkId? = nil) -> Bool {
+        !isConnected() || WalletManager.current?.logged(on: hwProtocol, network: network) != true
     }
 
     func isConnected() -> Bool {
