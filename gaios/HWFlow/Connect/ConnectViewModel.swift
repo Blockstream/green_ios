@@ -1,4 +1,5 @@
 import Foundation
+import LocalAuthentication
 import CoreBluetooth
 import Combine
 import core
@@ -266,14 +267,24 @@ class ConnectViewModel {
         }
     }
 
-    private func getWatchonlyRecoveryCredentials() async throws -> Credentials? {
-        if let res = try? await getCredentials(method: .AuthKeyWoCredentials) {
-            return res
-        } else if let res = try? await getCredentials(method: .AuthKeyWoBioCredentials) {
-            return res
+    private func getWatchonlyRecoveryCredentials() async throws -> Credentials {
+        let method: AuthenticationTypeHandler.AuthType
+        if wallet.hasBioPin {
+            method = .AuthKeyBiometric
+        } else if wallet.hasManualPin {
+            method = .AuthKeyPIN
+        } else if wallet.hasWoBioCredentials {
+            method = .AuthKeyWoBioCredentials
+        } else if wallet.hasWoCredentials {
+            method = .AuthKeyWoCredentials
         } else {
             throw LoginError.failed("Watch-only credentials not found.")
         }
+        let credentials = try await getCredentials(method: method)
+        guard credentials.isWatchonly else {
+            throw LoginError.failed("Watch-only credentials not found.")
+        }
+        return credentials
     }
 
     func login(_ wm: WalletManager, reconnect: Bool = false) async throws -> Bool {
@@ -289,7 +300,15 @@ class ConnectViewModel {
             method: .AuthKeyBoltz,
             for: wallet.keychain
         )
-        let recoveryCredentials = try? await getWatchonlyRecoveryCredentials()
+        let recoveryCredentials: Credentials?
+        let hasWatchonlySession = wm.loggedInGdkNetworkBackends.values.contains { $0.isWatchOnly }
+        if reconnect && (hasWatchonlySession || wallet.hasBioPin || wallet.hasManualPin ||
+                         wallet.hasWoBioCredentials || wallet.hasWoCredentials) {
+            // Resolve and authenticate before wm.login can disconnect any active backend.
+            recoveryCredentials = try await getWatchonlyRecoveryCredentials()
+        } else {
+            recoveryCredentials = nil
+        }
         let masterXpub = try await bleHwManager.getMasterXpub(chain: wallet.gdkNetwork.chain)
         let credentials = Credentials(masterXpub: masterXpub)
         let res = try await wm.login(
@@ -323,7 +342,6 @@ class ConnectViewModel {
             return try AuthenticationTypeHandler.getCredentials(method: .AuthKeyWoBioCredentials, for: wallet.keychain)
         case .AuthKeyBiometric, .AuthKeyPIN:
             let wm = WalletManager(networkId: wallet.networkId)
-            let session = wm.prominentSession
             let data = try AuthenticationTypeHandler.getPinData(method: method, for: wallet.keychain)
             guard let session = wm.prominentSession else {
                 throw GaError.GenericError("Failed to get session")
