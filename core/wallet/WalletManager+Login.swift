@@ -33,19 +33,19 @@ extension WalletManager {
         reconnect: Bool = false,
         recoveryCredentials: Credentials? = nil)
     async throws -> LoginUserResult? {
-        // Disconnect if a reconnect is required on connected gdk backend
-        if reconnect && backend.isConnected && backend is GdkNetworkBackend {
-            try await backend.disconnect()
-        }
-        // Ensure backend is connected
-        try await backend.connect(params: createConnectionParams(network: backend.network))
-
-        switch backend {
-        case let backend as GdkNetworkBackend:
-            if creation && backend.network.multisig {
-                return nil
+        do {
+            // Disconnect if a reconnect is required on connected gdk backend
+            if reconnect && backend.isConnected && backend is GdkNetworkBackend {
+                try await backend.disconnect()
             }
-            do {
+            // Ensure backend is connected
+            try await backend.connect(params: createConnectionParams(network: backend.network))
+
+            switch backend {
+            case let backend as GdkNetworkBackend:
+                if creation && backend.network.multisig {
+                    return nil
+                }
                 let result = try await backend.login(
                     credentials: credentials,
                     device: device,
@@ -57,39 +57,39 @@ extension WalletManager {
                     throw LoginError.failed()
                 }
                 return result
-            } catch {
-                // Only a login into the current manager (reconnect) may fall back to
-                // the previously stored watch-only session. A first login on a new
-                // manager must fail instead of silently creating a watch-only session.
-                if reconnect, let recoveryCredentials {
-                    try await restoreWatchonlySession(
-                        backend: backend,
-                        credentials: recoveryCredentials
-                    )
+
+            case let backend as GlNetworkBackend:
+                guard let lightningCredentials, let resolvedParentXpub else {
+                    return nil
                 }
-                // Restored watch-only access is never hardware login success.
-                throw error
-            }
-        case let backend as GlNetworkBackend:
-            guard let lightningCredentials, let resolvedParentXpub else {
+                logger.info("Connecting to gl backend \(backend.network.network)")
+                return try await backend.login(
+                    credentials: lightningCredentials,
+                    restore: fullRestore || lightningRestoreOnly,
+                    parentXpub: resolvedParentXpub)
+            case let backend as LwkNetworkBackend:
+                logger.info("Connecting to lwk backend \(backend.network.network)")
+                // disable watchonly for lwk
+                if credentials.isWatchonly {
+                    return nil
+                }
+                return try await backend.login(
+                    credentials: credentials
+                )
+            default:
                 return nil
             }
-            logger.info("Connecting to gl backend \(backend.network.network)")
-            return try await backend.login(
-                credentials: lightningCredentials,
-                restore: fullRestore || lightningRestoreOnly,
-                parentXpub: resolvedParentXpub)
-        case let backend as LwkNetworkBackend:
-            logger.info("Connecting to lwk backend \(backend.network.network)")
-            // disable watchonly for lwk
-            if credentials.isWatchonly {
-                return nil
+        } catch {
+            // Connection failures after disconnect also need to restore watch-only access.
+            // Only reconnects into the current manager may fall back to that session.
+            if reconnect, let backend = backend as? GdkNetworkBackend, let recoveryCredentials {
+                try await restoreWatchonlySession(
+                    backend: backend,
+                    credentials: recoveryCredentials
+                )
             }
-            return try await backend.login(
-                credentials: credentials
-            )
-        default:
-            return nil
+            // Restored watch-only access is never hardware login success.
+            throw error
         }
     }
 
