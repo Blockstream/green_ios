@@ -25,20 +25,20 @@ public struct DemoAccountsView: View {
                             HStack {
                                 Text(account.type)
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(.text.subtle)
                                 Spacer()
                                 Text("Pointer: \(account.pointer)")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(.text.subtle)
                             }
                             HStack {
                                 Text("Network: \(account.network)")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(.text.subtle)
                                 Spacer()
                                 Text("Balance: \(account.balance) sat")
                                     .font(.caption)
-                                    .foregroundColor(.secondary)
+                                    .foregroundStyle(.text.subtle)
                             }
                             HStack {
                                 Spacer()
@@ -48,7 +48,7 @@ public struct DemoAccountsView: View {
                                     }
                                 }
                                 .font(.caption)
-                                .foregroundColor(.red)
+                                .foregroundStyle(.red)
                             }
                         }
                         .padding(.vertical, 4)
@@ -79,16 +79,13 @@ public struct DemoAccountsView: View {
         }
     }
 }
-struct DemoAccounts_Previews: PreviewProvider {
-
-    static var previews: some View {
-        NavigationView {
-            DemoAccountsView(
-                viewModel: DemoAccountsViewModel(
-                    demoService: MockDemoService()
-                )
+#Preview {
+    NavigationStack {
+        DemoAccountsView(
+            viewModel: DemoAccountsViewModel(
+                demoService: MockDemoService()
             )
-        }
-        .preferredColorScheme(.dark)
+        )
     }
+    .preferredColorScheme(.dark)
 }

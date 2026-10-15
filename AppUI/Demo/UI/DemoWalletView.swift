@@ -1,12 +1,12 @@
 import SwiftUI
 
-public struct DemoView: View {
+public struct DemoWalletView: View {
 
-    @StateObject private var viewModel: DemoViewModel
+    @ObservedObject private var viewModel: DemoWalletViewModel
     @State private var isRotating = false
 
-    public init(viewModel: DemoViewModel) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+    public init(viewModel: DemoWalletViewModel) {
+        self.viewModel = viewModel
     }
 
     public var body: some View {
@@ -23,11 +23,11 @@ public struct DemoView: View {
                 }
             Text("Blockstream")
                 .font(.title)
-                .foregroundColor(.primary)
+                .foregroundStyle(.text.primary)
                 .padding(.top)
             Text("SwiftUI Demo")
                 .font(.subheadline)
-                .foregroundColor(.secondary)
+                .foregroundStyle(.text.subtle)
                 .padding(.bottom)
 
             List {
@@ -57,37 +57,35 @@ public struct DemoView: View {
             LabeledContent("Network", value: walletData.network)
             Button(action: viewModel.showAccounts) {
                 LabeledContent("Accounts", value: String(walletData.accountsCount))
-                    .foregroundColor(.primary)
+                    .foregroundStyle(.text.primary)
             }
             HStack {
                 Text("Connected")
                 Spacer()
                 Image(systemName: walletData.isConnected ? "checkmark.circle.fill" : "xmark.circle")
-                    .foregroundColor(walletData.isConnected ? .green : .red)
+                    .foregroundStyle(walletData.isConnected ? .green : .red)
             }
             HStack {
                 Text("Logged In")
                 Spacer()
                 Image(systemName: walletData.isLoggedIn ? "checkmark.circle.fill" : "xmark.circle")
-                    .foregroundColor(walletData.isLoggedIn ? .green : .red)
+                    .foregroundStyle(walletData.isLoggedIn ? .green : .red)
             }
         } else if let error = viewModel.errorMessage {
             Text(error)
-                .foregroundColor(.red)
+                .foregroundStyle(.red)
         }
     }
 }
 
-struct DemoView_Previews: PreviewProvider {
-
-    static var previews: some View {
-        NavigationView {
-            DemoView(
-                viewModel: DemoViewModel(
-                    demoService: MockDemoService()
-                )
+#Preview {
+    NavigationStack {
+        DemoWalletView(
+            viewModel: DemoWalletViewModel(
+                demoService: MockDemoService()
             )
-        }
-        .preferredColorScheme(.dark)
+        )
     }
+    .preferredColorScheme(.dark)
 }
+

@@ -2,7 +2,7 @@ import SwiftUI
 import Combine
 
 @MainActor
-public final class DemoViewModel: ObservableObject {
+public final class DemoWalletViewModel: ObservableObject {
 
     @Published public private(set) var demoData: WalletData?
     @Published public private(set) var isLoading = false

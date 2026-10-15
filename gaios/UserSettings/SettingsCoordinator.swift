@@ -1,5 +1,7 @@
 import Foundation
 import UIKit
+import SwiftUI
+import AppUI
 import core
 import LiquidWalletKit
 
@@ -35,6 +37,7 @@ final class SettingsCoordinator {
     private var mainWallet: Wallet
     private let onFinish: (() -> Void)?
     private var demoCoordinator: DemoCoordinator?
+    private weak var demoSettingsHostController: UIViewController?
 
     init(nav: UINavigationController, wallet: WalletDataModel, mainWallet: Wallet, onFinish: (() -> Void)?) {
         self.nav = nav
@@ -119,13 +122,23 @@ final class SettingsCoordinator {
                 nav.present(vc, animated: false, completion: nil)
             }
         case .swiftUIDemo:
-            let demoCoordinator = DemoCoordinator(
-                demoService: DemoService(),
-                navigationController: nav
+            let hostingController = FixedDynamicTypeHostingController(
+                rootView: DemoSettingsBottomSheetHostView(
+                    onCancel: { [weak self] in
+                        self?.dismissDemoSettingsHost(animated: false)
+                    },
+                    onEnter: { [weak self] in
+                        guard let self else { return }
+                        self.dismissDemoSettingsHost(animated: false) { [weak self] in
+                            self?.startDemoCoordinator()
+                        }
+                    }
+                )
             )
-            self.demoCoordinator = demoCoordinator
-            let vc = demoCoordinator.start()
-            nav.pushViewController(vc, animated: true)
+            demoSettingsHostController = hostingController
+            hostingController.modalPresentationStyle = .overFullScreen
+            hostingController.view.backgroundColor = .clear
+            nav.present(hostingController, animated: false)
         case .logout:
             onFinish?()
         }
@@ -133,6 +146,36 @@ final class SettingsCoordinator {
 
     func releaseDemoCoordinator() {
         demoCoordinator = nil
+    }
+
+    private func dismissDemoSettingsHost(animated: Bool, completion: (() -> Void)? = nil) {
+        let hostController = demoSettingsHostController
+        demoSettingsHostController = nil
+
+        guard let hostController else {
+            completion?()
+            return
+        }
+
+        guard hostController.presentingViewController != nil || nav.presentedViewController === hostController else {
+            completion?()
+            return
+        }
+
+        hostController.dismiss(animated: animated, completion: completion)
+    }
+
+    private func startDemoCoordinator() {
+        let demoCoordinator = DemoCoordinator(
+            demoService: DemoService(),
+            navigationController: nav,
+            onFinish: { [weak self] in
+                self?.releaseDemoCoordinator()
+            }
+        )
+        self.demoCoordinator = demoCoordinator
+        let vc = demoCoordinator.start()
+        nav.pushViewController(vc, animated: true)
     }
 
     func pop() {

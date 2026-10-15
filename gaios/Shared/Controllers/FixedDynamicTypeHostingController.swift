@@ -14,7 +14,7 @@ struct FixedDynamicTypeRootView<Content: View>: View {
 
 // Temporarily fixes SwiftUI text and layout metrics at .large while UIKit screens use fixed font sizes
 // Remove all matches once the screens support Dynamic Type consistently
-final class FixedDynamicTypeHostingController<Content: View>: UIHostingController<FixedDynamicTypeRootView<Content>> {
+class FixedDynamicTypeHostingController<Content: View>: UIHostingController<FixedDynamicTypeRootView<Content>> {
     init(rootView: Content) {
         super.init(rootView: FixedDynamicTypeRootView(content: rootView))
     }
