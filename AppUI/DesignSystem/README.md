@@ -1022,6 +1022,99 @@ if var message = try? AttributedString(
 - VoiceOver visits the amount and conversion first, then the unit, and then the clear button, followed by any visible feedback row. The amount's accessibility label can include the current unit, as shown above. Nonempty feedback is appended to that label and is also exposed as a combined message element below the field. Visible feedback changes post an immediate accessibility announcement; they are not debounced. Programmatic keyboard focus through `focused` does not move VoiceOver focus.
 - `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
 
+### Standard centered amount text fields
+
+[AppStandardCenteredAmountField](Components/AppStandardCenteredAmountField.swift) provides a centered amount field with a clear action, a currency or denomination accessory, optional conversion text, and error, warning, or info feedback.
+
+The row normally fills the available width. At the default text size, its accessories establish a 60 pt height; the height is not fixed. A custom layout reserves equal space for the side accessories so changing the unit's width does not shift the amount away from the row's center.
+
+#### Common usage
+
+The parent owns the amount and unit. Supply `onSelectUnit` to present your selection UI; the component does not provide a picker.
+
+```swift
+import SwiftUI
+
+struct CenteredAmountEntryView: View {
+    @State private var amount = ""
+    @State private var unit = "USD"
+    @State private var showsUnits = false
+    @FocusState private var amountFocused: Bool
+
+    var body: some View {
+        AppStandardCenteredAmountField(
+            text: $amount,
+            unit: unit,
+            placeholder: "3000",
+            focused: $amountFocused
+        ) {
+            showsUnits = true
+        }
+        .confirmationDialog("Currency", isPresented: $showsUnits) {
+            Button("USD") { unit = "USD" }
+            Button("BTC") { unit = "BTC" }
+            Button("sats") { unit = "sats" }
+        }
+    }
+}
+```
+
+Editing writes through the binding. Clearing sets `amount` to an empty string and focuses the editor. Tapping the central area's unused vertical space also focuses it. Set `amountFocused` in the parent to request or dismiss focus, or omit `focused` to use the component's internal focus state. Pass a formatted `conversion` string when it is available.
+
+For example, this disabled snapshot retains both the amount and conversion:
+
+```swift
+AppStandardCenteredAmountField(
+    text: .constant("3000"),
+    unit: "USD",
+    conversion: "≈ 0.03676471 BTC"
+)
+.disabled(true)
+```
+
+Using the `amount` and `unit` state from the first example, supply screen-level validation feedback:
+
+```swift
+AppStandardCenteredAmountField(
+    text: $amount,
+    unit: unit,
+    feedback: .warning("Check the amount before continuing.")
+)
+```
+
+The other feedback cases are `.error(AttributedString)` and `.info(AttributedString)`. Feedback can wrap across multiple lines. Pass `nil` to remove the feedback block. Omitting `onSelectUnit` displays the unit without a selector arrow or selection action.
+
+`Feedback` accepts an `AttributedString`, so warnings, errors, and info messages can include styled inline links that activate through SwiftUI's `openURL` environment action:
+
+```swift
+if var message = try? AttributedString(
+    markdown: "Recommended amount is at least 85,000 sats to avoid high funding fees. [Learn why](https://blockstream.com)."
+) {
+    for run in message.runs where run.link != nil {
+        message[run.range].font = AppTypography.Label.smSemiBold.font
+        message[run.range].underlineStyle = .single
+        message[run.range].foregroundColor = .text.primary
+    }
+
+    AppStandardCenteredAmountField(
+        text: $amount,
+        unit: "sats",
+        conversion: "≈ 40.80 USD",
+        feedback: .warning(message)
+    )
+}
+```
+
+#### Notes and limits
+
+- Parsing, validation, precision, formatting, rates, and conversion belong to the parent. The decimal keyboard does not validate pasted text. Changing the unit or clearing the amount does not change the supplied conversion automatically; update or clear it in the parent when its source amount or unit changes.
+- Conversion visibility depends on `conversion`, not on whether `text` is empty. Pass `nil` while a conversion is unavailable or no longer valid.
+- Clearing writes an empty string, focuses the editor, and moves VoiceOver focus to the text field. The clear button is disabled and hidden from accessibility while the string is empty or the component is disabled. `.disabled(true)` prevents interaction and retains the amount, supplied conversion, clear icon, and unit in disabled colors. The placeholder and feedback are hidden, and the amount binding is preserved.
+- The layout uses the wider accessory to reserve symmetric side regions. For zero or insufficient proposed width, it returns a minimum width that fits the accessories; for unspecified or infinite width, it uses a finite ideal width. The minimum is not a guarantee of usable editor width: leave additional room for the amount. A constrained parent may clip the component if it offers less than the minimum width.
+- The clear button's hit shape includes its leading and vertical padding. The unit's hit shape includes its inner and vertical padding, and the central focus area fills the row height. Decorative icons are hidden from accessibility.
+- VoiceOver visits the amount and conversion first, then the unit, and then the clear button, followed by any visible feedback row. `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`, defaulting to `Amount`, `Clear amount`, and `Currency`. The unit is exposed as an accessibility value. Nonempty feedback is included in the editor label and is available as a combined accessibility element below the row; changes to visible feedback request an announcement while enabled, regardless of editor focus.
+- `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...`, `Warning: ...`, and `Info: ...` prefixes via `String(localized:)`.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
