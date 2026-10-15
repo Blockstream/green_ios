@@ -19,6 +19,7 @@ public struct DesignSystemCatalogView: View {
         case standardCenteredAmountField
         case feeAmountField
         case noteTextArea
+        case addressTextArea
 
         public var title: String {
             switch self {
@@ -38,6 +39,7 @@ public struct DesignSystemCatalogView: View {
             case .standardCenteredAmountField: return "Standard Centered Amount Field"
             case .feeAmountField: return "Fee Amount Field"
             case .noteTextArea: return "Note Text Area"
+            case .addressTextArea: return "Address Text Area"
             }
         }
 
@@ -59,6 +61,7 @@ public struct DesignSystemCatalogView: View {
             case .standardCenteredAmountField: DesignSystemStandardCenteredAmountFieldCatalogView()
             case .feeAmountField: DesignSystemFeeAmountFieldCatalogView()
             case .noteTextArea: DesignSystemNoteTextAreaCatalogView()
+            case .addressTextArea: DesignSystemAppAddressTextAreaCatalogView()
             }
         }
     }
@@ -91,6 +94,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Standard Centered Amount Field", systemImage: "textformat.123", destination: .standardCenteredAmountField)
                 catalogRow("Fee Amount Field", systemImage: "number", destination: .feeAmountField)
                 catalogRow("Note Text Area", systemImage: "rectangle", destination: .noteTextArea)
+                catalogRow("Address Text Area", systemImage: "text.alignleft", destination: .addressTextArea)
             }
         }
         .listStyle(.insetGrouped)

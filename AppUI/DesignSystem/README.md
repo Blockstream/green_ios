@@ -1278,6 +1278,94 @@ if var message = try? AttributedString(
 - Reduce Motion disables the component's custom state animations and counter transitions. Otherwise, the counter uses a numeric transition on iOS 17+ and an opacity transition on earlier versions.
 - `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
 
+### Address text areas
+
+[AppAddressTextArea](Components/AppAddressTextArea.swift) provides multiline address or Lightning invoice input using a native SwiftUI `TextEditor`. It includes a placeholder, a clear button, optional error or warning feedback, and focus and disabled appearances.
+
+The input area has a **fixed height of 140 pt** and scrolls internally when its content exceeds that height. Feedback appears below the input and adds to the component's total height. Width comes from the parent layout.
+
+#### Common usage
+
+Pass a writable `Binding<String>` for the input. The screen owns the value, validation, and any feedback:
+
+```swift
+import SwiftUI
+
+struct AddressInputExample: View {
+    @State private var address = ""
+    @State private var feedback: AppAddressTextArea.Feedback?
+    @FocusState private var addressFocused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            AppAddressTextArea(
+                text: $address,
+                placeholder: "Enter Address or Lightning Invoice",
+                feedback: feedback,
+                focused: $addressFocused,
+                accessibilityLabel: "Recipient address",
+                clearAccessibilityLabel: "Clear recipient address"
+            )
+
+            Button("Dismiss keyboard") {
+                addressFocused = false
+            }
+        }
+    }
+}
+```
+
+The placeholder is visible only when the input is empty and unfocused. `accessibilityLabel` names the editor for assistive technologies; it is not a visible label. Its default is `Address`, and the clear button's default label is `Clear address`.
+
+The `focused` parameter is optional. Without it, the component manages focus locally. With the binding from the example, set `addressFocused = true` to request focus or `false` to dismiss it.
+
+The following alternatives replace the input in the example and reuse its `address`, `feedback`, and `addressFocused` state:
+
+```swift
+AppAddressTextArea(
+    text: $address,
+    placeholder: "Enter Address or Lightning Invoice",
+    feedback: .error("Enter a valid address or Lightning invoice."),
+    focused: $addressFocused
+)
+
+AppAddressTextArea(
+    text: $address,
+    placeholder: "Enter Address or Lightning Invoice",
+    feedback: .warning("Check the address and selected network before continuing."),
+    focused: $addressFocused
+)
+
+AppAddressTextArea(text: $address, placeholder: "Enter Address or Lightning Invoice")
+    .disabled(true)
+```
+
+Use `feedback: nil` for the normal state. Editing or clearing the text updates the binding; it does not reset caller-provided feedback. Update `feedback` in the screen when its validation result changes.
+
+`Feedback` accepts an `AttributedString`, so warnings and errors can include styled inline links that activate through SwiftUI's `openURL` environment action:
+
+```swift
+if var message = try? AttributedString(
+    markdown: "Check the address and selected network before continuing. [Learn why](https://blockstream.com)."
+) {
+    for run in message.runs where run.link != nil {
+        message[run.range].font = AppTypography.Label.smSemiBold.font
+        message[run.range].underlineStyle = .single
+        message[run.range].foregroundColor = .text.primary
+    }
+
+    feedback = .warning(message)
+}
+```
+
+#### Notes and limits
+
+- The component does not parse addresses or invoices, validate their network, or submit payments. These responsibilities belong to the screen and its domain logic.
+- The clear button is shown for nonempty input. It clears the binding, requests input focus, and moves VoiceOver focus to the editor. Its icon is 20x20 pt inside a 44x44 pt interaction area. A separate trailing column prevents text from overlapping the button; text does not expand underneath it.
+- `.disabled(true)` prevents interaction and hides feedback without changing the bound text or the caller's feedback value. Re-enabling the control restores feedback when it is still supplied. Use a writable binding for editable input; a constant binding discards edits and clear actions.
+- Autocapitalization and autocorrection are disabled for the input. The placeholder ignores hit testing and is hidden from accessibility. The clear button has a configurable accessibility label; nonempty feedback is appended to the editor's accessibility label and is also exposed as a combined accessibility element below the input.
+- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
