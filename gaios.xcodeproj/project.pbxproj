@@ -884,6 +884,8 @@
 		C756751E3082135C00A00C85 /* AppNoteTextArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = C756751D3082135400A00C85 /* AppNoteTextArea.swift */; };
 		C7760AB23080FE2E007A977E /* AppAddressTextArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AB13080FE17007A977E /* AppAddressTextArea.swift */; };
 		C7760AB630810A89007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AB530810A88007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift */; };
+		C76AA503308239E2005AF0A5 /* AppTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76AA502308239DD005AF0A5 /* AppTextField.swift */; };
+		C76AA505308239F8005AF0A5 /* DesignSystemTextFieldCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76AA504308239F1005AF0A5 /* DesignSystemTextFieldCatalogView.swift */; };
 		C77AD395307696E30068E68F /* Colors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C73BBC312FEA6CD300F42006 /* Colors.xcassets */; };
 		C77AD396307696F10068E68F /* Inter-SemiBold.otf in Resources */ = {isa = PBXBuildFile; fileRef = C73BBD742FEA7BEF00F42006 /* Inter-SemiBold.otf */; };
 		C77AD397307696F10068E68F /* Inter-Medium.otf in Resources */ = {isa = PBXBuildFile; fileRef = C73BBD722FEA7BEF00F42006 /* Inter-Medium.otf */; };
@@ -1996,6 +1998,8 @@
 		C7760AAF3080F3D5007A977E /* DesignSystemFeeAmountFieldCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemFeeAmountFieldCatalogView.swift; sourceTree = "<group>"; };
 		C7760AB13080FE17007A977E /* AppAddressTextArea.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAddressTextArea.swift; sourceTree = "<group>"; };
 		C7760AB530810A88007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemAppAddressTextAreaCatalogView.swift; sourceTree = "<group>"; };
+		C76AA502308239DD005AF0A5 /* AppTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTextField.swift; sourceTree = "<group>"; };
+		C76AA504308239F1005AF0A5 /* DesignSystemTextFieldCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemTextFieldCatalogView.swift; sourceTree = "<group>"; };
 		C77AD39C30769A990068E68F /* AppFontRegistration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppFontRegistration.swift; sourceTree = "<group>"; };
 		C78788712FB74648009F2907 /* lightning_success.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = lightning_success.riv; sourceTree = "<group>"; };
 		C79422002FEA7E8B008FCE32 /* Text+AppTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Text+AppTypography.swift"; sourceTree = "<group>"; };
@@ -4972,6 +4976,7 @@
 				C7760AAD3080F3C9007A977E /* AppFeeAmountField.swift */,
 				C756751D3082135400A00C85 /* AppNoteTextArea.swift */,
 				C7760AB13080FE17007A977E /* AppAddressTextArea.swift */,
+				C76AA502308239DD005AF0A5 /* AppTextField.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -5232,6 +5237,7 @@
 				C7760AAF3080F3D5007A977E /* DesignSystemFeeAmountFieldCatalogView.swift */,
 				C75675193082132B00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift */,
 				C7760AB530810A88007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift */,
+				C76AA504308239F1005AF0A5 /* DesignSystemTextFieldCatalogView.swift */,
 				C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */,
 			);
 			path = Preview;
@@ -5936,11 +5942,13 @@
 				C7E1FB2D307F7BDD00EE9C75 /* AppBuySendAmountField.swift in Sources */,
 				C7760AAC3080D006007A977E /* AppStandardCenteredAmountField.swift in Sources */,
 				C7017ABB307E2EFD00B932C6 /* AppNavigationBarLeadingItems.swift in Sources */,
+				C76AA503308239E2005AF0A5 /* AppTextField.swift in Sources */,
 				C7017ABC307E2EFD00B932C6 /* View+AppBottomSheet.swift in Sources */,
 				C7760AB03080F3E2007A977E /* DesignSystemFeeAmountFieldCatalogView.swift in Sources */,
 				C7503315307E378300F64820 /* AppSegmentedControl.swift in Sources */,
 				C7C61B9E307E506600FC804F /* DesignSystemRadioCatalogView.swift in Sources */,
 				C7C61BA8307E5DD300FC804F /* DesignSystemIconButtonCatalogView.swift in Sources */,
+				C76AA505308239F8005AF0A5 /* DesignSystemTextFieldCatalogView.swift in Sources */,
 				C7017ABD307E2EFD00B932C6 /* AppBottomSheet.swift in Sources */,
 				C7017ABE307E2EFD00B932C6 /* AppNavigationBarTrailingItems.swift in Sources */,
 				C7017ABF307E2EFD00B932C6 /* AppNavigationBarPrincipalItems.swift in Sources */,

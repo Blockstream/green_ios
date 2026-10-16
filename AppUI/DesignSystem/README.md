@@ -1366,6 +1366,86 @@ if var message = try? AttributedString(
 - Autocapitalization and autocorrection are disabled for the input. The placeholder ignores hit testing and is hidden from accessibility. The clear button has a configurable accessibility label; nonempty feedback is appended to the editor's accessibility label and is also exposed as a combined accessibility element below the input.
 - `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
 
+### Text fields
+
+[AppTextField](Components/AppTextField.swift) wraps a single-line SwiftUI `TextField` with design-system typography, semantic colors, a clear button, and optional feedback below the input.
+
+#### Common usage
+
+The field fills the available width. The parent owns the `Binding<String>` and any validation. `placeholder` is a visible prompt, not a persistent title; pass a descriptive `accessibilityLabel` separately.
+
+```swift
+import SwiftUI
+
+struct WalletNameExample: View {
+    @State private var name = ""
+    @FocusState private var isNameFocused: Bool
+
+    private var feedback: AppTextField.Feedback? {
+        name.isEmpty ? .info("Enter a name to identify this wallet") : nil
+    }
+
+    var body: some View {
+        AppTextField(
+            text: $name,
+            placeholder: "Wallet name",
+            feedback: feedback,
+            focused: $isNameFocused,
+            accessibilityLabel: "Wallet name",
+            clearAccessibilityLabel: "Clear wallet name"
+        )
+    }
+}
+```
+
+Typing and clearing update `name`; assigning a new value in the parent updates the field. Validation, saving, and submission belong to the screen. Pass `nil` to remove feedback. Clearing text does not reset caller-provided feedback automatically.
+
+`focused` accepts a `FocusState<Bool>.Binding`, not a `Binding<Bool>`. Set `isNameFocused` to `true` or `false` to request or release input focus. Omit `focused` to let the component manage focus internally.
+
+For an error state, replace the field above with the following, using the same state:
+
+```swift
+AppTextField(
+    text: $name,
+    placeholder: "Wallet name",
+    feedback: .error("A wallet with this name already exists"),
+    focused: $isNameFocused,
+    accessibilityLabel: "Wallet name",
+    clearAccessibilityLabel: "Clear wallet name"
+)
+```
+
+`Feedback` accepts an `AttributedString`, so warnings, errors, and info messages can include styled inline links that activate through SwiftUI's `openURL` environment action:
+
+```swift
+if var message = try? AttributedString(
+    markdown: "Make sure you remember this passphrase. [Learn why](https://blockstream.com)."
+) {
+    for run in message.runs where run.link != nil {
+        message[run.range].font = AppTypography.Label.smSemiBold.font
+        message[run.range].underlineStyle = .single
+        message[run.range].foregroundColor = .text.primary
+    }
+
+    AppTextField(
+        text: $name,
+        placeholder: "Wallet name",
+        feedback: .warning(message)
+    )
+}
+```
+
+Use `.disabled(true)` to prevent editing. The disabled appearance hides the placeholder, clear button, and feedback without changing the bound text or caller-owned feedback.
+
+#### Notes and limits
+
+- The input row has a base minimum height of 60 pt at the default text size, derived from `AppTypography.Label.m.lineHeight` plus 20 pt of vertical padding on each side. This is not a fixed height. Feedback adds its own row and can wrap. Avoid fixed parent heights that clip feedback or larger text.
+- Input height and feedback icon size scale using their respective typography tokens. The clear icon stays at 20x20 pt inside a 44 pt wide interaction area. The app's temporary Dynamic Type hosting constraint is described under Typography.
+- While enabled, the clear icon remains visible for empty text but is disabled and hidden from accessibility. Clearing nonempty text also requests input focus and accessibility focus on the field.
+- The input's accessibility label includes nonempty visible feedback. Nonempty feedback is also exposed as a combined accessibility element below the input, and changes to visible feedback post a `UIAccessibility` announcement. Decorative feedback icons are hidden from accessibility.
+- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...`, `Warning: ...`, and `Info: ...` prefixes via `String(localized:)`.
+- Custom focus/feedback transitions and clear-icon color animation are disabled when Reduce Motion is enabled.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
