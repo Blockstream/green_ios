@@ -2084,6 +2084,59 @@ AppQRCodeFrame()
 - VoiceOver exposes one image element, a generic QR label, and a loading, ready, or failure value. It does not read the full payload. Give it a localized, screen-specific `.accessibilityLabel`; provide copying or sharing through separate screen controls. The English label in the example is illustrative.
 - Enlargement belongs to the presenting screen. The [QR catalog](Preview/DesignSystemQRCodeCatalogView.swift) demonstrates `.onLongPressGesture` opening a `.fullScreenCover`, with an equivalent “Enlarge QR” accessibility action. The full-screen example displays the same text without a decorative frame or icon, sizes the QR to the available space with 20 pt margins, and provides a Close button. It lays out the QR at the enlarged size rather than magnifying the existing view with `scaleEffect`.
 
+### Search fields
+
+[AppSearchField](Components/AppSearchField.swift) wraps a single-line SwiftUI `TextField` with a trailing search icon.
+
+#### Common usage
+
+Pass a parent-owned `Binding<String>` and an optional placeholder. The placeholder is visible when the enabled field is empty. Use `accessibilityLabel` for the field's accessible name; it defaults to `"Search"`.
+
+```swift
+import SwiftUI
+
+struct AssetSearchExample: View {
+    @State private var query = ""
+    @State private var isSearchDisabled = false
+    @FocusState private var isSearchFocused: Bool
+
+    let onSearch: (String) -> Void
+
+    var body: some View {
+        AppSearchField(
+            text: $query,
+            placeholder: "Search assets",
+            focused: $isSearchFocused,
+            accessibilityLabel: "Search assets",
+            searchAccessibilityLabel: "Submit search",
+            onSubmit: {
+                onSearch(query)
+            }
+        )
+        .disabled(isSearchDisabled)
+    }
+}
+```
+
+Typing updates `query`; changing `query` in the parent updates the displayed text. The keyboard uses the Search submit label, and submitting calls `onSubmit` when provided. Tapping the trailing search icon focuses the field and triggers `onSubmit` if defined. Filtering, requests, debouncing, and any dismissal of focus belong to the parent. The example's `onSearch` closure is supplied by the screen that uses it.
+
+`placeholder`, `accessibilityLabel`, and `searchAccessibilityLabel` accept `LocalizedStringKey`.
+
+Omit `focused` when external focus control is unnecessary; the component maintains its own focus state:
+
+```swift
+// Uses the same query state as the example above.
+AppSearchField(
+    text: $query,
+    placeholder: "Search assets"
+)
+```
+
+#### Notes and limits
+
+- `.disabled(true)` prevents editing, hides the placeholder, and uses `.text.disabled` for existing text without clearing the binding. The search action button is disabled and hidden from accessibility.
+- The trailing magnifying glass is interactive with an Apple-standard minimum 44x44 pt hit target. Tapping it focuses the field and triggers `onSubmit`. There is no built-in clear action.
+
 ## Toast
 
 `AppToast` renders a full-width notification. `AppToastCenter.shared` presents it above sheets in a separate, non-key window. Only one toast is visible: a new presentation replaces the previous one and restarts its timer.
