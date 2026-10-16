@@ -25,7 +25,7 @@ struct DesignSystemFeeAmountFieldCatalogView: View {
     @State private var errorAmount = "3000"
     @State private var warningAmount = "3000"
     @State private var warningWithLinkAmount = "150"
-    @State private var previewURL: URL?
+    @State private var previewLink: PreviewLink?
     @State private var feedbackAmount = ""
     @FocusState private var isFocused: Bool
     @FocusState private var isFeedbackFocused: Bool
@@ -128,11 +128,11 @@ struct DesignSystemFeeAmountFieldCatalogView: View {
             guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
                 return .systemAction
             }
-            previewURL = url
+            previewLink = PreviewLink(url: url)
             return .handled
         })
-        .sheet(item: $previewURL) { url in
-            SafariPreview(url: url)
+        .sheet(item: $previewLink) { link in
+            SafariPreview(url: link.url)
                 .ignoresSafeArea()
         }
     }
@@ -145,8 +145,9 @@ struct DesignSystemFeeAmountFieldCatalogView: View {
     }
 }
 
-extension URL: @retroactive Identifiable {
-    public var id: String { absoluteString }
+private struct PreviewLink: Identifiable {
+    let id = UUID()
+    let url: URL
 }
 
 private struct SafariPreview: UIViewControllerRepresentable {

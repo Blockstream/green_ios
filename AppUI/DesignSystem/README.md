@@ -1192,6 +1192,92 @@ AppFeeAmountField(
 - The unit is a text label. Long units truncate in the middle on one line, sharing the available width with the input. Supply a matching `unitAccessibilityLabel` when changing the unit's meaning.
 - The decimal keyboard is an input aid. Parsing, locale handling, numeric limits, fee estimation, and transaction validation belong to the parent; the component binds the raw string.
 
+### Note text areas
+
+[AppNoteTextArea](Components/AppNoteTextArea.swift) wraps a SwiftUI `TextEditor` with a character counter, a clear button, and optional error or warning feedback.
+
+The input area has a fixed height of 140 pt and scrolls internally for longer text. Feedback appears below it and increases the total height, wrapping across multiple lines when needed. The component fills the available width.
+
+#### Common usage
+
+Provide a parent-owned `Binding<String>`. `maxLength` defaults to `200` and sets the counter's denominator only: it does not truncate text, prevent input, or generate feedback. Validate the text in the parent when a limit matters, using the same value for validation and the counter.
+
+```swift
+import SwiftUI
+
+struct NoteExample: View {
+    private static let noteLimit = 200
+
+    @State private var note = ""
+    @State private var isDisabled = false
+    @FocusState private var isNoteFocused: Bool
+
+    private var feedback: AppNoteTextArea.Feedback? {
+        note.count > Self.noteLimit
+            ? .error(String(localized: "The note is too long."))
+            : nil
+    }
+
+    var body: some View {
+        VStack(spacing: 16) {
+            AppNoteTextArea(
+                text: $note,
+                maxLength: Self.noteLimit,
+                placeholder: "Add a note (only you can see it).",
+                feedback: feedback,
+                focused: $isNoteFocused,
+                accessibilityLabel: "Note",
+                clearAccessibilityLabel: "Clear note"
+            )
+            .disabled(isDisabled)
+
+            Button("Done") {
+                isNoteFocused = false
+            }
+        }
+    }
+}
+```
+
+Editing and clearing update `note`; changing `note` in the parent updates the editor. Saving, submission rules, and other side effects belong to the screen. An error message alone does not block submission.
+
+`focused` is optional. Omit it to use internal focus state, or pass a `FocusState<Bool>.Binding` as above to control focus from the parent. Set `isNoteFocused = true` to focus the editor and `false` to dismiss its keyboard. The clear button empties the text, focuses the editor, and requests VoiceOver focus for it.
+
+The placeholder is visible only while the text is empty and the editor is unfocused. It is hidden from accessibility. `accessibilityLabel` and `clearAccessibilityLabel` are spoken labels, not visible headings; they default to `Text("Note")` and `Text("Clear note")`.
+
+For advisory feedback, replace `feedback: feedback` in the example with:
+
+```swift
+feedback: .warning("Check the note before continuing.")
+```
+
+Pass `nil` for no feedback. The parent chooses between `.error` and `.warning`; feedback takes precedence over the focused border color.
+
+`Feedback` accepts an `AttributedString`, so warnings and errors can include styled inline links that activate through SwiftUI's `openURL` environment action:
+
+```swift
+if var message = try? AttributedString(
+    markdown: "Check the note before continuing. [Learn why](https://blockstream.com)."
+) {
+    for run in message.runs where run.link != nil {
+        message[run.range].font = AppTypography.Label.smSemiBold.font
+        message[run.range].underlineStyle = .single
+        message[run.range].foregroundColor = .text.primary
+    }
+
+    feedback = .warning(message)
+}
+```
+
+#### Notes and limits
+
+- `.disabled(true)` prevents editing and clearing, applies disabled text and icon colors, and hides the counter and feedback. Existing text and caller-owned feedback are preserved. A clear icon remains visible for nonempty text but is disabled and hidden from accessibility.
+- The counter uses Swift `String.count`, including whitespace and newlines. Negative `maxLength` values are normalized to zero. Text can exceed the displayed limit without any automatic color or feedback change.
+- The counter overlays the editor's bottom trailing corner; the editor does not reserve a separate bottom area for it. Check long text in the actual screen layout.
+- Nonempty feedback is included in the editor's accessibility label and exposed as a combined accessibility element below the input. Changes to visible feedback post a VoiceOver announcement; decorative feedback icons are hidden from accessibility.
+- Reduce Motion disables the component's custom state animations and counter transitions. Otherwise, the counter uses a numeric transition on iOS 17+ and an opacity transition on earlier versions.
+- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)

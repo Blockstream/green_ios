@@ -41,7 +41,7 @@ struct DesignSystemStandardCenteredAmountFieldCatalogView: View {
     @State private var info = "3000"
     @State private var warning = "3000"
     @State private var warningWithLink = "15500"
-    @State private var previewURL: URL?
+    @State private var previewLink: PreviewLink?
     @State private var amount = "3000"
     @State private var feedbackAmount = ""
     @State private var showsUnitPicker = false
@@ -215,7 +215,7 @@ struct DesignSystemStandardCenteredAmountFieldCatalogView: View {
             guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
                 return .systemAction
             }
-            previewURL = url
+            previewLink = PreviewLink(url: url)
             return .handled
         })
         .sheet(isPresented: $showsUnitPicker) {
@@ -236,8 +236,8 @@ struct DesignSystemStandardCenteredAmountFieldCatalogView: View {
             }
             .presentationDetents([.height(300)])
         }
-        .sheet(item: $previewURL) { url in
-            SafariPreview(url: url)
+        .sheet(item: $previewLink) { link in
+            SafariPreview(url: link.url)
                 .ignoresSafeArea()
         }
     }
@@ -248,6 +248,11 @@ struct DesignSystemStandardCenteredAmountFieldCatalogView: View {
             content()
         }
     }
+}
+
+private struct PreviewLink: Identifiable {
+    let id = UUID()
+    let url: URL
 }
 
 private struct SafariPreview: UIViewControllerRepresentable {
