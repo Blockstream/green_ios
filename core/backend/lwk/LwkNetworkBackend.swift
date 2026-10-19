@@ -171,16 +171,6 @@ public final class LwkNetworkBackend: NetworkBackend {
         }
     }
 
-    private func syncSwallowing() async throws {
-        do {
-            try await sync()
-        } catch is CancellationError {
-            throw CancellationError()
-        } catch {
-            print("LWK sync on login failed: \(error.localizedDescription)")
-        }
-    }
-
     public func accountBackend(_ account: Account) throws -> AccountBackend {
         return try $accountBackends.withLock { stored in
             if let existing = stored[account.id] {
