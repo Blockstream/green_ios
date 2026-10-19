@@ -269,14 +269,14 @@ class ConnectViewModel {
 
     private func getWatchonlyRecoveryCredentials() async throws -> Credentials {
         let method: AuthenticationTypeHandler.AuthType
-        if wallet.hasBioPin {
+        if wallet.hasWoCredentials {
+            method = .AuthKeyWoCredentials
+        } else if wallet.hasWoBioCredentials {
+            method = .AuthKeyWoBioCredentials
+        } else if wallet.hasBioPin {
             method = .AuthKeyBiometric
         } else if wallet.hasManualPin {
             method = .AuthKeyPIN
-        } else if wallet.hasWoBioCredentials {
-            method = .AuthKeyWoBioCredentials
-        } else if wallet.hasWoCredentials {
-            method = .AuthKeyWoCredentials
         } else {
             throw LoginError.failed("Watch-only credentials not found.")
         }
