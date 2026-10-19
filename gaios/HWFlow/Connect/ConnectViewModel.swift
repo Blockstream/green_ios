@@ -220,7 +220,14 @@ class ConnectViewModel {
         wm.popupResolver = await PopupResolver()
         wm.hwInterfaceResolver = HwPopupResolver()
         do {
-            guard try await login(wm) else { return }
+            let (res, credentials) = try await login(wm)
+            wallet.applyLoginResult(
+                res,
+                credentials: credentials,
+                isWatchonly: wm.isWatchonly,
+                boardType: bleHwManager.jade?.version?.boardType,
+                efusemac: bleHwManager.jade?.version?.efusemac
+            )
         } catch {
             let text = bleHwManager.toBleError(error, network: nil).localizedDescription
             AnalyticsManager.shared.failedWalletLogin(
@@ -287,7 +294,7 @@ class ConnectViewModel {
         return credentials
     }
 
-    func login(_ wm: WalletManager, reconnect: Bool = false) async throws -> Bool {
+    func login(_ wm: WalletManager, reconnect: Bool = false) async throws -> (LoginUserResult?, Credentials) {
         guard let hwProtocol = bleHwManager.hwProtocol,
               let device = try await bleHwManager.getHwProtocol() else {
             throw HWError.Abort("Invalid Device")
@@ -322,16 +329,7 @@ class ConnectViewModel {
             reconnect: reconnect,
             recoveryCredentials: recoveryCredentials
         )
-        var wallet = wallet
-        wallet.applyLoginResult(
-            res,
-            credentials: credentials,
-            isWatchonly: wm.isWatchonly,
-            boardType: bleHwManager.jade?.version?.boardType,
-            efusemac: bleHwManager.jade?.version?.efusemac
-        )
-        self.wallet = wallet
-        return true
+        return (res, credentials)
     }
 
     func getCredentials(method: AuthenticationTypeHandler.AuthType) async throws -> Credentials {
