@@ -274,7 +274,6 @@ public final class LwkNetworkBackend: NetworkBackend {
                 try await Task.sleep(nanoseconds: 1_000_000_000)
                 guard let self, !Task.isCancelled else { return }
                 try await self.scanBlockchain()
-                self.notifyTransaction(pointer: 0)
             } catch is CancellationError {
                 return
             } catch {
