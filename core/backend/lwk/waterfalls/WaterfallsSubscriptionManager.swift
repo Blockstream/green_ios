@@ -143,11 +143,7 @@ actor WaterfallsSubscriptionManager {
                 if stop { break }
                 await self?.unregister(account.id)
                 guard !Task.isCancelled, self != nil else { break }
-                do {
-                    try await Task.sleep(nanoseconds: backoffMs * 1_000_000)
-                } catch {
-                    break
-                }
+                try? await Task.sleep(nanoseconds: backoffMs * 1_000_000)
                 backoffMs = min(backoffMs * 2, Self.maxBackoffMs)
             }
             await self?.finishLoop(account.id)
