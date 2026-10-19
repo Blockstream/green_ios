@@ -84,10 +84,15 @@ extension WalletManager {
         } catch {
             // Only backends that were watch-only receive recovery credentials.
             if reconnect, let backend = backend as? GdkNetworkBackend, let recoveryCredentials {
-                try await restoreWatchonlySession(
-                    backend: backend,
-                    credentials: recoveryCredentials
-                )
+                do {
+                    try await restoreWatchonlySession(
+                        backend: backend,
+                        credentials: recoveryCredentials
+                    )
+                } catch let recoveryError {
+                    let reason = recoveryError.localizedDescription
+                    logger.error("Watch-only recovery failed on \(backend.network.network): \(reason, privacy: .public)")
+                }
             }
             // Restored watch-only access is never hardware login success.
             throw error
