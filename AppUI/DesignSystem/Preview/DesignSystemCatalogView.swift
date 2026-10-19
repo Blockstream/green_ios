@@ -21,6 +21,8 @@ public struct DesignSystemCatalogView: View {
         case noteTextArea
         case addressTextArea
         case textField
+        case progressBar
+        case progressRing
 
         public var title: String {
             switch self {
@@ -42,6 +44,8 @@ public struct DesignSystemCatalogView: View {
             case .noteTextArea: return "Note Text Area"
             case .addressTextArea: return "Address Text Area"
             case .textField: return "Text Field"
+            case .progressBar: return "Progress Bar"
+            case .progressRing: return "Progress Ring"
             }
         }
 
@@ -65,6 +69,8 @@ public struct DesignSystemCatalogView: View {
             case .noteTextArea: DesignSystemNoteTextAreaCatalogView()
             case .addressTextArea: DesignSystemAppAddressTextAreaCatalogView()
             case .textField: DesignSystemTextFieldCatalogView()
+            case .progressBar: DesignSystemProgressBarCatalogView()
+            case .progressRing: DesignSystemProgressRingCatalogView()
             }
         }
     }
@@ -99,6 +105,8 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Note Text Area", systemImage: "rectangle", destination: .noteTextArea)
                 catalogRow("Address Text Area", systemImage: "text.alignleft", destination: .addressTextArea)
                 catalogRow("Text Field", systemImage: "character.cursor.ibeam", destination: .textField)
+                catalogRow("Progress Bar", systemImage: "rectangle.lefthalf.filled", destination: .progressBar)
+                catalogRow("Progress Ring", systemImage: "circle.dashed", destination: .progressRing)
             }
         }
         .listStyle(.insetGrouped)

@@ -853,6 +853,10 @@
 		C7017AC1307E2EFD00B932C6 /* AppButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7017AAD307E2EFD00B932C6 /* AppButton.swift */; };
 		C7017AC3307E2F5300B932C6 /* AppIntefaceStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7017AC2307E2F4C00B932C6 /* AppIntefaceStyle.swift */; };
 		C705451C2FB7679500411209 /* LTDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C705451B2FB7679500411209 /* LTDetailsViewController.swift */; };
+		C70B465930862CF800B26C78 /* AppProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B465830862CF400B26C78 /* AppProgressBar.swift */; };
+		C70B465B30862D0000B26C78 /* AppProgressRing.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B465A30862CFC00B26C78 /* AppProgressRing.swift */; };
+		C70B465D3086323600B26C78 /* DesignSystemProgressBarCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B465C3086322900B26C78 /* DesignSystemProgressBarCatalogView.swift */; };
+		C70B465F3086324200B26C78 /* DesignSystemProgressRingCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B465E3086323D00B26C78 /* DesignSystemProgressRingCatalogView.swift */; };
 		C7102E5030334BF6008CF090 /* CoinFilterDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E4F30334BEF008CF090 /* CoinFilterDelegate.swift */; };
 		C7102E5230334C19008CF090 /* CoinFilterModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E5130334C14008CF090 /* CoinFilterModel.swift */; };
 		C7102E573033526E008CF090 /* CoinDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E563033526E008CF090 /* CoinDetailsViewController.swift */; };
@@ -1956,6 +1960,10 @@
 		C7017AB6307E2EFD00B932C6 /* AppNavigationBarTrailingItems.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppNavigationBarTrailingItems.swift; sourceTree = "<group>"; };
 		C7017AC2307E2F4C00B932C6 /* AppIntefaceStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIntefaceStyle.swift; sourceTree = "<group>"; };
 		C705451B2FB7679500411209 /* LTDetailsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTDetailsViewController.swift; sourceTree = "<group>"; };
+		C70B465830862CF400B26C78 /* AppProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppProgressBar.swift; sourceTree = "<group>"; };
+		C70B465A30862CFC00B26C78 /* AppProgressRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppProgressRing.swift; sourceTree = "<group>"; };
+		C70B465C3086322900B26C78 /* DesignSystemProgressBarCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemProgressBarCatalogView.swift; sourceTree = "<group>"; };
+		C70B465E3086323D00B26C78 /* DesignSystemProgressRingCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemProgressRingCatalogView.swift; sourceTree = "<group>"; };
 		C7102E4F30334BEF008CF090 /* CoinFilterDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinFilterDelegate.swift; sourceTree = "<group>"; };
 		C7102E5130334C14008CF090 /* CoinFilterModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinFilterModel.swift; sourceTree = "<group>"; };
 		C7102E563033526E008CF090 /* CoinDetailsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinDetailsViewController.swift; sourceTree = "<group>"; };
@@ -4977,6 +4985,8 @@
 				C756751D3082135400A00C85 /* AppNoteTextArea.swift */,
 				C7760AB13080FE17007A977E /* AppAddressTextArea.swift */,
 				C76AA502308239DD005AF0A5 /* AppTextField.swift */,
+				C70B465830862CF400B26C78 /* AppProgressBar.swift */,
+				C70B465A30862CFC00B26C78 /* AppProgressRing.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -5238,6 +5248,8 @@
 				C75675193082132B00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift */,
 				C7760AB530810A88007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift */,
 				C76AA504308239F1005AF0A5 /* DesignSystemTextFieldCatalogView.swift */,
+				C70B465C3086322900B26C78 /* DesignSystemProgressBarCatalogView.swift */,
+				C70B465E3086323D00B26C78 /* DesignSystemProgressRingCatalogView.swift */,
 				C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */,
 			);
 			path = Preview;
@@ -5918,6 +5930,7 @@
 				34A65DC130752C290034B958 /* MockDemoService.swift in Sources */,
 				34A65DC230752C290034B958 /* DemoAccountVM.swift in Sources */,
 				34A65DC330752C290034B958 /* DemoStore.swift in Sources */,
+				C70B465F3086324200B26C78 /* DesignSystemProgressRingCatalogView.swift in Sources */,
 				C7CB70B8307CE34A008EDEED /* DesignSystemToggleCatalogView.swift in Sources */,
 				C77AD39D30769A9A0068E68F /* AppFontRegistration.swift in Sources */,
 				C7D51CA9307696440043194E /* View+AppTypography.swift in Sources */,
@@ -5938,6 +5951,8 @@
 				C7017AB8307E2EFD00B932C6 /* ToolbarContent+LiquidGlass.swift in Sources */,
 				C7C61BB0307E6E5D00FC804F /* DesignSystemActionTileAndBarCatalogView.swift in Sources */,
 				C7017AB9307E2EFD00B932C6 /* AppNavigationBarTrailingGroup.swift in Sources */,
+				C70B465D3086323600B26C78 /* DesignSystemProgressBarCatalogView.swift in Sources */,
+				C70B465B30862D0000B26C78 /* AppProgressRing.swift in Sources */,
 				C7017ABA307E2EFD00B932C6 /* UINavigationBar+DesignSystem.swift in Sources */,
 				C7E1FB2D307F7BDD00EE9C75 /* AppBuySendAmountField.swift in Sources */,
 				C7760AAC3080D006007A977E /* AppStandardCenteredAmountField.swift in Sources */,
@@ -5958,6 +5973,7 @@
 				C7017AC1307E2EFD00B932C6 /* AppButton.swift in Sources */,
 				C7760AB630810A89007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift in Sources */,
 				C7CB70BD307CF886008EDEED /* DesignSystemCheckboxCatalogView.swift in Sources */,
+				C70B465930862CF800B26C78 /* AppProgressBar.swift in Sources */,
 				C7D51CB1307696440043194E /* Text+AppTypography.swift in Sources */,
 				C7760AB23080FE2E007A977E /* AppAddressTextArea.swift in Sources */,
 				C7D51CB2307696440043194E /* AppTypography.swift in Sources */,

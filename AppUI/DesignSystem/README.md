@@ -1446,6 +1446,91 @@ Use `.disabled(true)` to prevent editing. The disabled appearance hides the plac
 - `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...`, `Warning: ...`, and `Info: ...` prefixes via `String(localized:)`.
 - Custom focus/feedback transitions and clear-icon color animation are disabled when Reduce Motion is enabled.
 
+### Progress indicators
+
+[AppProgressBar](Components/AppProgressBar.swift) and [AppProgressRing](Components/AppProgressRing.swift) provide determinate and indeterminate progress indicators adhering to the design system tokens and mobile Figma specifications.
+
+`AppProgressBar` renders a 6 pt horizontal bar. `AppProgressRing` renders a 32 pt circular ring with a 1.5 pt stroke and an optional centered step label.
+
+#### Common usage
+
+Both components fill their natural layout role: `AppProgressBar` expands horizontally to fit its parent, while `AppProgressRing` maintains its fixed proportional circular diameter.
+
+```swift
+import SwiftUI
+
+struct ProgressIndicatorsExample: View {
+    @State private var currentStep = 1
+    private let totalSteps = 3
+
+    var body: some View {
+        VStack(spacing: 24) {
+            // Determinate progress bar
+            AppProgressBar(value: Double(currentStep), total: Double(totalSteps))
+                .accessibilityLabel("Form completion")
+
+            // Indeterminate progress bar
+            AppProgressBar()
+                .accessibilityLabel("Loading content")
+
+            // Discrete step ring (renders "1/3" centered)
+            AppProgressRing(completed: currentStep, total: totalSteps)
+                .accessibilityLabel("Setup step")
+
+            // Indeterminate progress ring
+            AppProgressRing()
+                .accessibilityLabel("Connecting to hardware")
+        }
+    }
+}
+```
+
+Native SwiftUI `ProgressView` instances can also adopt the design system styling directly:
+
+```swift
+ProgressView(value: 0.5)
+    .progressViewStyle(.appProgressBar)
+
+ProgressView(value: 2, total: 3) {
+    EmptyView()
+} currentValueLabel: {
+    Text("2/3")
+        .font(.label.smSemiBold)
+        .foregroundStyle(.text.subtle)
+}
+.progressViewStyle(.appProgressRing)
+```
+
+#### Incorrect usage
+
+##### Relying on progress view styles to display external labels
+
+```swift
+// INCORRECT: The title string is ignored by the style.
+ProgressView("Uploading file...", value: 0.4)
+    .progressViewStyle(.appProgressBar)
+
+// SUPPORTED: Structure external headings using standard SwiftUI stacks.
+VStack(alignment: .leading, spacing: 8) {
+    Text("Uploading file...")
+        .font(.label.m)
+    AppProgressBar(value: 0.4)
+        .accessibilityLabel("Uploading file")
+}
+```
+
+*Consequence:* `AppProgressBarStyle` and `AppProgressRingStyle` intentionally render only the indicator graphics (and the centered counter label for the ring) to match specifications. External labels must be arranged in the parent view.
+
+#### Notes and limits
+
+- **Figma track-only design:** The design system styles omit `configuration.label` rendering. Callers own all surrounding typography and headers.
+- **Step counter focus:** `AppProgressRing` accepts `completed: Int?` and `total: Int`. Continuous percentage displays belong in `AppProgressBar`.
+- **Safe input clamping:** Out-of-bounds inputs (`completed > total`, `value < 0`, negative `total`, `NaN`, or `.infinity`) are automatically sanitized to safe bounded ranges, preventing SwiftUI frame warnings and UI inconsistencies.
+- **Built-in spring animation:** Changes to determinate progress automatically animate with a critically damped `.spring(response: 0.35, dampingFraction: 1)`. Animations are scoped strictly to the fill graphics. The centered ring text updates immediately without crossfade artifacts.
+- **VoiceOver semantics:** Both indicators isolate their internal drawing primitives (`Capsule`, `Circle`, `TimelineView`) behind `.accessibilityElement(children: .ignore)`. `AppProgressRing` emits `.accessibilityValue(Text("\(completed) of \(total)"))` to avoid dates being announced.
+- **Reduce Motion behavior:** Spatial sweeping across the screen and high-speed rotation are disabled when Reduce Motion is enabled. To avoid appearing frozen or crashed, stationary indicators pulse their opacity between `0.35` and `1.0` in a smooth 1.5 s breathing cycle.
+- **Dynamic Type & scale:** Track height (6 pt base) and ring diameter (32 pt base) scale with Dynamic Type via `@ScaledMetric`. Centered ring text uses `.lineLimit(1)` and a minimum scale factor of `0.6` to fit large accessibility sizes.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
