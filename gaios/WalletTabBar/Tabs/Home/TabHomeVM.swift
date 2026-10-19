@@ -67,7 +67,8 @@ class TabHomeVM: TabViewModel {
             boltzCredentials: boltzCredentials,
             device: wm.prominentNetworkBackend?.hwDevice,
             fullRestore: false,
-            creation: false)
+            creation: false,
+            hwProtocol: wm.prominentNetworkBackend?.hwProtocol)
         _ = try await wm.getAccounts()
     }
     func getExpiredSubaccounts() async -> [Account]? {
