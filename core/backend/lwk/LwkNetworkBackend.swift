@@ -31,7 +31,6 @@ public final class LwkNetworkBackend: NetworkBackend {
     public var networkType: NetworkId { network.networkId }
     public weak var newNotificationDelegate: NewNotificationDelegate?
 
-    private let lock = NSLock()
     private var syncTask: Task<Void, Never>?
     private lazy var subscriptionManager = WaterfallsSubscriptionManager(delegate: self)
     private lazy var syncLoop = LwkSyncLoop(subscriptionManager: subscriptionManager, delegate: self)
@@ -112,18 +111,15 @@ public final class LwkNetworkBackend: NetworkBackend {
     }
 
     private func applyTip(_ incoming: Block) {
-        lock.lock()
-        let previous = block
-        if let previous, incoming.height < previous.height {
-            lock.unlock()
-            return
+        let tipChanged = $block.withLock { previous in
+            // Reorgs can replace the tip at the same height or move it backwards.
+            let changed = previous == nil || previous?.height != incoming.height || previous?.hash != incoming.hash
+            previous = incoming
+            return changed
         }
-        block = incoming
-        let heightIncreased = incoming.height > (previous?.height ?? 0)
-        lock.unlock()
 
         lwkLogger.debug("Update block \(incoming.height, privacy: .public)")
-        if heightIncreased {
+        if tipChanged {
             newNotificationDelegate?.didReceive(
                 event: .newBlock(block: incoming),
                 networkId: networkId
