@@ -80,8 +80,7 @@ extension WalletManager {
                 return nil
             }
         } catch {
-            // Connection failures after disconnect also need to restore watch-only access.
-            // Only reconnects into the current manager may fall back to that session.
+            // Only backends that were watch-only receive recovery credentials.
             if reconnect, let backend = backend as? GdkNetworkBackend, let recoveryCredentials {
                 try await restoreWatchonlySession(
                     backend: backend,
@@ -200,7 +199,8 @@ extension WalletManager {
                             creation: creation,
                             resolvedParentXpub: resolvedParentXpub,
                             reconnect: reconnect,
-                            recoveryCredentials: recoveryCredentials)
+                            recoveryCredentials: reconnect && backend.isLoggedIn &&
+                                (backend as? GdkNetworkBackend)?.isWatchOnly == true ? recoveryCredentials : nil)
                         return (networkId, .success(res))
                     } catch {
                         // An existing passphrase Lightning node is optional and discovered best-effort.
