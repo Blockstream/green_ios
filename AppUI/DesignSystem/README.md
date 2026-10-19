@@ -1531,6 +1531,108 @@ VStack(alignment: .leading, spacing: 8) {
 - **Reduce Motion behavior:** Spatial sweeping across the screen and high-speed rotation are disabled when Reduce Motion is enabled. To avoid appearing frozen or crashed, stationary indicators pulse their opacity between `0.35` and `1.0` in a smooth 1.5 s breathing cycle.
 - **Dynamic Type & scale:** Track height (6 pt base) and ring diameter (32 pt base) scale with Dynamic Type via `@ScaledMetric`. Centered ring text uses `.lineLimit(1)` and a minimum scale factor of `0.6` to fit large accessibility sizes.
 
+### Alert banners
+
+[AppAlertBanner](Components/AppAlertBanner.swift) renders feedback cards with semantic status styling, an optional dismiss button, and structured action buttons or links. [AppAlertBannerStack](Components/AppAlertBannerStack.swift) coordinates multiple banners in a layered vertical deck that smoothly brings tapped cards to the front.
+
+#### Common usage
+
+The banner requires a localized `title`, `message`, and `feedback` state. Actions are supplied via `@AppAlertBannerActionsBuilder` supporting `AppAlertBannerButton` and `AppAlertBannerLink`. When omitted, `actions` defaults to an empty view.
+
+```swift
+import SwiftUI
+
+struct AlertBannerExample: View {
+    @State private var showAlert = true
+
+    var body: some View {
+        if showAlert {
+            AppAlertBanner(
+                title: "Action required on multisig setup",
+                message: "Two hardware signers require key quorum confirmation.",
+                feedback: .warning,
+                onDismiss: { showAlert = false }
+            ) {
+                AppAlertBannerButton("Confirm quorum") {
+                    confirmSignatures()
+                }
+                AppAlertBannerButton("Reject proposal") {
+                    rejectProposal()
+                }
+            }
+        }
+    }
+
+    private func confirmSignatures() {}
+    private func rejectProposal() {}
+}
+```
+
+For persistent callouts, omit `onDismiss` to hide the trailing close icon:
+
+```swift
+AppAlertBanner(
+    title: "Read-only watch wallet",
+    message: "Keys are stored offline. Outgoing transactions cannot be created.",
+    feedback: .info
+)
+```
+
+To display an external action, use `AppAlertBannerLink`:
+
+```swift
+AppAlertBanner(
+    title: "Network synchronization delay",
+    message: "Liquid network sync is temporarily slower than usual.",
+    feedback: .warning,
+    onDismiss: { showAlert = false }
+) {
+    AppAlertBannerLink("Check status page") {
+        openStatusUrl()
+    }
+}
+```
+
+#### Stacked banners
+
+`AppAlertBannerStack` arranges multiple alert banners into a layered deck with negative vertical spacing (`default: -68 pt`). Tapping any collapsed card moves it to the front with a spring animation:
+
+```swift
+AppAlertBannerStack {
+    if showWarning {
+        AppAlertBanner(
+            title: "Low wallet balance",
+            message: "Balance is below threshold for scheduled payouts.",
+            feedback: .warning,
+            onDismiss: { showWarning = false }
+        ) {
+            AppAlertBannerButton("Top up") { topUp() }
+        }
+    }
+
+    if showError {
+        AppAlertBanner(
+            title: "Transaction failed",
+            message: "Node rejected transaction due to mempool fee spike.",
+            feedback: .error,
+            onDismiss: { showError = false }
+        ) {
+            AppAlertBannerButton("Retry") { retry() }
+        }
+    }
+}
+```
+
+Custom spacing can be specified for compact or link-only banners: `AppAlertBannerStack(spacing: -48) { ... }`.
+
+#### Notes and limits
+
+- **Stack spacing (`-68 pt`):** Matches Figma's `-68 pt` gap to cover the action area (36 pt button + 12 pt spacing + 16 pt bottom padding + 4 pt tuck), leaving only the title and description visible on background cards.
+- **Close button (`X`) in a stack:** On the frontmost (expanded) card, the `X` button directly dismisses the banner. On collapsed background cards, child gestures are masked: tapping anywhere on a background card expands it to the front first, preventing accidental dismissals of alerts whose full details have not yet been reviewed.
+- **Dual button reflow:** Two buttons default to a horizontal `HStack` with `.primaryInverted` and `.secondaryInverted` styles. If button labels exceed the banner width, `ViewThatFits` automatically reflows them into a full-width vertical stack.
+- **Message limits:** `message` is capped at 3 lines with tail truncation to preserve card height consistency. Critical full-length technical payloads should not rely on banner description text alone.
+- **VoiceOver:** Banners announce the status severity (`"Error"`, `"Warning"`, `"Info"`) followed by title and message. Inside a stack, background cards are collapsed into single accessible button elements; double-tapping pulls the card to the front.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
