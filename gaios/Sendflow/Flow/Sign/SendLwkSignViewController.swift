@@ -272,10 +272,15 @@ class SendLwkSignViewController: UIViewController {
         // swiftlint:disable:next force_cast
         let vc = storyboard.instantiateViewController(withIdentifier: "HWDialogConnectViewController") as! HWDialogConnectViewController
         vc.delegate = self
-        vc.targetNetwork = viewModel.subaccountFrom.networkId
+        vc.targetNetwork = hardwareLoginNetwork
         vc.authentication = true
         vc.modalPresentationStyle = .overFullScreen
         return vc
+    }
+
+    private var hardwareLoginNetwork: NetworkId? {
+        let network = viewModel.subaccountFrom.networkId
+        return WalletManager.current?.gdkNetworkBackendOrNil(network) == nil ? nil : network
     }
 
     @objc func noteBtnTapped(_ sender: Any) {
@@ -296,7 +301,7 @@ class SendLwkSignViewController: UIViewController {
 
     func send() {
         if viewModel.mainWallet.isHW && viewModel.draft.subaccount?.isLightning == false {
-            if BleHwManager.shared.connectionRequired(network: viewModel.subaccountFrom.networkId) {
+            if BleHwManager.shared.connectionRequired(network: hardwareLoginNetwork) {
                 let vc = hWDialogConnectViewController()
                 present(vc, animated: true)
                 return
