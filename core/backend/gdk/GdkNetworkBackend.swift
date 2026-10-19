@@ -37,13 +37,13 @@ public final class GdkNetworkBackend: NetworkBackend {
             session.hwProtocol = hwProtocol
         }
     }
+    @ThreadSafe public private(set) var hwDevice: HWDevice?
 
 
     public init(
         network: GdkNetwork,
         popupResolver: PopupResolverDelegate? = nil,
         hwResolver: HwResolverDelegate? = nil,
-        hwProtocol: HWProtocol? = nil,
         hwInterfaceResolver: HwInterfaceResolver? = nil,
         newNotificationDelegate: NewNotificationDelegate?
     ) {
@@ -51,7 +51,6 @@ public final class GdkNetworkBackend: NetworkBackend {
         self.accounts = []
         self.popupResolver = popupResolver
         self.hwResolver = hwResolver
-        self.hwProtocol = hwProtocol
         self.hwInterfaceResolver = hwInterfaceResolver
         self.newNotificationDelegate = newNotificationDelegate
         self.session = SessionManager(network.networkId)
@@ -196,19 +195,29 @@ public final class GdkNetworkBackend: NetworkBackend {
 
     private func loginUser(
         credentials: Credentials?,
-        device: HWDevice?
+        device: HWDevice?,
+        hwProtocol: HWProtocol?
     ) async throws -> LoginUserResult {
+        self.hwProtocol = device == nil ? nil : hwProtocol
         if let device {
             let res = try await session.loginUser(device)
             isLoggedIn = session.logged
+            hwDevice = device
             return res
         } else if let credentials {
             let res = try await session.loginUser(credentials)
             isLoggedIn = session.logged
+            hwDevice = nil
             return res
         } else {
             throw GaError.GenericError("Credentials or Device is required")
         }
+    }
+
+    public func registerUser(credentials: Credentials?, device: HWDevice?, hwProtocol: HWProtocol?) async throws {
+        self.hwProtocol = device == nil ? nil : hwProtocol
+        try await session.register(credentials: credentials, hw: device)
+        hwDevice = device
     }
 
     public func isPolicyAsset(assetId: String?) -> Bool {
@@ -323,6 +332,8 @@ public final class GdkNetworkBackend: NetworkBackend {
         isLoggedIn = false
         isConnected = false
         isWatchOnly = false
+        hwDevice = nil
+        hwProtocol = nil
         block = nil
         twoFactorConfig = nil
         settings = nil
@@ -394,6 +405,7 @@ public final class GdkNetworkBackend: NetworkBackend {
     public func login(
         credentials: Credentials,
         device: HWDevice?,
+        hwProtocol: HWProtocol? = nil,
         fullRestore: Bool,
         creation: Bool,
         prominentNetworkId: NetworkId
@@ -403,6 +415,7 @@ public final class GdkNetworkBackend: NetworkBackend {
             try await self.loginLocked(
                 credentials: credentials,
                 device: device,
+                hwProtocol: hwProtocol,
                 fullRestore: fullRestore,
                 creation: creation,
                 prominentNetworkId: prominentNetworkId
@@ -413,6 +426,7 @@ public final class GdkNetworkBackend: NetworkBackend {
     private func loginLocked(
         credentials: Credentials,
         device: HWDevice?,
+        hwProtocol: HWProtocol?,
         fullRestore: Bool,
         creation: Bool,
         prominentNetworkId: NetworkId
@@ -435,7 +449,7 @@ public final class GdkNetworkBackend: NetworkBackend {
                         username: credentials.username,
                         password: credentials.password
                     )
-                    return try await loginUser(credentials: credentials, device: nil)
+                    return try await loginUser(credentials: credentials, device: nil, hwProtocol: nil)
                 }
             }
             return nil
@@ -452,7 +466,7 @@ public final class GdkNetworkBackend: NetworkBackend {
                         coreDescriptors: descriptors,
                         slip132ExtendedPubkeys: slip132Keys
                     )
-                    return try await loginUser(credentials: credentials, device: nil)
+                    return try await loginUser(credentials: credentials, device: nil, hwProtocol: nil)
                 }
             }
             return nil
@@ -466,7 +480,7 @@ public final class GdkNetworkBackend: NetworkBackend {
         )
         // Access by software/hardware credentials
         do {
-            let res = try await loginUser(credentials: credentials, device: device)
+            let res = try await loginUser(credentials: credentials, device: device, hwProtocol: hwProtocol)
             let refresh = fullRestore || (!creation && !hasGdkCache)
             try? await discoveryAndSetupDefaultsAccounts(
                 walletHashId: walletIdentifier.walletHashId,

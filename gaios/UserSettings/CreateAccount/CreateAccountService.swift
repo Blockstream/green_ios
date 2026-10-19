@@ -61,14 +61,12 @@ struct CreateAccountService {
         do {
             let credentials = try await getCredentials(networkId: backend.networkId)
             let device = getDevice()
-            if mainWallet.isHW {
-                backend.hwProtocol = BleHwManager.shared.hwProtocol
-            }
-            try await backend.session
-                .register(credentials: credentials, hw: device)
+            let hwProtocol = mainWallet.isHW ? BleHwManager.shared.hwProtocol : nil
+            try await backend.registerUser(credentials: credentials, device: device, hwProtocol: hwProtocol)
             _ = try await backend.login(
                 credentials: credentials,
                 device: device,
+                hwProtocol: hwProtocol,
                 fullRestore: false,
                 creation: true,
                 prominentNetworkId: wm.prominentNetworkId)

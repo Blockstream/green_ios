@@ -116,14 +116,17 @@ class AmpService: Sendable {
         if !gdkGreenLiquidNetworkBackend.isLoggedIn {
             let credentials = try await getCredentials(networkId: gdkGreenLiquidNetworkBackend.networkId)
             let device = getDevice()
-            if mainWallet.isHW {
-                gdkGreenLiquidNetworkBackend.hwProtocol = BleHwManager.shared.hwProtocol
-            }
-            try await gdkGreenLiquidNetworkBackend.session.register(credentials: credentials, hw: device)
+            let hwProtocol = mainWallet.isHW ? BleHwManager.shared.hwProtocol : nil
+            try await gdkGreenLiquidNetworkBackend.registerUser(
+                credentials: credentials,
+                device: device,
+                hwProtocol: hwProtocol
+            )
             _ = try await gdkGreenLiquidNetworkBackend
                 .login(
                     credentials: credentials,
                     device: device,
+                    hwProtocol: hwProtocol,
                     fullRestore: false,
                     creation: true,
                     prominentNetworkId: wm.prominentNetworkId

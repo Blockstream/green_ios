@@ -75,10 +75,9 @@ public class WalletManager {
     // Variables
     @ThreadSafe public var networkErrors = [NetworkId: Error]()
     @ThreadSafe public var isEphemeral: Bool = false
-    public var isHW: Bool { hwDevice != nil }
-    public var isJade: Bool { hwDevice?.isJade ?? false }
-    public var isLedger: Bool { hwDevice?.isLedger ?? false }
-    @ThreadSafe public var hwDevice: HWDevice?
+    public var isHW: Bool { prominentNetworkBackend?.isLoggedIn == true && prominentNetworkBackend?.hwDevice != nil }
+    public var isJade: Bool { isHW && prominentNetworkBackend?.hwDevice?.isJade == true }
+    public var isLedger: Bool { isHW && prominentNetworkBackend?.hwDevice?.isLedger == true }
     @ThreadSafe public var updatedRegistryAt: Double?
     let lifecycleTasks = SerialTasks<Void>()
 
@@ -87,13 +86,6 @@ public class WalletManager {
         didSet {
             for network in networkBackends.keys {
                 gdkNetworkBackendOrNil(network)?.popupResolver = popupResolver
-            }
-        }
-    }
-    @ThreadSafe public var hwProtocol: HWProtocol? {
-        didSet {
-            for network in networkBackends.keys {
-                gdkNetworkBackendOrNil(network)?.hwProtocol = hwProtocol
             }
         }
     }
@@ -268,7 +260,6 @@ public class WalletManager {
                         network: target.gdkNetwork,
                         popupResolver: popupResolver,
                         hwResolver: HWResolver(),
-                        hwProtocol: hwProtocol,
                         hwInterfaceResolver: hwInterfaceResolver,
                         newNotificationDelegate: self
                     )

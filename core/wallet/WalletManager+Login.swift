@@ -27,6 +27,7 @@ extension WalletManager {
         lightningCredentials: Credentials?,
         lightningRestoreOnly: Bool = false,
         device: HWDevice?,
+        hwProtocol: HWProtocol? = nil,
         fullRestore: Bool,
         creation: Bool,
         resolvedParentXpub: String?,
@@ -49,6 +50,7 @@ extension WalletManager {
                 let result = try await backend.login(
                     credentials: credentials,
                     device: device,
+                    hwProtocol: hwProtocol,
                     fullRestore: fullRestore,
                     creation: creation,
                     prominentNetworkId: prominentNetworkId
@@ -102,6 +104,7 @@ extension WalletManager {
         let restored = try await backend.login(
             credentials: credentials,
             device: nil,
+            hwProtocol: nil,
             fullRestore: false,
             creation: false,
             prominentNetworkId: prominentNetworkId
@@ -145,15 +148,13 @@ extension WalletManager {
                     throw GaError.GenericError("Hardware device required for reconnect")
                 }
             }
-            if let hwProtocol {
-                self.hwProtocol = hwProtocol
-            }
             return try await self.loginLocked(
                 credentials: credentials,
                 lightningCredentials: lightningCredentials,
                 // Hardware reconnect must preserve the active or in-flight Boltz session.
                 boltzCredentials: reconnect ? nil : boltzCredentials,
                 device: device,
+                hwProtocol: hwProtocol,
                 fullRestore: fullRestore,
                 creation: creation,
                 parentXpub: parentXpub,
@@ -169,15 +170,17 @@ extension WalletManager {
         lightningCredentials: Credentials?,
         boltzCredentials: Credentials?,
         device: HWDevice?,
+        hwProtocol: HWProtocol?,
         fullRestore: Bool,
         creation: Bool,
         parentXpub: String?,
         reconnect: Bool,
         recoveryCredentials: Credentials?
     ) async throws -> LoginUserResult? {
-        isEphemeral = !(credentials.bip39Passphrase ?? "").isEmpty
+        if !reconnect {
+            isEphemeral = !(credentials.bip39Passphrase ?? "").isEmpty
+        }
         let lightningRestoreOnly = isEphemeral
-        hwDevice = device
         let resolvedParentXpub = try await resolveParentXpub(
             credentials: credentials,
             parentXpub: parentXpub
@@ -186,7 +189,7 @@ extension WalletManager {
         let outcomes: [(NetworkId, Result<LoginUserResult?, Error>)] = await withTaskGroup(
             of: (NetworkId, Result<LoginUserResult?, Error>).self
         ) { group in
-            for (networkId, backend) in networkBackends {
+            for (networkId, backend) in networkBackends where !reconnect || backend is GdkNetworkBackend {
                 group.addTask(priority: .high) {
                     do {
                         let res = try await self.loginNetworkBackend(
@@ -195,6 +198,7 @@ extension WalletManager {
                             lightningCredentials: lightningCredentials,
                             lightningRestoreOnly: lightningRestoreOnly,
                             device: device,
+                            hwProtocol: hwProtocol,
                             fullRestore: fullRestore,
                             creation: creation,
                             resolvedParentXpub: resolvedParentXpub,

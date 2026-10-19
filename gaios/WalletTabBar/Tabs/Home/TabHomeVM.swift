@@ -65,7 +65,7 @@ class TabHomeVM: TabViewModel {
             credentials: credentials,
             lightningCredentials: lightningCredentials,
             boltzCredentials: boltzCredentials,
-            device: wm.hwDevice,
+            device: wm.prominentNetworkBackend?.hwDevice,
             fullRestore: false,
             creation: false)
         _ = try await wm.getAccounts()
