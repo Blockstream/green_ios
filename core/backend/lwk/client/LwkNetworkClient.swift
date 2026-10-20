@@ -99,9 +99,9 @@ class LwkNetworkClient {
      */
     func openWaterfallsStream(descriptor: WolletDescriptor) async throws -> WaterfallsStream {
         let client = try getWaterfallsClient()
-        return try await Task.detached {
+        return try await lwkBlockingCall {
             LwkWaterfallsStream(subscription: try client.subscribe(descriptor: descriptor))
-        }.value
+        }
     }
 
     func close() {

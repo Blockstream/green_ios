@@ -9,11 +9,11 @@ final class LwkWaterfallsStream: WaterfallsStream {
         self.subscription = subscription
     }
 
-    /// Parks the thread until the server sends a hint
+    /// Parks a dedicated thread until the server sends a hint or `close()` unblocks the read.
     func next() async throws -> WaterfallsEvent? {
-        try await Task.detached { [subscription] in
+        try await lwkBlockingCall { [subscription] in
             try subscription.nextUpdate()?.asWaterfallsEvent()
-        }.value
+        }
     }
 
     /// Ends the stream
@@ -48,5 +48,19 @@ private extension WaterfallsSubscriptionEvent {
                 )
             }
         )
+    }
+}
+
+/// Runs blocking LWK FFI on a real thread, not the cooperative executor.
+/// Task cancellation cannot interrupt `work`; the caller must `close()` the subscription to unblock it.
+func lwkBlockingCall<T>(_ work: @escaping @Sendable () throws -> T) async throws -> T {
+    try await withCheckedThrowingContinuation { continuation in
+        Thread.detachNewThread {
+            do {
+                continuation.resume(returning: try work())
+            } catch {
+                continuation.resume(throwing: error)
+            }
+        }
     }
 }
