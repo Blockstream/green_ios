@@ -39,15 +39,27 @@ public class LwkAccountBackend: AccountBackend, WaterfallsAccount {
         try await networkClient.openWaterfallsStream(descriptor: try wollet.descriptor())
     }
 
-    func scanBlockchain() async throws {
-        try await scanTasks.add {
+    func scanBlockchain() async throws -> Bool {
+        try await scanTasks.run {
             try Task.checkCancellation()
-            if let update = try await self.networkClient.fullScanToIndex(wollet: self.wollet) {
-                try Task.checkCancellation()
-                try self.wollet.applyUpdate(update: update)
-                if !update.onlyTip() {
-                    self.networkBackend?.notifyTransaction(pointer: self.account.pointer)
-                }
+            do {
+                try await self.applyScan(backends: [.waterfalls])
+                return true
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                try await self.applyScan(backends: [.esplora, .electrum])
+                return false
+            }
+        }
+    }
+
+    private func applyScan(backends: [LwkNetworkClient.ClientBackend]) async throws {
+        if let update = try await networkClient.fullScanToIndex(wollet: wollet, backends: backends) {
+            try Task.checkCancellation()
+            try wollet.applyUpdate(update: update)
+            if !update.onlyTip() {
+                networkBackend?.notifyTransaction(pointer: account.pointer)
             }
         }
     }

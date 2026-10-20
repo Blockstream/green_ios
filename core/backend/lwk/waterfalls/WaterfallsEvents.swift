@@ -36,5 +36,7 @@ protocol WaterfallsAccount: AnyObject {
 
     func openWaterfallsStream() async throws -> WaterfallsStream
 
-    func scanBlockchain() async throws
+    /// Returns true only when Waterfalls served the scan. A fallback provider updates the wallet
+    /// locally and still leaves the subscription range owed.
+    func scanBlockchain() async throws -> Bool
 }

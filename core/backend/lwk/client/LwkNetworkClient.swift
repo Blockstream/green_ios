@@ -67,8 +67,12 @@ class LwkNetworkClient {
         }
     }
 
-    func fullScanToIndex(wollet: LiquidWalletKit.Wollet, index: Int = BIP44_GAP_LIMIT) async throws -> Update? {
-        try await attemptClient(op: "fullScanToIndex") { client in
+    func fullScanToIndex(
+        wollet: LiquidWalletKit.Wollet,
+        index: Int = BIP44_GAP_LIMIT,
+        backends: [ClientBackend] = Array(ClientBackend.allCases)
+    ) async throws -> Update? {
+        try await attemptClient(op: "fullScanToIndex", backends: backends) { client in
             try await client.fullScanToIndex(wollet: wollet, index: index)
         }
     }
@@ -107,11 +111,12 @@ class LwkNetworkClient {
 
     private func attemptClient<T>(
         op: String,
+        backends: [ClientBackend] = Array(ClientBackend.allCases),
         timeoutMs _: UInt64 = 120_000,
         action: @escaping (LwkClientType) async throws -> T
     ) async throws -> T {
         var lastError: Error?
-        for backend in ClientBackend.allCases {
+        for backend in backends {
             do {
                 let client = try getClient(for: backend)
                 try Task.checkCancellation()

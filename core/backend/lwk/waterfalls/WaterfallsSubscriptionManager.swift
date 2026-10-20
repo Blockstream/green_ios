@@ -15,7 +15,7 @@ protocol WaterfallsSubscriptionManagerDelegate: AnyObject {
 actor WaterfallsSubscriptionManager {
     /// One subscription and at most one scan per account.
     private struct AccountSession {
-        @SingleTask var scan: Task<Void, Error>? = nil
+        @SingleTask var scan: Task<Bool, Error>?
         var job: Task<Void, Never>?
         var stream: WaterfallsStream?
         var lastEventAt: Int64 = 0
@@ -38,7 +38,7 @@ actor WaterfallsSubscriptionManager {
     private let now = { Int64(Date().timeIntervalSince1970 * 1000) }
     private var closed = false
     private var sessions = [String: AccountSession]()
-    @SingleTask private var shutdown: Task<Void, Error>? = nil
+    @SingleTask private var shutdown: Task<Void, Error>?
 
     /// Accounts with an open stream. Other accounts use polling while reconnecting.
     var subscribed: Set<String> {
@@ -59,7 +59,7 @@ actor WaterfallsSubscriptionManager {
     /// Concurrent callers share the one shutdown task.
     func close() async {
         let jobs: [Task<Void, Never>]
-        let scans: [Task<Void, Error>]
+        let scans: [Task<Bool, Error>]
         if !closed {
             closed = true
             let sessions = Array(self.sessions.values)
@@ -96,53 +96,30 @@ actor WaterfallsSubscriptionManager {
         guard !closed, sessions[account.id]?.job == nil else { return }
         sessions[account.id, default: AccountSession()].job = Task { [weak self] in
             var backoffMs = Self.minBackoffMs
-
-            while !Task.isCancelled && self != nil {
-                var stop = false
+            while !Task.isCancelled {
                 var stream: WaterfallsStream?
+                var retry = false
                 do {
                     // Always take ownership of a completed open, even during cancellation.
                     let opened = try await Task.detached {
                         try await account.openWaterfallsStream()
                     }.value
                     stream = opened
-                    let registered = await self?.register(opened, for: account.id)
-                    if Task.isCancelled || registered != true {
-                        stop = true
-                    } else {
-                        lwkLogger.debug("Waterfalls subscribed \(account.id, privacy: .public)")
-
-                        // Keep the same stream across scans; the server expands its watched range.
-                        var scanOwed = true
-                        while !Task.isCancelled && !stop {
-                            if scanOwed {
-                                guard let scanned = try await self?.attemptScan(account) else {
-                                    stop = true
-                                    break
-                                }
-                                scanOwed = !scanned
-                            }
-                            try Task.checkCancellation()
-                            // No strong manager reference is held while waiting for an event.
-                            guard let event = try await opened.next() else { break }
-                            try Task.checkCancellation()
-                            backoffMs = Self.minBackoffMs
-                            guard await self?.receive(event, for: account.id) == true else {
-                                stop = true
-                                break
-                            }
-                            scanOwed = scanOwed || event.kind.invalidatesWallet
-                        }
-                    }
+                    retry = try await Self.handle(
+                        account,
+                        stream: opened,
+                        manager: { [weak self] in self },
+                        backoffMs: &backoffMs
+                    )
                 } catch is CancellationError {
-                    stop = true
+                    retry = false
                 } catch {
                     lwkLogger.error("Waterfalls subscription \(account.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                    retry = true
                 }
                 stream?.close()
-                if stop { break }
+                guard retry, !Task.isCancelled else { break }
                 await self?.unregister(account.id)
-                guard !Task.isCancelled, self != nil else { break }
                 try? await Task.sleep(nanoseconds: backoffMs * 1_000_000)
                 backoffMs = min(backoffMs * 2, Self.maxBackoffMs)
             }
@@ -150,36 +127,63 @@ actor WaterfallsSubscriptionManager {
         }
     }
 
-    /// One scan per session. A scan that is still waiting when the manager closes does not start.
-    func scan(account: WaterfallsAccount, onlyIfUnsubscribed: Bool = false) async throws {
+    nonisolated private static func handle(
+        _ account: WaterfallsAccount,
+        stream: WaterfallsStream,
+        manager: @escaping () -> WaterfallsSubscriptionManager?,
+        backoffMs: inout UInt64
+    ) async throws -> Bool {
+        guard await manager()?.register(stream, for: account.id) == true, !Task.isCancelled else {
+            return false
+        }
+        lwkLogger.debug("Waterfalls subscribed \(account.id, privacy: .public)")
+        var scanOwed = true
+        while !Task.isCancelled {
+            if scanOwed {
+                guard let scanned = await manager()?.attemptScan(account) else { return false }
+                if !scanned {
+                    try await Task.sleep(nanoseconds: backoffMs * 1_000_000)
+                    continue
+                }
+                scanOwed = false
+            }
+            guard let event = try await stream.next() else { return true }
+            backoffMs = Self.minBackoffMs
+            guard await manager()?.receive(event, for: account.id) == true else { return false }
+            scanOwed = event.kind.invalidatesWallet
+        }
+        return false
+    }
+
+    @discardableResult
+    func scan(account: WaterfallsAccount, onlyIfUnsubscribed: Bool = false) async throws -> Bool {
         if sessions[account.id] == nil {
             sessions[account.id] = AccountSession()
         }
         do {
-            try await sessions[account.id]!.$scan.run {
+            let scanned = try await sessions[account.id]!.$scan.run {
                 try await self.performScan(account, onlyIfUnsubscribed: onlyIfUnsubscribed)
             }
+            pruneIfIdle(account.id)
+            return scanned
         } catch {
             pruneIfIdle(account.id)
             throw error
         }
-        pruneIfIdle(account.id)
     }
 
-    /// Recheck after acquiring the scan slot: a subscription may have opened while waiting.
-    private func performScan(_ account: WaterfallsAccount, onlyIfUnsubscribed: Bool) async throws {
+    private func performScan(_ account: WaterfallsAccount, onlyIfUnsubscribed: Bool) async throws -> Bool {
         try Task.checkCancellation()
         guard !closed else { throw CancellationError() }
-        guard !onlyIfUnsubscribed || sessions[account.id]?.stream == nil else { return }
-        try await account.scanBlockchain()
+        guard !onlyIfUnsubscribed || sessions[account.id]?.stream == nil else { return false }
+        return try await account.scanBlockchain()
     }
 
-    private func attemptScan(_ account: WaterfallsAccount) async throws -> Bool {
+    private func attemptScan(_ account: WaterfallsAccount) async -> Bool? {
         do {
-            try await scan(account: account)
-            return true
+            return try await scan(account: account)
         } catch is CancellationError {
-            throw CancellationError()
+            return nil
         } catch {
             lwkLogger.warning("Waterfalls scan for \(account.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
             return false
