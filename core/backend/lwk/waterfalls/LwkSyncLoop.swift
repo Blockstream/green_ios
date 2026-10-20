@@ -8,7 +8,7 @@ protocol LwkSyncLoopDelegate: AnyObject {
 
 /// Keeps LWK accounts current while they have no live Waterfalls stream. Every pass recycles the
 /// streams that went silent, polls the tip for the accounts that still depend on it, scans those
-/// accounts and hands them to `subscriptionManager`. It is the only thing that brings an account
+/// accounts before subscribing them. It is the only thing that brings an account
 /// back once its stream is gone, so a pass that throws is logged and the next one still runs.
 final class LwkSyncLoop {
     static let interval: Duration = .seconds(20)
@@ -56,12 +56,6 @@ final class LwkSyncLoop {
         let accounts = delegate.accountsForSync()
         let unsubscribed = accounts.filter { !subscribed.contains($0.id) }
 
-        // Start all subscriptions before any polling work can block coverage for another account.
-        for account in unsubscribed {
-            try Task.checkCancellation()
-            await subscriptionManager.ensureSubscribed(account: account)
-        }
-
         do {
             if !unsubscribed.isEmpty || accounts.isEmpty {
                 let tip = try await delegate.fetchTip()
@@ -74,16 +68,22 @@ final class LwkSyncLoop {
             lwkLogger.warning("LWK tip poll failed: \(error.localizedDescription, privacy: .public)")
         }
 
-        // One account's failure must not starve the accounts behind it.
-        for account in unsubscribed {
-            do {
-                try Task.checkCancellation()
-                try await subscriptionManager.scan(account: account, onlyIfUnsubscribed: true)
-            } catch is CancellationError {
-                throw CancellationError()
-            } catch {
-                lwkLogger.warning("LWK scan for \(account.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+        try await withThrowingTaskGroup(of: Void.self) { group in
+            for account in unsubscribed {
+                group.addTask {
+                    do {
+                        try Task.checkCancellation()
+                        try await self.subscriptionManager.scan(account: account, onlyIfUnsubscribed: true)
+                        try Task.checkCancellation()
+                        await self.subscriptionManager.ensureSubscribed(account: account)
+                    } catch is CancellationError {
+                        throw CancellationError()
+                    } catch {
+                        lwkLogger.warning("LWK scan for \(account.id, privacy: .public) failed: \(error.localizedDescription, privacy: .public)")
+                    }
+                }
             }
+            try await group.waitForAll()
         }
     }
 }
