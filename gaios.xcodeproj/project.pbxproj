@@ -863,6 +863,9 @@
 		C70B465D3086323600B26C78 /* DesignSystemProgressBarCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B465C3086322900B26C78 /* DesignSystemProgressBarCatalogView.swift */; };
 		C70B465F3086324200B26C78 /* DesignSystemProgressRingCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B465E3086323D00B26C78 /* DesignSystemProgressRingCatalogView.swift */; };
 		C70B46573085FC9600B26C78 /* AppAlertBannerStack.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B46563085FC8C00B26C78 /* AppAlertBannerStack.swift */; };
+		C70B466630865A4800B26C78 /* AppToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B466530865A4400B26C78 /* AppToast.swift */; };
+		C70B466930865C3E00B26C78 /* DesignSystemToastCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B466830865C1B00B26C78 /* DesignSystemToastCatalogView.swift */; };
+		C70B466B30865D7200B26C78 /* AppToastCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C70B466A30865D6D00B26C78 /* AppToastCenter.swift */; };
 		C7102E5030334BF6008CF090 /* CoinFilterDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E4F30334BEF008CF090 /* CoinFilterDelegate.swift */; };
 		C7102E5230334C19008CF090 /* CoinFilterModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E5130334C14008CF090 /* CoinFilterModel.swift */; };
 		C7102E573033526E008CF090 /* CoinDetailsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E563033526E008CF090 /* CoinDetailsViewController.swift */; };
@@ -1981,6 +1984,9 @@
 		C70B465C3086322900B26C78 /* DesignSystemProgressBarCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemProgressBarCatalogView.swift; sourceTree = "<group>"; };
 		C70B465E3086323D00B26C78 /* DesignSystemProgressRingCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemProgressRingCatalogView.swift; sourceTree = "<group>"; };
 		C70B46563085FC8C00B26C78 /* AppAlertBannerStack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAlertBannerStack.swift; sourceTree = "<group>"; };
+		C70B466530865A4400B26C78 /* AppToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppToast.swift; sourceTree = "<group>"; };
+		C70B466830865C1B00B26C78 /* DesignSystemToastCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemToastCatalogView.swift; sourceTree = "<group>"; };
+		C70B466A30865D6D00B26C78 /* AppToastCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppToastCenter.swift; sourceTree = "<group>"; };
 		C7102E4F30334BEF008CF090 /* CoinFilterDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinFilterDelegate.swift; sourceTree = "<group>"; };
 		C7102E5130334C14008CF090 /* CoinFilterModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinFilterModel.swift; sourceTree = "<group>"; };
 		C7102E563033526E008CF090 /* CoinDetailsViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinDetailsViewController.swift; sourceTree = "<group>"; };
@@ -4997,6 +5003,7 @@
 				C7017AB7307E2EFD00B932C6 /* AppNavigationBar */,
 				C7017AAC307E2EFD00B932C6 /* AppBottomSheet */,
 				C764FD6B3087A5C00084F458 /* AppTabBar */,
+				C70B46603086596C00B26C78 /* AppToast */,
 				C7017AAD307E2EFD00B932C6 /* AppButton.swift */,
 				C7503314307E378300F64820 /* AppSegmentedControl.swift */,
 				C730BF8A307E3DD50006F05B /* AppToggle.swift */,
@@ -5058,6 +5065,15 @@
 				C7017AB6307E2EFD00B932C6 /* AppNavigationBarTrailingItems.swift */,
 			);
 			path = AppNavigationBar;
+			sourceTree = "<group>";
+		};
+		C70B46603086596C00B26C78 /* AppToast */ = {
+			isa = PBXGroup;
+			children = (
+				C70B466530865A4400B26C78 /* AppToast.swift */,
+				C70B466A30865D6D00B26C78 /* AppToastCenter.swift */,
+			);
+			path = AppToast;
 			sourceTree = "<group>";
 		};
 		C7102E4E30334B61008CF090 /* Filter */ = {
@@ -5291,6 +5307,7 @@
 				C70B465E3086323D00B26C78 /* DesignSystemProgressRingCatalogView.swift */,
 				C78B79853082719100E48774 /* DesignSystemAlertBannerCatalogView.swift */,
 				C764FD6E3087A60F0084F458 /* DesignSystemTabBarCatalogView.swift */,
+				C70B466830865C1B00B26C78 /* DesignSystemToastCatalogView.swift */,
 				C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */,
 			);
 			path = Preview;
@@ -5960,6 +5977,7 @@
 			files = (
 				C79E757A30792F8F000DCEEC /* DesignSystemSegmentedControlCatalogView.swift in Sources */,
 				C7E1FB2B307F7BC600EE9C75 /* DesignSystemBuySendAmountFieldCatalogView.swift in Sources */,
+				C70B466630865A4800B26C78 /* AppToast.swift in Sources */,
 				34A65DBD30752C290034B958 /* Models.swift in Sources */,
 				34A65DBE30752C290034B958 /* DemoAccountsView.swift in Sources */,
 				C764FD6D3087A5D50084F458 /* UITabBar+DesignSystem.swift in Sources */,
@@ -5983,6 +6001,7 @@
 				C7D51CA9307696440043194E /* View+AppTypography.swift in Sources */,
 				C7D51CAA307696440043194E /* DesignSystemCatalogView.swift in Sources */,
 				C7D51CAB307696440043194E /* AppTypography.Style+Providers.swift in Sources */,
+				C70B466B30865D7200B26C78 /* AppToastCenter.swift in Sources */,
 				C7017AC3307E2F5300B932C6 /* AppIntefaceStyle.swift in Sources */,
 				C7D51CAC307696440043194E /* AppColors.swift in Sources */,
 				C7F948383077B33900BA8073 /* DesignSystemButtonCatalogView.swift in Sources */,
@@ -6005,6 +6024,7 @@
 				C7017ABA307E2EFD00B932C6 /* UINavigationBar+DesignSystem.swift in Sources */,
 				C7E1FB2D307F7BDD00EE9C75 /* AppBuySendAmountField.swift in Sources */,
 				C7760AAC3080D006007A977E /* AppStandardCenteredAmountField.swift in Sources */,
+				C70B466930865C3E00B26C78 /* DesignSystemToastCatalogView.swift in Sources */,
 				C7017ABB307E2EFD00B932C6 /* AppNavigationBarLeadingItems.swift in Sources */,
 				C76AA503308239E2005AF0A5 /* AppTextField.swift in Sources */,
 				C7017ABC307E2EFD00B932C6 /* View+AppBottomSheet.swift in Sources */,

@@ -25,6 +25,7 @@ public struct DesignSystemCatalogView: View {
         case progressRing
         case alertBanners
         case tabBar
+        case toast
 
         public var title: String {
             switch self {
@@ -50,6 +51,7 @@ public struct DesignSystemCatalogView: View {
             case .progressRing: return "Progress Ring"
             case .alertBanners: return "Alert Banners"
             case .tabBar: return "Tab Bar"
+            case .toast: return "Toast"
             }
         }
 
@@ -77,6 +79,7 @@ public struct DesignSystemCatalogView: View {
             case .progressRing: DesignSystemProgressRingCatalogView()
             case .alertBanners: DesignSystemAlertBannerCatalogView()
             case .tabBar: DesignSystemTabBarCatalogView()
+            case .toast: DesignSystemToastCatalogView()
             }
         }
     }
@@ -115,6 +118,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Progress Ring", systemImage: "circle.dashed", destination: .progressRing)
                 catalogRow("Alert Banners", systemImage: "exclamationmark.triangle", destination: .alertBanners)
                 catalogRow("Tab Bar", systemImage: "rectangle.bottomthird.inset.filled", destination: .tabBar)
+                catalogRow("Toast", systemImage: "bell", destination: .toast)
             }
         }
         .listStyle(.insetGrouped)

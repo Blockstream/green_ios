@@ -1745,6 +1745,34 @@ This setup uses `UITabBar.appearance()` and affects all tab bars, including the 
 - The badge is a Boolean attention dot, not a native numeric or text badge. It is composited into the icon at the environment's display scale and resolved light/dark colors. Use appropriately sized tab assets; the renderer uses each resource's intrinsic size.
 - The `.tint(.icon.base)` set inside the component also propagates into tab content. Apply a screen-specific tint inside a child screen when its controls need another accent. The wrapper does not expose a separate tab-only tint parameter.
 
+## Toast
+
+`AppToast` renders a full-width notification. `AppToastCenter.shared` presents it above sheets in a separate, non-key window. Only one toast is visible: a new presentation replaces the previous one and restarts its timer.
+
+Present a notification from the main actor. The default variant is `.neutral` and the default duration is five seconds:
+
+```swift
+AppToastCenter.shared.show("Settings updated")
+```
+
+Supply a variant or duration when needed:
+
+```swift
+AppToastCenter.shared.show(
+    "Unable to send transaction",
+    variant: .negative,
+    duration: .seconds(8)
+)
+```
+
+Toast presentation belongs to the center and continues across screen navigation. A tap, upward swipe, or timeout dismisses it. Messages accept `LocalizedStringResource`; use the app's localization keys. Variants are `AppToastConfiguration.Variant`: `.positive`, `.negative`, and `.neutral`.
+
+The center creates a new `AppToastItem` for every call. Callers do not construct a presentation model. `AppToastItem` holds the message, variant, and identity used by the visual `AppToast` component; timing belongs to the center.
+
+Presentations require a foreground-active scene and a positive duration. Otherwise they are dismissed immediately. Scene deactivation or disconnection immediately hides and detaches the window. Notifications are not queued for the next activation. Reduce Motion uses an opacity transition, and each new message is announced to VoiceOver. A standalone `AppToast` does not post announcements.
+
+With VoiceOver enabled, the toast is announced and stays visible until manually dismissed, replaced, or the scene deactivates. Automatic dismissal does not depend on speech-completion callbacks. Enabling VoiceOver cancels the timer; disabling it starts the configured duration timer again. The announcement uses the overlay's locale, matching the displayed text. The dismiss button includes a localizable accessibility hint.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)
