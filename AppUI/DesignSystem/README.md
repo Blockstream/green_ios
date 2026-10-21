@@ -1633,6 +1633,118 @@ Custom spacing can be specified for compact or link-only banners: `AppAlertBanne
 - **Message limits:** `message` is capped at 3 lines with tail truncation to preserve card height consistency. Critical full-length technical payloads should not rely on banner description text alone.
 - **VoiceOver:** Banners announce the status severity (`"Error"`, `"Warning"`, `"Info"`) followed by title and message. Inside a stack, background cards are collapsed into single accessible button elements; double-tapping pulls the card to the front.
 
+### Tab bars
+
+[AppTabBar](Components/AppTabBar/AppTabBar.swift) presents caller-provided screens in a native SwiftUI `TabView`. The parent owns the selected tab and badge state.
+
+| Behavior | Compatibility | Liquid Glass |
+| --- | --- | --- |
+| Tab API | `.tabItem` and `.tag` | `Tab(value:content:label:)` |
+| Background | Opaque `.surface.overlay`, with the appearance shadow cleared | System material and selection indicator |
+| Titles | `.label.smSemiBold` font; `.text.subtle` normally and `.text.primary` when selected | Same configured font; system title colors |
+| Icons | Original `icon` resource in every state; `.icon.subtle` normally and `.icon.base` when selected | Template images; selected tabs use `selectedIcon` when supplied |
+| Attention badge | Custom 6 pt `.feedback.negative.accent` dot with a 1 pt transparent cutout | Same custom dot; the badged icon is rendered in `.icon.base` as an original image |
+
+The component supplies `.tint(.icon.base)` in both modes. Liquid Glass therefore uses the design-system selected tint, while the system controls the remaining template-image and label presentation. Badged icons are an exception because their icon and dot colors are baked into one image.
+
+#### Common usage
+
+Use stable IDs of the same type as the selection binding. Items appear in array order. The content closure receives the corresponding ID and can return a different screen for each tab:
+
+```swift
+import SwiftUI
+
+private enum WalletTab {
+    case home, security
+}
+
+struct WalletTabsExample: View {
+    @State private var selection: WalletTab = .home
+    @State private var requiresBackup = true
+
+    private var items: [AppTabBarItem<WalletTab>] {
+        [
+            AppTabBarItem(
+                id: .home,
+                title: String(localized: "Home"),
+                icon: .houseLight,
+                selectedIcon: .houseFill
+            ),
+            AppTabBarItem(
+                id: .security,
+                title: String(localized: "Security"),
+                icon: .shieldCheckLight,
+                selectedIcon: .shieldCheckFill,
+                showsBadge: requiresBackup,
+            )
+        ]
+    }
+
+    var body: some View {
+        AppTabBar(selection: $selection, items: items) { tab in
+            switch tab {
+            case .home:
+                WalletHomeExample {
+                    selection = .security
+                }
+            case .security:
+                WalletSecurityExample(requiresBackup: $requiresBackup)
+            }
+        }
+    }
+}
+
+private struct WalletHomeExample: View {
+    let onShowSecurity: () -> Void
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Text("Personal wallet")
+                .font(.title.lSemiBold)
+            AppButton("Review security", variant: .primary, size: .lg, action: onShowSecurity)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .foregroundStyle(.text.primary)
+        .background(.surface.canvas)
+    }
+}
+
+private struct WalletSecurityExample: View {
+    @Binding var requiresBackup: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Security")
+                .font(.title.lSemiBold)
+            AppToggle("Recovery phrase needs backup", isOn: $requiresBackup)
+                .font(.label.lSemiBold)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .foregroundStyle(.text.primary)
+        .background(.surface.canvas)
+    }
+}
+```
+
+Selecting a tab updates `selection`; assigning an item ID to `selection` switches tabs programmatically. Changing `requiresBackup` rebuilds the corresponding item and updates its dot. These screens use illustrative local state; real backup status must come from the wallet's domain logic.
+
+`title` is a `String` and is displayed verbatim, so localize it before passing it.
+
+#### Appearance setup
+
+[UITabBar.configureAppearance()](Components/AppTabBar/UITabBar+DesignSystem.swift) registers fonts and configures the standard and scroll-edge appearances for stacked, inline, and compact-inline layouts. [AppDelegate.setupAppearance()](../../gaios/AppDelegate.swift) already calls it at launch. Standalone previews call it before creating the catalog view.
+
+This setup uses `UITabBar.appearance()` and affects all tab bars, including the existing UIKit wallet tab bar.
+
+#### Notes and limits
+
+- Supply a nonempty array with unique, stable IDs and keep the selection present in it. The wrapper does not validate these conditions or choose a replacement when the selected item is removed. Update the parent selection when changing the available tabs.
+- `selectedIcon` is optional and is used only for the selected Liquid Glass tab. If omitted, `icon` is used. Compatibility styling always uses `icon`. Switching assets follows the committed selection; the wrapper does not expose interactive hover progress or interpolate outline and filled assets under the glass lens.
+- The badge is a Boolean attention dot, not a native numeric or text badge. It is composited into the icon at the environment's display scale and resolved light/dark colors. Use appropriately sized tab assets; the renderer uses each resource's intrinsic size.
+- The `.tint(.icon.base)` set inside the component also propagates into tab content. Apply a screen-specific tint inside a child screen when its controls need another accent. The wrapper does not expose a separate tab-only tint parameter.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)

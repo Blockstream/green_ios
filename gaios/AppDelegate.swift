@@ -15,16 +15,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func setupAppearance() {
         UINavigationBar.configureAppearance()
+        UITabBar.configureAppearance()
 
         // TODO: Remove this after all text fields have been migrated to SwiftUI
         UITextField.appearance().keyboardAppearance = .dark
         UITextField.appearance().tintColor = UIColor.white
-        // To hide the bottom line of the navigation bar.
-        UINavigationBar.appearance().setBackgroundImage(UIImage(), for: .any, barMetrics: .default)
-        UINavigationBar.appearance().shadowImage = UIImage()
-        // Hide the top line of the tab bar
-        UITabBar.appearance().shadowImage = UIImage()
-        UITabBar.appearance().backgroundImage = UIImage()
     }
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
