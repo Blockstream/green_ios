@@ -204,8 +204,7 @@ final class ReceiveViewModel: Sendable {
     }
     func onInputDenomination() {
         let list: [DenominationType] = [ .BTC, .MilliBTC, .MicroBTC, .Bits, .Sats]
-        let gdkNetwork = state.subaccount.gdkNetwork
-        let network: NetworkId = gdkNetwork.mainnet ? .electrumMainnet : .electrumTestnet
+        let network: NetworkId = state.subaccount.networkId
         let model = DialogInputDenominationViewModel(
             denomination: state.inputDenomination,
             denominations: list,

@@ -97,7 +97,7 @@ class SetupNewViewController: UIViewController {
         startLoader()
         let task = Task.detached { [weak self] in
             try await self?.viewModel.createWallet(pin: nil, onLoginStart: { [weak self] in
-                self?.startLoader(message: "id_finishing_up".localized, isRive: true, scope: .login)
+                self?.startLoader(message: "id_creating_wallet".localized, isRive: true, scope: .login)
             })
         }
         switch await task.result {
@@ -120,7 +120,7 @@ class SetupNewViewController: UIViewController {
                 case .faceID:
                     pushOnBoardAppAccessViewController()
                 default:
-                    pushOnBoardAppPinViewController()
+                    pushSetPinViewController()
                 }
             case .none:
                 showError(err.description().localized)
@@ -128,9 +128,11 @@ class SetupNewViewController: UIViewController {
         }
     }
 
-    func pushOnBoardAppPinViewController() {
+    func pushSetPinViewController() {
         let storyboard = UIStoryboard(name: "OnBoard", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "OnBoardAppPinViewController") as? OnBoardAppPinViewController {
+        if let vc = storyboard.instantiateViewController(withIdentifier: "SetPinViewController") as? SetPinViewController {
+            vc.pinFlow = OnboardViewModel.flowType == .add ? .create : .restore
+            vc.viewModel = OnboardViewModel()
             navigationController?.pushViewController(vc, animated: true)
             return
         }

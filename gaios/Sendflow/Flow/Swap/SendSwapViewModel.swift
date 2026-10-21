@@ -368,7 +368,15 @@ final class SendSwapViewModel {
         selectedPosition = position
         let list: [DenominationType] = [ .BTC, .MilliBTC, .MicroBTC, .Bits, .Sats]
         let selected = state.denomination
-        let network: NetworkId = (wm.prominentSession?.gdkNetwork.mainnet ?? true) ? .electrumMainnet : .electrumTestnet
+        let defaultNetwork: NetworkId = (wm.prominentSession?.gdkNetwork.mainnet ?? true) ? .electrumMainnet : .electrumTestnet
+        let network: NetworkId = {
+            switch position {
+            case .from:
+                return state.from.account?.networkId ?? defaultNetwork
+            case .to:
+                return state.to.account?.networkId ?? defaultNetwork
+            }
+        }()
         let balance = {
             switch position {
             case .from:

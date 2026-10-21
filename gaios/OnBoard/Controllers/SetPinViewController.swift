@@ -221,9 +221,9 @@ class SetPinViewController: UIViewController {
                     self?.startLoader(message: "id_restoring_your_wallet".localized, isRive: true, scope: .login)
                 })
             case .create:
-                await self?.startLoader(message: "id_finishing_up".localized, isRive: true)
+                await self?.startLoader(message: "id_creating_wallet".localized, isRive: true)
                 return try await self?.viewModel.createWallet(pin: pin, onLoginStart: { [weak self] in
-                    self?.startLoader(message: "id_finishing_up".localized, isRive: true, scope: .login)
+                    self?.startLoader(message: "id_creating_wallet".localized, isRive: true, scope: .login)
                 })
             }
         }

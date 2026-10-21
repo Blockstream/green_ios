@@ -10,7 +10,6 @@ class WalletTabBarViewController: UITabBarController {
     private let tabTransactVC: TabTransactVC
     private let tabSecurityVC: TabSecurityVC
     private let tabSettingsVC: TabSettingsVC
-    private let wView = WelcomeView()
 
     var walletDataModel: WalletDataModel { walletTabBarModel.walletDataModel }
     var wm: WalletManager { walletTabBarModel.wm }
@@ -47,9 +46,6 @@ class WalletTabBarViewController: UITabBarController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         attachSettingsCoordinator()
-        if walletTabBarModel.showWelcomeStatus() {
-            addWelcomeDialog()
-        }
     }
 
     func attachSettingsCoordinator() {
@@ -68,19 +64,6 @@ class WalletTabBarViewController: UITabBarController {
         coordinator.navigate(to: .setPhoneViewController(
             coordinator.set2FAViewModel(networkId: networkId, method: .phone, isSmsBackup: true)
         ))
-    }
-
-    func addWelcomeDialog() {
-        // load welcome dialog
-        guard let windowView = view.window else {
-            return
-        }
-        wView.frame = windowView.bounds
-        windowView.addSubview(wView)
-        wView.configure(with: WelcomeViewModel(), onTap: {[weak self] in
-            AnalyticsManager.shared.swwCreated(wallet: self?.mainWallet)
-            self?.wView.removeFromSuperview()
-        })
     }
 
     override func viewWillDisappear(_ animated: Bool) {

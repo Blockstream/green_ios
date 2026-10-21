@@ -290,7 +290,8 @@ class SendAmountViewModelLegacy {
     func dialogInputDenominationViewModel() -> DialogInputDenominationViewModel? {
         let list: [DenominationType] = [ .BTC, .MilliBTC, .MicroBTC, .Bits, .Sats]
         let selected = denominationType // session?.settings?.denomination ?? .BTC
-        let network: NetworkId = network?.gdkNetwork.mainnet ?? true ? .electrumMainnet : .electrumTestnet
+        let defaultNetwork: NetworkId = (wm?.prominentSession?.gdkNetwork.mainnet ?? true) ? .electrumMainnet : .electrumTestnet
+        let network: NetworkId = subaccount?.networkId ?? defaultNetwork
         return DialogInputDenominationViewModel(
             denomination: selected,
             denominations: list,

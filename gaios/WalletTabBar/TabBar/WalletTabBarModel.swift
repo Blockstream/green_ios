@@ -117,7 +117,12 @@ class WalletTabBarModel {
 
     func startup() {
         Task {
-            if isCreated && !wm.isHW && !wm.isWatchonly {
+            let isNewlyCreated = isCreated
+            if isNewlyCreated {
+                isCreated = false
+                AnalyticsManager.shared.swwCreated(wallet: mainWallet)
+            }
+            if isNewlyCreated && !wm.isHW && !wm.isWatchonly {
                 BackupHelper.shared.addToBackupList(mainWallet.id)
             }
             await walletDataModel.triggerRefresh(features: [.subaccounts])
@@ -134,11 +139,4 @@ class WalletTabBarModel {
         }
     }
 
-    func showWelcomeStatus() -> Bool {
-        if isCreated {
-            isCreated = false
-            return true
-        }
-        return false
-    }
 }

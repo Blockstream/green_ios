@@ -47,7 +47,7 @@ class AppSettingsCell: UITableViewCell {
             lblHint.text = "id_private_but_less_stable".localized
         case .proxy:
             lblTitle.text = "id_connect_through_a_proxy".localized
-            lblHint.text = ""
+            lblHint.text = "Custom network route".localized
         case .hw:
             lblTitle.text = "id_remember_hardware_devices".localized
             lblHint.text = ""

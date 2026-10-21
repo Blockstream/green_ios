@@ -207,7 +207,7 @@ class MnemonicViewController: KeyboardViewController, SuggestionsDelegate {
                 case .faceID:
                     pushOnBoardAppAccessViewController()
                 default:
-                    pushOnBoardAppPinViewController()
+                    pushSetPinViewController()
                 }
             case .none:
                 showError(err.description().localized)
@@ -215,10 +215,12 @@ class MnemonicViewController: KeyboardViewController, SuggestionsDelegate {
         }
     }
 
-    func pushOnBoardAppPinViewController() {
+    func pushSetPinViewController() {
         OnboardViewModel.flowType = .restore
         let storyboard = UIStoryboard(name: "OnBoard", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "OnBoardAppPinViewController") as? OnBoardAppPinViewController {
+        if let vc = storyboard.instantiateViewController(withIdentifier: "SetPinViewController") as? SetPinViewController {
+            vc.pinFlow = .restore
+            vc.viewModel = OnboardViewModel()
             navigationController?.pushViewController(vc, animated: true)
             return
         }

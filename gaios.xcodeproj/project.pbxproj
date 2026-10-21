@@ -294,9 +294,6 @@
 		3488FC69290AE26E00122628 /* BalanceCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 3488FC68290AE26E00122628 /* BalanceCell.xib */; };
 		3488FC6B290AE28000122628 /* BalanceCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3488FC6A290AE28000122628 /* BalanceCell.swift */; };
 		348A70E12D89DA7700490B55 /* OnBoardAppAccessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348A70E02D89DA7700490B55 /* OnBoardAppAccessViewController.swift */; };
-		348A70E32D89DA8C00490B55 /* OnBoardAppPinViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348A70E22D89DA8C00490B55 /* OnBoardAppPinViewController.swift */; };
-		348A71062D8AE02C00490B55 /* WelcomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348A71052D8AE02C00490B55 /* WelcomeView.swift */; };
-		348A710A2D8AE05800490B55 /* WelcomeView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 348A71092D8AE05800490B55 /* WelcomeView.xib */; };
 		348AD31C2BFCAAAF00F560C8 /* ReEnable2faSuccessViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348AD31B2BFCAAAF00F560C8 /* ReEnable2faSuccessViewController.swift */; };
 		348AD31E2BFDF86900F560C8 /* SendFeeInfoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 348AD31D2BFDF86900F560C8 /* SendFeeInfoViewController.swift */; };
 		349466462FED04A200E02767 /* AmpService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 349466452FED049D00E02767 /* AmpService.swift */; };
@@ -889,12 +886,12 @@
 		C74D3FB230373AE500E3737E /* PromoContainerCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74D3FB030373AE500E3737E /* PromoContainerCell.swift */; };
 		C74D3FB330373AE500E3737E /* PromoContainerCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C74D3FB130373AE500E3737E /* PromoContainerCell.xib */; };
 		C7503315307E378300F64820 /* AppSegmentedControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7503314307E378300F64820 /* AppSegmentedControl.swift */; };
+		C756751A3082133C00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75675193082132B00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift */; };
+		C756751E3082135C00A00C85 /* AppNoteTextArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = C756751D3082135400A00C85 /* AppNoteTextArea.swift */; };
 		C7760AAA3080CFF5007A977E /* DesignSystemStandardCenteredAmountFieldCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AA93080CFE7007A977E /* DesignSystemStandardCenteredAmountFieldCatalogView.swift */; };
 		C7760AAC3080D006007A977E /* AppStandardCenteredAmountField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AAB3080CFFF007A977E /* AppStandardCenteredAmountField.swift */; };
 		C7760AAE3080F3CD007A977E /* AppFeeAmountField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AAD3080F3C9007A977E /* AppFeeAmountField.swift */; };
 		C7760AB03080F3E2007A977E /* DesignSystemFeeAmountFieldCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AAF3080F3D5007A977E /* DesignSystemFeeAmountFieldCatalogView.swift */; };
-		C756751A3082133C00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75675193082132B00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift */; };
-		C756751E3082135C00A00C85 /* AppNoteTextArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = C756751D3082135400A00C85 /* AppNoteTextArea.swift */; };
 		C7760AB23080FE2E007A977E /* AppAddressTextArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AB13080FE17007A977E /* AppAddressTextArea.swift */; };
 		C7760AB630810A89007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AB530810A88007A977E /* DesignSystemAppAddressTextAreaCatalogView.swift */; };
 		C76AA503308239E2005AF0A5 /* AppTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76AA502308239DD005AF0A5 /* AppTextField.swift */; };
@@ -1411,9 +1408,6 @@
 		3488FC68290AE26E00122628 /* BalanceCell.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = BalanceCell.xib; sourceTree = "<group>"; };
 		3488FC6A290AE28000122628 /* BalanceCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BalanceCell.swift; sourceTree = "<group>"; };
 		348A70E02D89DA7700490B55 /* OnBoardAppAccessViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnBoardAppAccessViewController.swift; sourceTree = "<group>"; };
-		348A70E22D89DA8C00490B55 /* OnBoardAppPinViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnBoardAppPinViewController.swift; sourceTree = "<group>"; };
-		348A71052D8AE02C00490B55 /* WelcomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeView.swift; sourceTree = "<group>"; };
-		348A71092D8AE05800490B55 /* WelcomeView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = WelcomeView.xib; sourceTree = "<group>"; };
 		348AD31B2BFCAAAF00F560C8 /* ReEnable2faSuccessViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReEnable2faSuccessViewController.swift; sourceTree = "<group>"; };
 		348AD31D2BFDF86900F560C8 /* SendFeeInfoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendFeeInfoViewController.swift; sourceTree = "<group>"; };
 		349466452FED049D00E02767 /* AmpService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmpService.swift; sourceTree = "<group>"; };
@@ -2590,7 +2584,6 @@
 			isa = PBXGroup;
 			children = (
 				812872D12F00DBAC00DE995D /* Core */,
-				812872CC2EFFA22700DE995D /* WelcomeView */,
 				34AD76B22E1694B500B44B4F /* ManageAsset */,
 				81DE63442DDE419000AB79DB /* DialogActions */,
 				348402002DB21B9700A91C65 /* EditProtection */,
@@ -3164,7 +3157,6 @@
 				342C11002DA50FE700EC5209 /* SetupNewViewController.swift */,
 				3461177329C0BFC400F61D22 /* StartOnBoardViewController.swift */,
 				348A70E02D89DA7700490B55 /* OnBoardAppAccessViewController.swift */,
-				348A70E22D89DA8C00490B55 /* OnBoardAppPinViewController.swift */,
 			);
 			path = Controllers;
 			sourceTree = "<group>";
@@ -4071,15 +4063,6 @@
 				810F51452F20662B00A98B44 /* SendAccountAssetViewModel.swift */,
 			);
 			path = AccountAsset;
-			sourceTree = "<group>";
-		};
-		812872CC2EFFA22700DE995D /* WelcomeView */ = {
-			isa = PBXGroup;
-			children = (
-				348A71052D8AE02C00490B55 /* WelcomeView.swift */,
-				348A71092D8AE05800490B55 /* WelcomeView.xib */,
-			);
-			path = WelcomeView;
 			sourceTree = "<group>";
 		};
 		812872CD2F0022CF00DE995D /* TabBar */ = {
@@ -5772,7 +5755,6 @@
 				342F980C29351415005876A8 /* DialogEnable2faCell.xib in Resources */,
 				34F615282E425A26007D38F9 /* TFACell.xib in Resources */,
 				345FC45C29ED480E009FCF43 /* WOFlow.storyboard in Resources */,
-				348A710A2D8AE05800490B55 /* WelcomeView.xib in Resources */,
 				3497937F25F8B3F90029ECB1 /* Loader.xib in Resources */,
 				34F6152C2E426564007D38F9 /* TFATimeCell.xib in Resources */,
 				345B28ED2DD1EB340075860A /* jadeplus_3.riv in Resources */,
@@ -6226,7 +6208,6 @@
 				348401FF2DB0FD9600A91C65 /* ManualBackupViewController.swift in Sources */,
 				3428750C2D551D31003FB5AE /* LangSelectViewModel.swift in Sources */,
 				344471C62C478F7C0051957E /* DialogGroupListCellModel.swift in Sources */,
-				348A70E32D89DA8C00490B55 /* OnBoardAppPinViewController.swift in Sources */,
 				C7102E5D30335302008CF090 /* CoinDetailsRowCell.swift in Sources */,
 				3429F8102F386CE300B15B0E /* DialogSwapJadeViewController.swift in Sources */,
 				340E11D62F741E7B0069BF8B /* DialogLiquidAssetToFiatViewModel.swift in Sources */,
@@ -6435,7 +6416,6 @@
 				34DA78A62D807F3F0022FBB1 /* DialogAccountsViewController.swift in Sources */,
 				586EB69F2EFB1EFC00DFAEF6 /* AutoLogoutCellModel.swift in Sources */,
 				34742D3E2CE4AB670064F327 /* AssetToBuyCell.swift in Sources */,
-				348A71062D8AE02C00490B55 /* WelcomeView.swift in Sources */,
 				34FB697727FEF9D000A13197 /* AccountArchiveCell.swift in Sources */,
 				C71E2AA52FBB03F9003E816A /* LTDetailsCellModel.swift in Sources */,
 				34B826CD2608830C00579C0B /* PhraseNoteDownViewController.swift in Sources */,

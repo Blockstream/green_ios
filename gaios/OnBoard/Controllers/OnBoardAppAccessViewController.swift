@@ -61,7 +61,9 @@ class OnBoardAppAccessViewController: UIViewController {
     @IBAction func btnPin(_ sender: Any) {
         viewPin.pressAnimate {
             let flow = UIStoryboard(name: "OnBoard", bundle: nil)
-            if let vc = flow.instantiateViewController(withIdentifier: "OnBoardAppPinViewController") as? OnBoardAppPinViewController {
+            if let vc = flow.instantiateViewController(withIdentifier: "SetPinViewController") as? SetPinViewController {
+                vc.pinFlow = OnboardViewModel.flowType == .add ? .create : .restore
+                vc.viewModel = OnboardViewModel()
                 self.navigationController?.pushViewController(vc, animated: true)
             }
         }
