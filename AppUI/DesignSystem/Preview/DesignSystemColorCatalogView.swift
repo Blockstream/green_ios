@@ -84,6 +84,12 @@ struct DesignSystemColorCatalogView: View {
             ColorToken("scrim", .surface.scrim),
             ColorToken("sunken", .surface.sunken),
             ColorToken("segmented.selected", .surface.segmented.selected)
+        ]),
+        ColorTokenGroup(name: "Asset brands", tokens: [
+            ColorToken("bitcoin", .asset.bitcoin),
+            ColorToken("liquid", .asset.liquid),
+            ColorToken("lightning", .asset.lightning),
+            ColorToken("tether", .asset.tether)
         ])
     ]
 

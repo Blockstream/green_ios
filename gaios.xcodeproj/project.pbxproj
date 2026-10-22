@@ -880,6 +880,7 @@
 		C7102E6D30349915008CF090 /* CoinSortCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C7102E6B30349915008CF090 /* CoinSortCell.xib */; };
 		C7102E6F30349BCF008CF090 /* CoinSortModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E6E30349BC7008CF090 /* CoinSortModel.swift */; };
 		C716DB7A30923A1900A563B6 /* View+AppPadding.swift in Sources */ = {isa = PBXBuildFile; fileRef = C716DB7930923A1800A563B6 /* View+AppPadding.swift */; };
+		C716DB78309229DE00A563B6 /* AppQRCode+RelativeWidth.swift in Sources */ = {isa = PBXBuildFile; fileRef = C716DB773092299900A563B6 /* AppQRCode+RelativeWidth.swift */; };
 		C71C83D2307E41B900C51766 /* AppCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71C83D1307E41B900C51766 /* AppCheckbox.swift */; };
 		C71E2AA02FBB0263003E816A /* LTDetailsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71E2A9F2FBB0263003E816A /* LTDetailsModel.swift */; };
 		C71E2AA32FBB035A003E816A /* LTDetailsCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71E2AA22FBB035A003E816A /* LTDetailsCell.swift */; };
@@ -899,6 +900,7 @@
 		C764FD6D3087A5D50084F458 /* UITabBar+DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = C764FD6C3087A5CD0084F458 /* UITabBar+DesignSystem.swift */; };
 		C764FD6F3087A61B0084F458 /* DesignSystemTabBarCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C764FD6E3087A60F0084F458 /* DesignSystemTabBarCatalogView.swift */; };
 		C764FD713087B8080084F458 /* AppTabBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C764FD703087B8040084F458 /* AppTabBar.swift */; };
+		C7645AF83090D4E600F4FD33 /* AppQRCodeSymbol.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7645AF73090D4DF00F4FD33 /* AppQRCodeSymbol.swift */; };
 		C76AA503308239E2005AF0A5 /* AppTextField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76AA502308239DD005AF0A5 /* AppTextField.swift */; };
 		C76AA505308239F8005AF0A5 /* DesignSystemTextFieldCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76AA504308239F1005AF0A5 /* DesignSystemTextFieldCatalogView.swift */; };
 		C7760AAA3080CFF5007A977E /* DesignSystemStandardCenteredAmountFieldCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7760AA93080CFE7007A977E /* DesignSystemStandardCenteredAmountFieldCatalogView.swift */; };
@@ -928,6 +930,10 @@
 		C7A2E0A830373C9300AD2A09 /* PromoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A2E0A630373C9300AD2A09 /* PromoCell.swift */; };
 		C7A2E0A930373C9300AD2A09 /* PromoCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C7A2E0A730373C9300AD2A09 /* PromoCell.xib */; };
 		C7AF9B1B307E3A51008879FC /* AppLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7AF9B1A307E3A51008879FC /* AppLink.swift */; };
+		C7BB4DFB3089046000B38629 /* DesignSystemQRCodeCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BB4DFA3089045700B38629 /* DesignSystemQRCodeCatalogView.swift */; };
+		C7BB4DFD3089046E00B38629 /* AppQRCode.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BB4DFC3089046800B38629 /* AppQRCode.swift */; };
+		C7BB4E003089092800B38629 /* AppQRCodeFrame.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BB4DFF3089092500B38629 /* AppQRCodeFrame.swift */; };
+		C7BB4E023089093E00B38629 /* AppQRCodeGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BB4E013089093900B38629 /* AppQRCodeGenerator.swift */; };
 		C7BD1F9F2FF28BE00053FAC0 /* SwapAssetSelectorViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BD1F9E2FF28BD70053FAC0 /* SwapAssetSelectorViewModel.swift */; };
 		C7C61B9E307E506600FC804F /* DesignSystemRadioCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61B9D307E506600FC804F /* DesignSystemRadioCatalogView.swift */; };
 		C7C61BA6307E5A4400FC804F /* AppRadio.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BA5307E5A4400FC804F /* AppRadio.swift */; };
@@ -2002,6 +2008,7 @@
 		C7102E6B30349915008CF090 /* CoinSortCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CoinSortCell.xib; sourceTree = "<group>"; };
 		C7102E6E30349BC7008CF090 /* CoinSortModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinSortModel.swift; sourceTree = "<group>"; };
 		C716DB7930923A1800A563B6 /* View+AppPadding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+AppPadding.swift"; sourceTree = "<group>"; };
+		C716DB773092299900A563B6 /* AppQRCode+RelativeWidth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppQRCode+RelativeWidth.swift"; sourceTree = "<group>"; };
 		C71C83D1307E41B900C51766 /* AppCheckbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCheckbox.swift; sourceTree = "<group>"; };
 		C71E2A9F2FBB0263003E816A /* LTDetailsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTDetailsModel.swift; sourceTree = "<group>"; };
 		C71E2AA22FBB035A003E816A /* LTDetailsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTDetailsCell.swift; sourceTree = "<group>"; };
@@ -2032,6 +2039,7 @@
 		C764FD6C3087A5CD0084F458 /* UITabBar+DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UITabBar+DesignSystem.swift"; sourceTree = "<group>"; };
 		C764FD6E3087A60F0084F458 /* DesignSystemTabBarCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemTabBarCatalogView.swift; sourceTree = "<group>"; };
 		C764FD703087B8040084F458 /* AppTabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTabBar.swift; sourceTree = "<group>"; };
+		C7645AF73090D4DF00F4FD33 /* AppQRCodeSymbol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppQRCodeSymbol.swift; sourceTree = "<group>"; };
 		C76AA502308239DD005AF0A5 /* AppTextField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTextField.swift; sourceTree = "<group>"; };
 		C76AA504308239F1005AF0A5 /* DesignSystemTextFieldCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemTextFieldCatalogView.swift; sourceTree = "<group>"; };
 		C7760AA93080CFE7007A977E /* DesignSystemStandardCenteredAmountFieldCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemStandardCenteredAmountFieldCatalogView.swift; sourceTree = "<group>"; };
@@ -2058,6 +2066,10 @@
 		C7A2E0A630373C9300AD2A09 /* PromoCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromoCell.swift; sourceTree = "<group>"; };
 		C7A2E0A730373C9300AD2A09 /* PromoCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PromoCell.xib; sourceTree = "<group>"; };
 		C7AF9B1A307E3A51008879FC /* AppLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLink.swift; sourceTree = "<group>"; };
+		C7BB4DFA3089045700B38629 /* DesignSystemQRCodeCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemQRCodeCatalogView.swift; sourceTree = "<group>"; };
+		C7BB4DFC3089046800B38629 /* AppQRCode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppQRCode.swift; sourceTree = "<group>"; };
+		C7BB4DFF3089092500B38629 /* AppQRCodeFrame.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppQRCodeFrame.swift; sourceTree = "<group>"; };
+		C7BB4E013089093900B38629 /* AppQRCodeGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppQRCodeGenerator.swift; sourceTree = "<group>"; };
 		C7BD1F9E2FF28BD70053FAC0 /* SwapAssetSelectorViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwapAssetSelectorViewModel.swift; sourceTree = "<group>"; };
 		C7C61B9D307E506600FC804F /* DesignSystemRadioCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemRadioCatalogView.swift; sourceTree = "<group>"; };
 		C7C61BA5307E5A4400FC804F /* AppRadio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRadio.swift; sourceTree = "<group>"; };
@@ -5031,6 +5043,7 @@
 				C7017AAC307E2EFD00B932C6 /* AppBottomSheet */,
 				C764FD6B3087A5C00084F458 /* AppTabBar */,
 				C70B46603086596C00B26C78 /* AppToast */,
+				C7BB4DFE3089090D00B38629 /* AppQRCode */,
 				C7017AAD307E2EFD00B932C6 /* AppButton.swift */,
 				C7503314307E378300F64820 /* AppSegmentedControl.swift */,
 				C730BF8A307E3DD50006F05B /* AppToggle.swift */,
@@ -5261,6 +5274,18 @@
 			path = Lightning;
 			sourceTree = "<group>";
 		};
+		C7BB4DFE3089090D00B38629 /* AppQRCode */ = {
+			isa = PBXGroup;
+			children = (
+				C7BB4E013089093900B38629 /* AppQRCodeGenerator.swift */,
+				C7BB4DFF3089092500B38629 /* AppQRCodeFrame.swift */,
+				C7645AF73090D4DF00F4FD33 /* AppQRCodeSymbol.swift */,
+				C7BB4DFC3089046800B38629 /* AppQRCode.swift */,
+				C716DB773092299900A563B6 /* AppQRCode+RelativeWidth.swift */,
+			);
+			path = AppQRCode;
+			sourceTree = "<group>";
+		};
 		C7D51CA8307693920043194E /* Resources */ = {
 			isa = PBXGroup;
 			children = (
@@ -5347,6 +5372,7 @@
 				C70B466830865C1B00B26C78 /* DesignSystemToastCatalogView.swift */,
 				C7D1314A308A29AD00355BC0 /* DesignSystemAddressTextCatalogView.swift */,
 				C7FEB32E30909CCA004AFA8B /* RiveAnimationCatalogView.swift */,
+				C7BB4DFA3089045700B38629 /* DesignSystemQRCodeCatalogView.swift */,
 				C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */,
 				C78AD7D330937E0900A76EC4 /* LocalizationCatalogView.swift */,
 			);
@@ -6040,6 +6066,7 @@
 				C7E1FB2B307F7BC600EE9C75 /* DesignSystemBuySendAmountFieldCatalogView.swift in Sources */,
 				C70B466630865A4800B26C78 /* AppToast.swift in Sources */,
 				34A65DBD30752C290034B958 /* Models.swift in Sources */,
+				C716DB78309229DE00A563B6 /* AppQRCode+RelativeWidth.swift in Sources */,
 				34A65DBE30752C290034B958 /* DemoAccountsView.swift in Sources */,
 				C764FD6D3087A5D50084F458 /* UITabBar+DesignSystem.swift in Sources */,
 				34A65DBF30752C290034B958 /* DemoWalletVM.swift in Sources */,
@@ -6067,11 +6094,14 @@
 				C7D13149308A28D600355BC0 /* AppAddressText.swift in Sources */,
 				C7017AC3307E2F5300B932C6 /* AppIntefaceStyle.swift in Sources */,
 				C7D51CAC307696440043194E /* AppColors.swift in Sources */,
+				C7BB4DFD3089046E00B38629 /* AppQRCode.swift in Sources */,
 				C7F948383077B33900BA8073 /* DesignSystemButtonCatalogView.swift in Sources */,
 				C716DB7A30923A1900A563B6 /* View+AppPadding.swift in Sources */,
 				C730BF8B307E3DD50006F05B /* AppToggle.swift in Sources */,
 				C79E755C3078EE29000DCEEC /* DesignSystemNavigationBarCatalogView.swift in Sources */,
 				C7D51CAD307696440043194E /* AppTypography.Style+Font.swift in Sources */,
+				C7BB4E023089093E00B38629 /* AppQRCodeGenerator.swift in Sources */,
+				C7BB4E003089092800B38629 /* AppQRCodeFrame.swift in Sources */,
 				C7D51CAE307696440043194E /* DesignSystemTypographyCatalogView.swift in Sources */,
 				C7C61BAA307E5DE000FC804F /* AppIconButton.swift in Sources */,
 				C7760AAE3080F3CD007A977E /* AppFeeAmountField.swift in Sources */,
@@ -6101,6 +6131,7 @@
 				C7C61BA8307E5DD300FC804F /* DesignSystemIconButtonCatalogView.swift in Sources */,
 				C76AA505308239F8005AF0A5 /* DesignSystemTextFieldCatalogView.swift in Sources */,
 				C7017ABD307E2EFD00B932C6 /* AppBottomSheet.swift in Sources */,
+				C7645AF83090D4E600F4FD33 /* AppQRCodeSymbol.swift in Sources */,
 				C7017ABE307E2EFD00B932C6 /* AppNavigationBarTrailingItems.swift in Sources */,
 				C7FEB32D30909CBD004AFA8B /* AppRiveView.swift in Sources */,
 				C7FEB32F30909CCA004AFA8B /* RiveAnimationCatalogView.swift in Sources */,
@@ -6119,6 +6150,7 @@
 				C7760AB23080FE2E007A977E /* AppAddressTextArea.swift in Sources */,
 				C7D51CB2307696440043194E /* AppTypography.swift in Sources */,
 				C7D7EAA6307E2BAD00B8BDA4 /* DesignSystemLinkCatalogView.swift in Sources */,
+				C7BB4DFB3089046000B38629 /* DesignSystemQRCodeCatalogView.swift in Sources */,
 				C7760AAA3080CFF5007A977E /* DesignSystemStandardCenteredAmountFieldCatalogView.swift in Sources */,
 				C7D51CB3307696440043194E /* ShapeStyle+Color.swift in Sources */,
 				C756751A3082133C00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift in Sources */,

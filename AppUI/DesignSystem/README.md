@@ -2002,6 +2002,88 @@ This setup uses `UITabBar.appearance()` and affects all tab bars, including the 
 - The badge is a Boolean attention dot, not a native numeric or text badge. It is composited into the icon at the environment's display scale and resolved light/dark colors. Use appropriately sized tab assets; the renderer uses each resource's intrinsic size.
 - The `.tint(.icon.base)` set inside the component also propagates into tab content. Apply a screen-specific tint inside a child screen when its controls need another accent. The wrapper does not expose a separate tab-only tint parameter.
 
+### QR codes
+
+[AppQRCode](Components/AppQRCode/AppQRCode.swift) displays a black QR code on a rounded white card with a colored corner frame. The screen supplies `text` or an ordered `frames` sequence and the required `frameColor`. The single-text initializer also accepts an optional asset `icon`, defaulting to `nil`, centered over the QR bitmap. The component does not select an appearance from the payload. It owns the card background, clipping, frame, icon placement and corner clearance.
+
+[AppQRCodeSymbol](Components/AppQRCode/AppQRCodeSymbol.swift) displays a static or multipart QR with its required white scanning margin. Unused container space stays transparent; the symbol adds no card background, corner radius, decorative frame or icon. `AppQRCode` composes `AppQRCodeSymbol` directly on a rounded card, applying corner clearance and the optional centered icon.
+
+[AppQRCodeGenerator](Components/AppQRCode/AppQRCodeGenerator.swift) performs single-pass Core Image encoding with standard quiet-zone clamping. The white scanning margin is part of the symbol and remains present even without decoration.
+
+#### Common usage
+
+**Prefer a dynamic size derived from the available container width.** Use `.relativeWidth()`, which defaults to `AppQRCodeMetrics.widthRatio` (applying a `1.2x` multiplier to the 244 pt base design proportion on a 393 pt-wide screen with 20 pt horizontal padding for optimal hardware-wallet camera readability). Because both `AppQRCode` and `AppQRCodeSymbol` maintain a 1:1 aspect ratio, scaling the proposed width automatically scales the card, frame, and icon without needing a `GeometryReader` on the screen.
+
+In this example, `content` is the address, invoice, or other payload supplied by the parent:
+
+```swift
+import SwiftUI
+
+struct ReceiveQRCodeExample: View {
+    let content: String
+
+    var body: some View {
+        AppQRCode(text: content, frameColor: .asset.bitcoin, icon: .Assets.bitcoinLarge)
+            .relativeWidth()
+            .accessibilityLabel("Bitcoin receiving address QR code")
+            .frame(maxWidth: .infinity)
+            .padding(20)
+    }
+}
+```
+
+Use `.relativeWidth()` when replacing the QR in this example with another appearance:
+
+```swift
+// Plain symbol with its required white margin; medium correction is the default.
+AppQRCodeSymbol(text: content)
+    .relativeWidth()
+
+// Brand frame without an icon.
+AppQRCode(text: content, frameColor: .asset.bitcoin)
+    .relativeWidth()
+
+// Custom combination of an existing brand color and asset icon.
+AppQRCode(text: content, frameColor: .asset.liquid, icon: .Assets.genericCoinLiquidLarge)
+    .relativeWidth()
+```
+
+For multipart data, pass the already-encoded payloads in playback order. In this example, `parts` is the parent's `[String]` of BCUR fragments:
+
+```swift
+AppQRCodeSymbol(frames: parts)
+    .relativeWidth()
+
+// The same sequence on a rounded white card with a colored frame, without an icon.
+AppQRCode(frames: parts, frameColor: .asset.bitcoin)
+    .relativeWidth()
+```
+
+Both sequence initializers prepare all frames before playback, then cycle through them at four frames per second without transitions. A single frame stays static. They use medium error correction for one frame and low for multiple frames, and do not accept a central icon. `AppQRCodeSymbol(frames:)` omits the card and decorative frame; `AppQRCode(frames:frameColor:)` includes both. BCUR encoding and fragmentation remain the caller's responsibility.
+
+Layout is prepared when generation completes or the container changes. Playback selects prepared frames without recalculating the sequence's geometry on each tick. The rendering and accessibility status use the same preparation result; a sequence that cannot fit shows the insufficient-space state and does not start playback.
+
+The separate [AppQRCodeFrame](Components/AppQRCode/AppQRCodeFrame.swift) is a `Shape` for scanner overlays. It draws only the corner frame; the screen supplies the background, clear window, and scanning behavior. For a scanner window of size `side`:
+
+```swift
+AppQRCodeFrame()
+    .fill(.icon.base)
+    .frame(width: side, height: side)
+    .accessibilityHidden(true)
+```
+
+#### Notes and limits
+
+- The proposed size determines the component's overall size (1:1 aspect ratio). The component does not read the device screen size. Use `.relativeWidth()` for standard proportional sizing, `.frame(width:height:)` / `.frame(maxWidth:)` for fixed bounds, or omit width modifiers to fill the available container (for example in full-screen enlargement).
+- The QR bitmap retains a four-module white quiet zone and uses whole-pixel module scaling. Placement reserves more than `AppQRCodeSymbolMetrics.minimumPadding` (16 pt) of white space around the symbol: 16 pt plus one physical pixel. This counts the bitmap's own quiet zone rather than adding a second fixed padding around it. When composed inside `AppQRCode`, the bitmap, including its quiet zone, also fits inside the rounded card; corner clearance is checked separately and is not added to the minimum white margin. The renderer selects the largest integer module scale satisfying these constraints; dense content can therefore render smaller in the same container. Do not crop or stretch the bitmap to recover that space. If no scale of at least one pixel per module fits, it shows its insufficient-space state.
+- Generation runs asynchronously. A progress indicator is shown while loading; a warning icon appears if generation fails or the available size cannot fit the QR. The component does not validate addresses, invoice expiry, networks, or payment details.
+- For either sequence initializer, an empty array or any payload that fails generation produces the failure state; partial sequences are not played. Every frame must fit the available size. Generation and playback follow the view's task lifetime and do not require an active SwiftUI scene, so UIKit hosts and interactive previews can play all frames. The task is cancelled when the view disappears or the payloads change. Prepared bitmaps are retained for reuse while the view's state is preserved; changing the payloads regenerates the sequence. Use a live, interactive preview to observe frame changes.
+- For a single `text`, `AppQRCode` selects medium error correction without an icon and high with an icon. Both sequence initializers select medium for one frame and low for multiple frames. `AppQRCodeSymbol(text:correction:)` defaults to medium and accepts an explicit `AppQRCodeGenerator.CorrectionLevel`. Higher correction can increase symbol density. Prefer the supplied asset icons for decorated QR codes; an arbitrary image with a larger opaque area can obscure more of the code.
+- The central icon keeps its proportional design size unless it exceeds `AppQRCodeMetrics.maximumRatio` (0.40) of the rendered QR bitmap's side. The component uses the smaller of these two sizes, so integer module scaling cannot leave an oversized icon over a smaller bitmap. This limit applies to the full icon asset frame, including transparent margins, and the bitmap measurement includes its quiet zone.
+- The cap preserves the 60.1 pt icon frame in the current 244x244 pt catalog examples at @2x and @3x. Other dense payloads can trigger a reduction even at 244 pt. The ratio is a defensive bound checked with the current assets using isolated raster decoding; it does not guarantee physical camera scanning. Recheck scanning when adding icons with different opaque coverage.
+- VoiceOver exposes one image element, a generic QR label, and a loading, ready, or failure value. It does not read the full payload. Give it a localized, screen-specific `.accessibilityLabel`; provide copying or sharing through separate screen controls. The English label in the example is illustrative.
+- Enlargement belongs to the presenting screen. The [QR catalog](Preview/DesignSystemQRCodeCatalogView.swift) demonstrates `.onLongPressGesture` opening a `.fullScreenCover`, with an equivalent “Enlarge QR” accessibility action. The full-screen example displays the same text without a decorative frame or icon, sizes the QR to the available space with 20 pt margins, and provides a Close button. It lays out the QR at the enlarged size rather than magnifying the existing view with `scaleEffect`.
+
 ## Toast
 
 `AppToast` renders a full-width notification. `AppToastCenter.shared` presents it above sheets in a separate, non-key window. Only one toast is visible: a new presentation replaces the previous one and restarts its timer.

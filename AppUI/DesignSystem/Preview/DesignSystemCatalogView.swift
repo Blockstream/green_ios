@@ -29,6 +29,7 @@ public struct DesignSystemCatalogView: View {
         case addressText
         case localization
         case riveView
+        case qrCode
 
         public var title: String {
             switch self {
@@ -58,6 +59,7 @@ public struct DesignSystemCatalogView: View {
             case .addressText: return "Address Text"
             case .localization: return "Localization"
             case .riveView: return "Rive View"
+            case .qrCode: return "QR Code"
             }
         }
 
@@ -89,6 +91,7 @@ public struct DesignSystemCatalogView: View {
             case .addressText: DesignSystemAddressTextCatalogView()
             case .localization: LocalizationCatalogView()
             case .riveView: RiveAnimationCatalogView()
+            case .qrCode: DesignSystemQRCodeCatalogView()
             }
         }
     }
@@ -130,6 +133,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Tab Bar", systemImage: "rectangle.bottomthird.inset.filled", destination: .tabBar)
                 catalogRow("Toast", systemImage: "bell", destination: .toast)
                 catalogRow("Address Text", systemImage: "textformat.abc", destination: .addressText)
+                catalogRow("QR Code", systemImage: "qrcode.viewfinder", destination: .qrCode)
             }
 
             Section("Animations") {
