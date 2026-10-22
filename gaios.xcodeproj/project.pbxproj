@@ -931,6 +931,11 @@
 		C7C61BB2307E78CB00FC804F /* AppActionBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7C61BB1307E78C500FC804F /* AppActionBar.swift */; };
 		C7CB70B8307CE34A008EDEED /* DesignSystemToggleCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CB70B7307CE346008EDEED /* DesignSystemToggleCatalogView.swift */; };
 		C7CB70BD307CF886008EDEED /* DesignSystemCheckboxCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7CB70BC307CF884008EDEED /* DesignSystemCheckboxCatalogView.swift */; };
+		C7D13143308A28AB00355BC0 /* AppAssetColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D13142308A28AB00355BC0 /* AppAssetColors.swift */; };
+		C7D13145308A28B500355BC0 /* Color+AppAssetColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D13144308A28B500355BC0 /* Color+AppAssetColor.swift */; };
+		C7D13147308A28C700355BC0 /* AssetColors.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C7D13146308A28C700355BC0 /* AssetColors.xcassets */; };
+		C7D13149308A28D600355BC0 /* AppAddressText.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D13148308A28D300355BC0 /* AppAddressText.swift */; };
+		C7D1314B308A29B800355BC0 /* DesignSystemAddressTextCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7D1314A308A29AD00355BC0 /* DesignSystemAddressTextCatalogView.swift */; };
 		C7D51CA9307696440043194E /* View+AppTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = C759197730666CF800A4FE04 /* View+AppTypography.swift */; };
 		C7D51CAA307696440043194E /* DesignSystemCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */; };
 		C7D51CAB307696440043194E /* AppTypography.Style+Providers.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79422042FEA8B35008FCE32 /* AppTypography.Style+Providers.swift */; };
@@ -2064,6 +2069,11 @@
 		C7C61BB1307E78C500FC804F /* AppActionBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppActionBar.swift; sourceTree = "<group>"; };
 		C7CB70B7307CE346008EDEED /* DesignSystemToggleCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemToggleCatalogView.swift; sourceTree = "<group>"; };
 		C7CB70BC307CF884008EDEED /* DesignSystemCheckboxCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemCheckboxCatalogView.swift; sourceTree = "<group>"; };
+		C7D13142308A28AB00355BC0 /* AppAssetColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAssetColors.swift; sourceTree = "<group>"; };
+		C7D13144308A28B500355BC0 /* Color+AppAssetColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+AppAssetColor.swift"; sourceTree = "<group>"; };
+		C7D13146308A28C700355BC0 /* AssetColors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = AssetColors.xcassets; sourceTree = "<group>"; };
+		C7D13148308A28D300355BC0 /* AppAddressText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAddressText.swift; sourceTree = "<group>"; };
+		C7D1314A308A29AD00355BC0 /* DesignSystemAddressTextCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemAddressTextCatalogView.swift; sourceTree = "<group>"; };
 		C7D648B02FC4838A00D5D23D /* CoinControlViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinControlViewController.swift; sourceTree = "<group>"; };
 		C7D648B32FC4860300D5D23D /* CoinControlViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinControlViewModel.swift; sourceTree = "<group>"; };
 		C7D648B52FC4861800D5D23D /* CoinControlDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinControlDelegate.swift; sourceTree = "<group>"; };
@@ -5021,6 +5031,7 @@
 				C70B465A30862CFC00B26C78 /* AppProgressRing.swift */,
 				C78B79833082695700E48774 /* AppAlertBanner.swift */,
 				C70B46563085FC8C00B26C78 /* AppAlertBannerStack.swift */,
+				C7D13148308A28D300355BC0 /* AppAddressText.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -5162,6 +5173,7 @@
 			isa = PBXGroup;
 			children = (
 				C73BBC362FEA775C00F42006 /* AppColors.swift */,
+				C7D13142308A28AB00355BC0 /* AppAssetColors.swift */,
 				C73BBC382FEA78F600F42006 /* AppTypography.swift */,
 				C77AD39C30769A990068E68F /* AppFontRegistration.swift */,
 				C7017AC2307E2F4C00B932C6 /* AppIntefaceStyle.swift */,
@@ -5215,6 +5227,7 @@
 				C759197730666CF800A4FE04 /* View+AppTypography.swift */,
 				C79422022FEA857F008FCE32 /* Color+AppColors.swift */,
 				C7E613FE3065281600CFF3FB /* ShapeStyle+Color.swift */,
+				C7D13144308A28B500355BC0 /* Color+AppAssetColor.swift */,
 				C716DB7930923A1800A563B6 /* View+AppPadding.swift */,
 			);
 			path = Extensions;
@@ -5235,6 +5248,7 @@
 				C73BBC3A2FEA7B7A00F42006 /* Fonts */,
 				C7FEB32930909C71004AFA8B /* Animations */,
 				C73BBC312FEA6CD300F42006 /* Colors.xcassets */,
+				C7D13146308A28C700355BC0 /* AssetColors.xcassets */,
 				C79E75723078F8E4000DCEEC /* Icons.xcassets */,
 			);
 			path = Resources;
@@ -5309,6 +5323,7 @@
 				C78B79853082719100E48774 /* DesignSystemAlertBannerCatalogView.swift */,
 				C764FD6E3087A60F0084F458 /* DesignSystemTabBarCatalogView.swift */,
 				C70B466830865C1B00B26C78 /* DesignSystemToastCatalogView.swift */,
+				C7D1314A308A29AD00355BC0 /* DesignSystemAddressTextCatalogView.swift */,
 				C7FEB32E30909CCA004AFA8B /* RiveAnimationCatalogView.swift */,
 				C7E613FC3065158F00CFF3FB /* DesignSystemCatalogView.swift */,
 				C78AD7D330937E0900A76EC4 /* LocalizationCatalogView.swift */,
@@ -5739,6 +5754,7 @@
 				C77AD396307696F10068E68F /* Inter-SemiBold.otf in Resources */,
 				C79E75733078F8E4000DCEEC /* Icons.xcassets in Resources */,
 				C77AD397307696F10068E68F /* Inter-Medium.otf in Resources */,
+				C7D13147308A28C700355BC0 /* AssetColors.xcassets in Resources */,
 				C77AD398307696F10068E68F /* Inter-Regular.otf in Resources */,
 				C78AD7D230937BFF00A76EC4 /* Localizable.xcstrings in Resources */,
 				C77AD399307696F10068E68F /* Inter-Bold.otf in Resources */,
@@ -6010,6 +6026,7 @@
 				C7C61BAC307E6E3E00FC804F /* AppActionTile.swift in Sources */,
 				34A65DC030752C290034B958 /* DemoWalletView.swift in Sources */,
 				C7F948463077E92600BA8073 /* DesignSystemBottomSheetCatalogView.swift in Sources */,
+				C7D1314B308A29B800355BC0 /* DesignSystemAddressTextCatalogView.swift in Sources */,
 				34A65DC130752C290034B958 /* MockDemoService.swift in Sources */,
 				34A65DC230752C290034B958 /* DemoAccountVM.swift in Sources */,
 				34A65DC330752C290034B958 /* DemoStore.swift in Sources */,
@@ -6023,6 +6040,7 @@
 				C7D51CAA307696440043194E /* DesignSystemCatalogView.swift in Sources */,
 				C7D51CAB307696440043194E /* AppTypography.Style+Providers.swift in Sources */,
 				C70B466B30865D7200B26C78 /* AppToastCenter.swift in Sources */,
+				C7D13149308A28D600355BC0 /* AppAddressText.swift in Sources */,
 				C7017AC3307E2F5300B932C6 /* AppIntefaceStyle.swift in Sources */,
 				C7D51CAC307696440043194E /* AppColors.swift in Sources */,
 				C7F948383077B33900BA8073 /* DesignSystemButtonCatalogView.swift in Sources */,
@@ -6045,6 +6063,7 @@
 				C70B465B30862D0000B26C78 /* AppProgressRing.swift in Sources */,
 				C78B79843082695B00E48774 /* AppAlertBanner.swift in Sources */,
 				C7017ABA307E2EFD00B932C6 /* UINavigationBar+DesignSystem.swift in Sources */,
+				C7D13145308A28B500355BC0 /* Color+AppAssetColor.swift in Sources */,
 				C7E1FB2D307F7BDD00EE9C75 /* AppBuySendAmountField.swift in Sources */,
 				C7760AAC3080D006007A977E /* AppStandardCenteredAmountField.swift in Sources */,
 				C70B466930865C3E00B26C78 /* DesignSystemToastCatalogView.swift in Sources */,
@@ -6061,6 +6080,7 @@
 				C7017ABE307E2EFD00B932C6 /* AppNavigationBarTrailingItems.swift in Sources */,
 				C7FEB32D30909CBD004AFA8B /* AppRiveView.swift in Sources */,
 				C7FEB32F30909CCA004AFA8B /* RiveAnimationCatalogView.swift in Sources */,
+				C7D13143308A28AB00355BC0 /* AppAssetColors.swift in Sources */,
 				C7017ABF307E2EFD00B932C6 /* AppNavigationBarPrincipalItems.swift in Sources */,
 				C764FD6F3087A61B0084F458 /* DesignSystemTabBarCatalogView.swift in Sources */,
 				C7C61BB2307E78CB00FC804F /* AppActionBar.swift in Sources */,

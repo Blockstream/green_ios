@@ -9,4 +9,6 @@ extension ShapeStyle where Self == Color {
     static var icon: Color.IconColors { Color.icon }
     static var overlay: Color.OverlayColors { Color.overlay }
     static var surface: Color.SurfaceColors { Color.surface }
+
+    static var asset: Color.AssetColors { Color.asset }
 }

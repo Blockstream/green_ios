@@ -26,6 +26,7 @@ public struct DesignSystemCatalogView: View {
         case alertBanners
         case tabBar
         case toast
+        case addressText
         case localization
         case riveView
 
@@ -54,6 +55,7 @@ public struct DesignSystemCatalogView: View {
             case .alertBanners: return "Alert Banners"
             case .tabBar: return "Tab Bar"
             case .toast: return "Toast"
+            case .addressText: return "Address Text"
             case .localization: return "Localization"
             case .riveView: return "Rive View"
             }
@@ -84,6 +86,7 @@ public struct DesignSystemCatalogView: View {
             case .alertBanners: DesignSystemAlertBannerCatalogView()
             case .tabBar: DesignSystemTabBarCatalogView()
             case .toast: DesignSystemToastCatalogView()
+            case .addressText: DesignSystemAddressTextCatalogView()
             case .localization: LocalizationCatalogView()
             case .riveView: RiveAnimationCatalogView()
             }
@@ -126,6 +129,7 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Alert Banners", systemImage: "exclamationmark.triangle", destination: .alertBanners)
                 catalogRow("Tab Bar", systemImage: "rectangle.bottomthird.inset.filled", destination: .tabBar)
                 catalogRow("Toast", systemImage: "bell", destination: .toast)
+                catalogRow("Address Text", systemImage: "textformat.abc", destination: .addressText)
             }
 
             Section("Animations") {

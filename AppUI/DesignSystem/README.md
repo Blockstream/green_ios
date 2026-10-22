@@ -1531,6 +1531,64 @@ Use `.disabled(true)` to prevent editing. The disabled appearance hides the plac
 - `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...`, `Warning: ...`, and `Info: ...` prefixes via `String(localized:)`.
 - Custom focus/feedback transitions and clear-icon color animation are disabled when Reduce Motion is enabled.
 
+### Address text
+
+[AppAddressText](Components/AppAddressText.swift) displays addresses, Lightning invoices, and payment URIs using `AppTypography.Code.m`. It accepts an original `String` and a required `format`. Formatting changes only the displayed representation.
+
+| Format | Behavior |
+| --- | --- |
+| `.grouped(highlightColor:)` | Shows the complete value in groups of four characters. |
+| `.groupedAbbreviated(highlightColor:)` | Shows the complete value when it fits within three rows. Otherwise, shows the first and last rows separated by `...`. |
+| `.plain` | Shows the complete value without grouping or highlights, wrapping to the available width. If a query follows the first `?`, it starts on a new line; `?` stays on the preceding line. |
+
+#### Common usage
+
+The screen supplies the original values and chooses their presentation. No binding or local state is required:
+
+```swift
+import SwiftUI
+
+struct AddressTextExample: View {
+    let address: String
+    let invoice: String
+    let paymentURI: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            AppAddressText(
+                address,
+                format: .grouped(highlightColor: .asset.bitcoin)
+            )
+
+            AppAddressText(
+                invoice,
+                format: .groupedAbbreviated(highlightColor: .asset.lightning)
+            )
+
+            AppAddressText(paymentURI, format: .plain)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+```
+
+Both grouped formats require an explicit `highlightColor`, which accents the first two and last two character groups. Choose an existing token such as `.asset.bitcoin`, `.asset.liquid`, `.asset.lightning`, or `.asset.tether` to match the screen's content. The component does not infer a network or asset from the value. `.plain` has no color parameter.
+
+For grouping without a contrasting accent, use `.text.primary` explicitly. The following example reuses `address` from above:
+
+```swift
+AppAddressText(address, format: .grouped(highlightColor: .text.primary))
+```
+
+#### Notes and limits
+
+- Grouped formats use their intrinsic width and try four columns, then two, then one, according to the available horizontal space. They do not stretch their column spacing to fill an outer frame. The abbreviated format's three-row threshold uses the selected column count, so the same value can become abbreviated in a narrower layout or at a larger text size.
+- Groups contain up to four Swift `Character` values; a partial final group is preserved. A single group remains at its intrinsic width, so a parent narrower than that group can still overflow. Avoid fixed parent heights that clip content.
+- Typography and the base 20 pt column spacing and 4 pt row spacing scale relative to the `Code.m` typography token.
+- `.plain` uses unlimited lines, including when a parent supplies a line limit. It adds only a display line break after the first `?` when a query is present. Parameter order, percent encoding, and subsequent `?` characters remain unchanged.
+- Text is rendered left to right, including in RTL interfaces. The component exposes one accessibility element whose label contains the complete original value, including characters omitted by `.groupedAbbreviated`.
+- Values are displayed as supplied data, without localization or address validation. Parsing, network selection, copying, QR generation, and payment actions belong to the screen. Use the original value for copying and QR generation, not a grouped or abbreviated display string.
+
 ### Progress indicators
 
 [AppProgressBar](Components/AppProgressBar.swift) and [AppProgressRing](Components/AppProgressRing.swift) provide determinate and indeterminate progress indicators adhering to the design system tokens and mobile Figma specifications.
