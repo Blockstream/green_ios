@@ -33,7 +33,7 @@ struct AppNavigationBarAvatarBadgeView: View {
                 .fill(badge == .add ? Color.icon.brand : Color.feedback.warning.accent)
                 .frame(width: 16, height: 16)
                 .overlay {
-                    Image(badge == .add ? .plusBold : .exclamationMarkBold)
+                    Image(badge == .add ? .Icons.plusBold : .Icons.exclamationMarkBold)
                         .resizable()
                         .foregroundStyle(.action.onPrimary)
                         .frame(width: 8, height: 8)

@@ -85,7 +85,7 @@ struct DesignSystemLinkCatalogView: View {
     private func customLink(size: AppLinkConfiguration.Size) -> some View {
         AppLink(size: size, action: recordTap) {
             HStack(spacing: 4) {
-                Image(.arrowSquareOutLight)
+                Image(.Icons.arrowSquareOutLight)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 16, height: 16)

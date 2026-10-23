@@ -1,0 +1,19 @@
+<svg width="4" height="24" viewBox="0 0 4 24" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g clip-path="url(#clip0_409_197)">
+<mask id="mask0_409_197" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-10" y="2" width="24" height="20">
+<rect x="-10" y="2" width="24" height="20" fill="url(#pattern0_409_197)"/>
+</mask>
+<g mask="url(#mask0_409_197)">
+<rect width="4" height="24" fill="#00BCFF"/>
+</g>
+</g>
+<defs>
+<pattern id="pattern0_409_197" patternContentUnits="objectBoundingBox" width="1" height="1">
+<use xlink:href="#image0_409_197" transform="matrix(0.0416667 0 0 0.05 0 -0.1)"/>
+</pattern>
+<clipPath id="clip0_409_197">
+<rect width="4" height="24" fill="white"/>
+</clipPath>
+<image id="image0_409_197" width="24" height="24" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAOElEQVRIS2NkIA38hypnJFYb0QqhBo5aQDBkR4NoNIgwQ2A0oxFMFaNBNBpEGCEwWpoSTBQjMIgArGcYGW6Q3QMAAAAASUVORK5CYII="/>
+</defs>
+</svg>

@@ -55,9 +55,9 @@ struct AppTextField: View {
 
         var icon: ImageResource {
             switch self {
-            case .error: return .warningDiamondFill
-            case .warning: return .warningFill
-            case .info: return .infoFill
+            case .error: return .Icons.warningDiamondFill
+            case .warning: return .Icons.warningFill
+            case .info: return .Icons.infoFill
             }
         }
     }
@@ -255,7 +255,7 @@ struct AppTextField: View {
         Button {
             clearText()
         } label: {
-            Image(.xCircleLight)
+            Image(.Icons.xCircleLight)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 20, height: 20)

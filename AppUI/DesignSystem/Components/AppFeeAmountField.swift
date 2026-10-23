@@ -49,8 +49,8 @@ struct AppFeeAmountField: View {
 
         var icon: ImageResource {
             switch self {
-            case .error: return .warningDiamondFill
-            case .warning: return .warningFill
+            case .error: return .Icons.warningDiamondFill
+            case .warning: return .Icons.warningFill
             }
         }
     }

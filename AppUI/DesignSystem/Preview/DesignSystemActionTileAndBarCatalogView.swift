@@ -28,7 +28,7 @@ private struct ActionTileStatesPreview: View {
     private func state(_ title: String, state: AppActionTileConfiguration.State) -> some View {
         VStack(spacing: 8) {
             AppActionTileStyle().render(
-                AppActionTileLabel(icon: Image(.scanLight), label: Text("Action")),
+                AppActionTileLabel(icon: Image(.Icons.scanLight), label: Text("Action")),
                 state: state
             )
             Text(title)
@@ -52,17 +52,17 @@ private struct ActionTileAndBarInteractivePreview: View {
 
             AppActionBar {
                 if showsBuy {
-                    AppActionTile("Buy", icon: .coinsLight) {
+                    AppActionTile("Buy", icon: .Icons.coinsLight) {
                         lastAction = "Buy"
                     }
                 }
-                AppActionTile("Send", icon: .arrowLineUpLight) {
+                AppActionTile("Send", icon: .Icons.arrowLineUpLight) {
                     lastAction = "Send"
                 }
-                AppActionTile("Receive", icon: .arrowLineDownLight) {
+                AppActionTile("Receive", icon: .Icons.arrowLineDownLight) {
                     lastAction = "Receive"
                 }
-                AppActionTile("Swap", icon: .arrowsDownUpLight) {
+                AppActionTile("Swap", icon: .Icons.arrowsDownUpLight) {
                     lastAction = "Swap"
                 }
                 .disabled(isSwapDisabled)

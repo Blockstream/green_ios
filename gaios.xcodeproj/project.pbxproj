@@ -886,6 +886,9 @@
 		C744C0FB2FC98786000E5CF7 /* DecimalTextFieldSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = C744C0FA2FC98786000E5CF7 /* DecimalTextFieldSanitizer.swift */; };
 		C74D3FB230373AE500E3737E /* PromoContainerCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C74D3FB030373AE500E3737E /* PromoContainerCell.swift */; };
 		C74D3FB330373AE500E3737E /* PromoContainerCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C74D3FB130373AE500E3737E /* PromoContainerCell.xib */; };
+		C74FD793308B76E600C0CB63 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C74FD792308B76E600C0CB63 /* Assets.xcassets */; };
+		C74FD796308B770500C0CB63 /* Branding.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C74FD795308B770500C0CB63 /* Branding.xcassets */; };
+		C74FD798308B77F500C0CB63 /* Illustrations.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C74FD797308B77F500C0CB63 /* Illustrations.xcassets */; };
 		C7503315307E378300F64820 /* AppSegmentedControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7503314307E378300F64820 /* AppSegmentedControl.swift */; };
 		C756751A3082133C00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75675193082132B00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift */; };
 		C756751E3082135C00A00C85 /* AppNoteTextArea.swift in Sources */ = {isa = PBXBuildFile; fileRef = C756751D3082135400A00C85 /* AppNoteTextArea.swift */; };
@@ -2024,6 +2027,9 @@
 		C744C0FA2FC98786000E5CF7 /* DecimalTextFieldSanitizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DecimalTextFieldSanitizer.swift; sourceTree = "<group>"; };
 		C74D3FB030373AE500E3737E /* PromoContainerCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromoContainerCell.swift; sourceTree = "<group>"; };
 		C74D3FB130373AE500E3737E /* PromoContainerCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PromoContainerCell.xib; sourceTree = "<group>"; };
+		C74FD792308B76E600C0CB63 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		C74FD795308B770500C0CB63 /* Branding.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Branding.xcassets; sourceTree = "<group>"; };
+		C74FD797308B77F500C0CB63 /* Illustrations.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Illustrations.xcassets; sourceTree = "<group>"; };
 		C7503314307E378300F64820 /* AppSegmentedControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSegmentedControl.swift; sourceTree = "<group>"; };
 		C75341DC306679F40051D740 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		C75675193082132B00A00C85 /* DesignSystemNoteTextAreaCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemNoteTextAreaCatalogView.swift; sourceTree = "<group>"; };
@@ -5250,6 +5256,9 @@
 				C73BBC312FEA6CD300F42006 /* Colors.xcassets */,
 				C7D13146308A28C700355BC0 /* AssetColors.xcassets */,
 				C79E75723078F8E4000DCEEC /* Icons.xcassets */,
+				C74FD792308B76E600C0CB63 /* Assets.xcassets */,
+				C74FD795308B770500C0CB63 /* Branding.xcassets */,
+				C74FD797308B77F500C0CB63 /* Illustrations.xcassets */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -5750,6 +5759,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C74FD796308B770500C0CB63 /* Branding.xcassets in Resources */,
 				34A65DBC30752C120034B958 /* Media.xcassets in Resources */,
 				C77AD396307696F10068E68F /* Inter-SemiBold.otf in Resources */,
 				C79E75733078F8E4000DCEEC /* Icons.xcassets in Resources */,
@@ -5759,7 +5769,9 @@
 				C78AD7D230937BFF00A76EC4 /* Localizable.xcstrings in Resources */,
 				C77AD399307696F10068E68F /* Inter-Bold.otf in Resources */,
 				C7FEB32B30909C83004AFA8B /* lightningSuccess.riv in Resources */,
+				C74FD798308B77F500C0CB63 /* Illustrations.xcassets in Resources */,
 				C77AD39A307696F10068E68F /* RobotoMono-Regular.ttf in Resources */,
+				C74FD793308B76E600C0CB63 /* Assets.xcassets in Resources */,
 				C77AD395307696E30068E68F /* Colors.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

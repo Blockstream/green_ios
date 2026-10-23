@@ -106,7 +106,7 @@ private struct AppRiveLoadFailure: View {
     }
 
     private var icon: some View {
-        Image(.warningDiamondFill)
+        Image(.Icons.warningDiamondFill)
             .resizable()
             .scaledToFit()
             .foregroundStyle(.feedback.negative.accent)

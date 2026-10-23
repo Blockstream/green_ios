@@ -35,7 +35,7 @@ extension UINavigationBar {
         appearance.backButtonAppearance = backButtonAppearance
 
         let backIconSize = CGSize(width: 20, height: 20)
-        let backIcon = UIImage(resource: .caretLeftLight)
+        let backIcon = UIImage(resource: .Icons.caretLeftLight)
         let backImage = UIGraphicsImageRenderer(size: backIconSize)
             .image { _ in
                 backIcon.draw(in: CGRect(origin: .zero, size: backIconSize))

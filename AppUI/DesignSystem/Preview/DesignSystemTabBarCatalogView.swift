@@ -16,19 +16,19 @@ struct DesignSystemTabBarCatalogView: View {
 
         var icon: ImageResource {
             switch self {
-            case .home: return .houseLight
-            case .transact: return .arrowsDownUpLight
-            case .security: return .shieldCheckLight
-            case .settings: return .gearSixLight
+            case .home: return .Icons.houseLight
+            case .transact: return .Icons.arrowsDownUpLight
+            case .security: return .Icons.shieldCheckLight
+            case .settings: return .Icons.gearSixLight
             }
         }
 
         var filledIcon: ImageResource {
             switch self {
-            case .home: return .houseFill
-            case .transact: return .arrowsDownUpFill
-            case .security: return .shieldCheckFill
-            case .settings: return .gearSixFill
+            case .home: return .Icons.houseFill
+            case .transact: return .Icons.arrowsDownUpFill
+            case .security: return .Icons.shieldCheckFill
+            case .settings: return .Icons.gearSixFill
             }
         }
     }
@@ -123,7 +123,7 @@ private struct TabBarTransactionsDemoView: View {
 
                 ForEach(transactions) { transaction in
                     HStack(alignment: .top, spacing: 16) {
-                        Image(transaction.isIncoming ? .arrowLineDownLight : .arrowLineUpLight)
+                        Image(transaction.isIncoming ? .Icons.arrowLineDownLight : .Icons.arrowLineUpLight)
                             .renderingMode(.template)
                             .foregroundStyle(.icon.base)
                             .accessibilityHidden(true)
@@ -184,7 +184,7 @@ private struct TabBarSecurityDemoView: View {
                     .font(.title.lSemiBold)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    Image(.shieldCheckLight)
+                    Image(.Icons.shieldCheckLight)
                         .renderingMode(.template)
                         .foregroundStyle(.icon.base)
                         .accessibilityHidden(true)

@@ -86,7 +86,7 @@ struct AppLinkLabel: View {
                 .font(size.typography)
 
             if hasIcon {
-                Image(.arrowSquareOutLight)
+                Image(.Icons.arrowSquareOutLight)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 16, height: 16)

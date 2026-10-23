@@ -58,7 +58,7 @@ struct AppNavigationBarTrailingWalletChip: AppNavigationBarTrailingComponent {
     }
 
     private var walletIcon: some View {
-        Image(.walletLight)
+        Image(.Icons.walletLight)
             .resizable()
             .scaledToFit()
             .frame(width: iconSize, height: iconSize)

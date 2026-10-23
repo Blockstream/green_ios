@@ -98,7 +98,7 @@ private struct IconButtonPreviewRow: View {
             .accessibilityLabel("Action")
     }
 
-    private let icon: ImageResource = .scanLight
+    private let icon: ImageResource = .Icons.placeholderLight
 
     private func stateRow<Content: View>(
         _ name: String,

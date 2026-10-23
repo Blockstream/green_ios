@@ -100,13 +100,13 @@ struct DesignSystemNavigationBarCatalogView: View {
                     avatarGroup(badge: .dot)
                 }
                 previewLink("Settings + Avatar (Icon, Add)") {
-                    avatarGroup(image: .gearSixLight, iconLabel: "Settings", badge: .add)
+                    avatarGroup(image: .Icons.gearSixLight, iconLabel: "Settings", badge: .add)
                 }
                 previewLink("Settings + Avatar (Icon, Warning)") {
-                    avatarGroup(image: .gearSixLight, iconLabel: "Settings", badge: .warning)
+                    avatarGroup(image: .Icons.gearSixLight, iconLabel: "Settings", badge: .warning)
                 }
                 previewLink("Settings + Avatar (Initials)") {
-                    avatarGroup(image: .gearSixLight, iconLabel: "Settings", content: .initials("JA"))
+                    avatarGroup(image: .Icons.gearSixLight, iconLabel: "Settings", content: .initials("JA"))
                 }
             }
 
@@ -121,7 +121,7 @@ struct DesignSystemNavigationBarCatalogView: View {
                 }
                 previewLink("Home Screen (Blockstream)", hidesBackButton: true) {
                     AppNavigationBarLeadingLogo()
-                    avatarGroup(image: .gearSixLight, iconLabel: "Settings")
+                    avatarGroup(image: .Icons.gearSixLight, iconLabel: "Settings")
                 }
             }
         }
@@ -146,13 +146,13 @@ struct DesignSystemNavigationBarCatalogView: View {
     private var sendTitle: AppNavigationBarPrincipalTitleIcon {
         AppNavigationBarPrincipalTitleIcon(
             title: "Send BTC",
-            image: ImageResource(name: "ntw_btc", bundle: .main)
+            image: .Assets.bitcoin
         )
     }
 
     private func iconButton(
         style: AppNavigationBarTrailingIconButton.Style = .bordered,
-        image: ImageResource = .scanLight,
+        image: ImageResource = .Icons.scanLight,
         accessibilityLabel: String = "Scan"
     ) -> AppNavigationBarTrailingIconButton {
         AppNavigationBarTrailingIconButton(
@@ -164,7 +164,7 @@ struct DesignSystemNavigationBarCatalogView: View {
     }
 
     private func avatarButton(
-        content: AppNavigationBarTrailingAvatarButton.Content = .icon(.userLight),
+        content: AppNavigationBarTrailingAvatarButton.Content = .icon(.Icons.userLight),
         badge: AppNavigationBarTrailingAvatarButton.Badge? = nil
     ) -> AppNavigationBarTrailingAvatarButton {
         AppNavigationBarTrailingAvatarButton(
@@ -176,9 +176,9 @@ struct DesignSystemNavigationBarCatalogView: View {
     }
 
     private func avatarGroup(
-        image: ImageResource = .scanLight,
+        image: ImageResource = .Icons.scanLight,
         iconLabel: String = "Scan",
-        content: AppNavigationBarTrailingAvatarButton.Content = .icon(.userLight),
+        content: AppNavigationBarTrailingAvatarButton.Content = .icon(.Icons.userLight),
         badge: AppNavigationBarTrailingAvatarButton.Badge? = nil
     ) -> some ToolbarContent {
         AppNavigationBarTrailingGroup {

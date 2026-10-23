@@ -55,9 +55,9 @@ struct AppStandardCenteredAmountField: View {
 
         var icon: ImageResource {
             switch self {
-            case .error: return .warningDiamondFill
-            case .warning: return .warningFill
-            case .info: return .infoFill
+            case .error: return .Icons.warningDiamondFill
+            case .warning: return .Icons.warningFill
+            case .info: return .Icons.infoFill
             }
         }
     }
@@ -288,7 +288,7 @@ struct AppStandardCenteredAmountField: View {
         Button {
             clearText()
         } label: {
-            Image(.xCircleLight)
+            Image(.Icons.xCircleLight)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 20, height: 20)
@@ -328,7 +328,7 @@ struct AppStandardCenteredAmountField: View {
                 .contentTransition(reduceMotion ? .identity : .opacity)
 
             if onSelectUnit != nil {
-                Image(.arrowSelectorFill)
+                Image(.Icons.arrowSelectorFill)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 8, height: 8)

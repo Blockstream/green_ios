@@ -158,7 +158,10 @@ private struct ButtonIconPreviewRow: View {
     }
 
     private var icon: some View {
-        Image(systemName: "hexagon")
+        Image(.Icons.placeholderLight)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 24, height: 24)
             .accessibilityHidden(true)
     }
 }

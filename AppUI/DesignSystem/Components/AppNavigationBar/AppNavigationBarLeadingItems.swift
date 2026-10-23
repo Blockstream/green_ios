@@ -31,7 +31,7 @@ struct AppNavigationBarLeadingWalletChip: ToolbarContent {
 
     private var label: some View {
         HStack(spacing: 8) {
-            Image(.walletLight)
+            Image(.Icons.walletLight)
                 .resizable()
                 .frame(width: iconSize, height: iconSize)
                 .foregroundStyle(.icon.brand)
@@ -56,7 +56,7 @@ struct AppNavigationBarLeadingBackTitle: ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Button(action: action) {
                 HStack(spacing: 8) {
-                    Image(.caretLeftLight)
+                    Image(.Icons.caretLeftLight)
                         .resizable()
                         .scaledToFit()
                         .frame(width: iconSize, height: iconSize)
@@ -96,7 +96,7 @@ struct AppNavigationBarLeadingLogo: ToolbarContent {
 
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Image("ic_logo_blockstream", bundle: .main)
+            Image(.Branding.blockstream)
                 .resizable()
                 .scaledToFit()
                 .frame(height: height)

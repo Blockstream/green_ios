@@ -49,8 +49,8 @@ struct AppAddressTextArea: View {
 
         var icon: ImageResource {
             switch self {
-            case .error: return .warningDiamondFill
-            case .warning: return .warningFill
+            case .error: return .Icons.warningDiamondFill
+            case .warning: return .Icons.warningFill
             }
         }
     }
@@ -251,7 +251,7 @@ struct AppAddressTextArea: View {
         Button {
             clearText()
         } label: {
-            Image(.xCircleLight)
+            Image(.Icons.xCircleLight)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 20, height: 20)

@@ -166,7 +166,7 @@ struct AppBottomSheet<Content: View>: View {
         Button {
             dismiss()
         } label: {
-            Image(.xBold)
+            Image(.Icons.xBold)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 16, height: 16)

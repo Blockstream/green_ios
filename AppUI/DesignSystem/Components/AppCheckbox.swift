@@ -23,7 +23,7 @@ struct AppCheckboxStyle: ToggleStyle {
             .strokeBorder(isEnabled ? .border.brand : .border.bold, lineWidth: 1)
             .frame(width: 20, height: 20)
             .overlay {
-                Image(.checkBold)
+                Image(.Icons.checkBold)
                     .resizable()
                     .scaledToFit()
                     .frame(width: 12, height: 12)
