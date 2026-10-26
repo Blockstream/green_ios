@@ -18,7 +18,6 @@ struct AppBottomSheet<Content: View>: View {
     }
 
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.onSheetHeightChange) private var onSheetHeightChange
 
     @State private var headerHeight: CGFloat?
@@ -47,15 +46,17 @@ struct AppBottomSheet<Content: View>: View {
 
     @ViewBuilder
     var body: some View {
+        let background = Color.surface.raised
+
         Group {
             if AppInterfaceStyle.usesLiquidGlass {
                 baseSheetLayout
             } else if #available(iOS 16.4, *) {
                 baseSheetLayout
                     .presentationBackground {
-                        Color.surface.raised
+                        background
                             .overlay {
-                                Color.surface.raised
+                                background
                                     .blendMode(.colorDodge)
                             }
                             .compositingGroup()
@@ -145,17 +146,19 @@ struct AppBottomSheet<Content: View>: View {
 
     @ViewBuilder
     private var closeButton: some View {
+        let shape = Circle()
+
         if #available(iOS 26.0, *), AppInterfaceStyle.usesLiquidGlass {
             baseCloseButton
                 .glassEffect(
                     .regular
-                        .tint(colorScheme == .dark ? .white.opacity(0.12) : .black.opacity(0.06))
+                        .tint(.control.fill.opacity(0.8))
                         .interactive(),
-                    in: Circle()
+                    in: shape
                 )
         } else {
             baseCloseButton
-                .background(.surface.overlay, in: Circle())
+                .background(.control.fill, in: shape)
         }
     }
 
@@ -167,7 +170,7 @@ struct AppBottomSheet<Content: View>: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 16, height: 16)
-                .foregroundStyle(AppInterfaceStyle.usesLiquidGlass ? Color.text.primary : Color.icon.subtle)
+                .foregroundStyle(AppInterfaceStyle.usesLiquidGlass ? .text.primary : .icon.subtle)
                 .frame(width: closeButtonHitTargetSize, height: closeButtonHitTargetSize)
                 .contentShape(Rectangle())
                 .accessibilityHidden(true)

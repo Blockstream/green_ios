@@ -28,6 +28,14 @@ enum AppColors {
         static let subtle: ColorResource = .Border.subtle
     }
 
+    enum Control {
+        static let fill: ColorResource = .Control.fill
+        static let thumb: ColorResource = .Control.thumb
+        static let thumbOff: ColorResource = .Control.thumbOff
+        static let trackOff: ColorResource = .Control.trackOff
+        static let borderOff: ColorResource = .Control.borderOff
+    }
+
     enum Feedback {
         enum Info {
             static let accent: ColorResource = .Feedback.Info.accent

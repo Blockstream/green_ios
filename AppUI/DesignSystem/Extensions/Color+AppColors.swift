@@ -4,6 +4,7 @@ extension Color {
     static let text = TextColors()
     static let action = ActionColors()
     static let border = BorderColors()
+    static let control = ControlColors()
     static let feedback = FeedbackColors()
     static let icon = IconColors()
     static let overlay = OverlayColors()
@@ -34,6 +35,14 @@ extension Color {
         let brand = Color(AppColors.Border.brand)
         let inverse = Color(AppColors.Border.inverse)
         let subtle = Color(AppColors.Border.subtle)
+    }
+
+    struct ControlColors {
+        let fill = Color(AppColors.Control.fill)
+        let thumb = Color(AppColors.Control.thumb)
+        let thumbOff = Color(AppColors.Control.thumbOff)
+        let trackOff = Color(AppColors.Control.trackOff)
+        let borderOff = Color(AppColors.Control.borderOff)
     }
 
     struct FeedbackColors {
