@@ -44,11 +44,11 @@ public class BleJadeConnection: HWConnectionProtocol {
                         return
                     }
                     self.teardown()
-                case .didDisconnectPeripheral(let peripheral, _, _):
-                    print("HW didDisconnectPeripheral")
+                case .didDisconnectPeripheral(let peripheral, _, let error):
                     guard peripheral.identifier == self.peripheral.identifier else {
                         return
                     }
+                    print("HW didDisconnectPeripheral: \(peripheral.identifier), error: \(String(describing: error))")
                     self.teardown()
                 default:
                     break
@@ -89,6 +89,7 @@ public class BleJadeConnection: HWConnectionProtocol {
                 }
             }
         } catch {
+            print("Jade BLE open failed: \(error)")
             try? await close()
             throw error
         }
@@ -141,10 +142,13 @@ public class BleJadeConnection: HWConnectionProtocol {
                 try await peripheral.setNotifyValue(true, forCharacteristicWithUUID: CLIENT_CHARACTERISTIC_CONFIG, ofServiceWithUUID: BleJadeConnection.SERVICE_UUID)
                 return
             } catch {
-                attempts += 1
-                try await Task.sleep(nanoseconds: 3 * 1_000_000_000)
-                if closed {
+                print("Jade BLE setNotifyValue failed (attempt \(attempts + 1)): \(error), peripheral state: \(peripheral.state)")
+                if closed || peripheral.state != .connected {
                     throw HWError.Disconnected("")
+                }
+                attempts += 1
+                if attempts < 3 {
+                    try await Task.sleep(nanoseconds: 3 * 1_000_000_000)
                 }
             }
         } while (attempts < 3)
@@ -218,11 +222,5 @@ public class BleJadeConnection: HWConnectionProtocol {
         characteristicCancellables.removeAll()
         centralCancellables.forEach { $0.cancel() }
         centralCancellables.removeAll()
-        let peripheral = peripheral
-        let centralManager = centralManager
-        Task.detached {
-            await peripheral.cancelAllOperations()
-            try? await centralManager?.cancelPeripheralConnection(peripheral)
-        }
     }
 }
