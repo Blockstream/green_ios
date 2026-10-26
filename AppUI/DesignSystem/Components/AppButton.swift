@@ -119,24 +119,55 @@ struct AppButtonStyle: ButtonStyle {
         return render(configuration.label, state: state)
     }
 
+    @ViewBuilder
     func render<Label: View>(_ label: Label, state: AppButtonConfiguration.State) -> some View {
-        let appearance = AppButtonConfiguration.Appearance.appearance(for: variant, state: state)
+        let canApplyLiquidGlassStyle = AppInterfaceStyle.usesLiquidGlass && variant != .tertiary
+        // Native glass owns pressed feedback; keep its tint and label contrast stable
+        let appearanceState = canApplyLiquidGlassStyle && state == .pressed ? .normal : state
+        let appearance = AppButtonConfiguration.Appearance.appearance(for: variant, state: appearanceState)
         let shape = RoundedRectangle(cornerRadius: 8)
 
-        return label
+        let content = label
             .font(size.typography)
             .foregroundStyle(appearance.foreground)
             .frame(minHeight: size.typography.lineHeight)
             .padding(.vertical, size.verticalPadding)
             .padding(.horizontal, size.horizontalPadding)
             .frame(maxWidth: .infinity)
-            .background(shape.fill(appearance.background))
-            .overlay {
-                if let border = appearance.borderColor {
-                    shape.strokeBorder(border, lineWidth: 1)
-                }
-            }
             .contentShape(shape)
+
+        if #available(iOS 26.0, *), canApplyLiquidGlassStyle {
+            content
+                .glassEffect(makeLiquidGlass(appearance: appearance, state: state), in: shape)
+        } else {
+            content
+                .background(shape.fill(appearance.background))
+                .overlay {
+                    if let border = appearance.borderColor {
+                        shape
+                            .strokeBorder(border, lineWidth: 1)
+                            .allowsHitTesting(false)
+                    }
+                }
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private func makeLiquidGlass(appearance: AppButtonConfiguration.Appearance, state: AppButtonConfiguration.State) -> Glass {
+        if state == .disabled {
+            return .regular.tint(appearance.background).interactive(false)
+        }
+
+        let glass: Glass
+
+        switch variant {
+        case .primary, .primaryInverted:
+            glass = .regular.tint(appearance.background)
+        case .secondary, .negative, .secondaryInverted, .tertiary:
+            glass = .regular
+        }
+
+        return glass.interactive()
     }
 
     private func getState(isPressed: Bool) -> AppButtonConfiguration.State {

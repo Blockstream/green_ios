@@ -389,6 +389,10 @@ Button("Delete", role: .destructive) {
 
 `.buttonStyle(AppButtonStyle(variant: .negative, size: .md))` is equivalent. Both forms also support `.disabled(...)` and `.fixedSize(horizontal: true, vertical: false)`.
 
+#### Liquid Glass
+
+Buttons support a basic Liquid Glass appearance on iOS 26+, with tinted primary variants, neutral secondary and negative variants, and muted disabled glass. Tertiary buttons retain their lightweight appearance. The Buttons catalog includes a `GlassEffectContainer` example to explore touch and drag feedback.
+
 #### Notes and limits
 
 - Choose the variant and size instead of overriding the label's font, colors, background, or border. Explicit styling inside a custom label can override the design system appearance, including the disabled state.
@@ -733,7 +737,7 @@ Observe selection changes at the screen level when they need to trigger filterin
 - If the selected ID is missing from `items`, the control shows no selection and leaves the binding unchanged. When removing the selected item, choose a valid replacement in the parent. An empty array displays no segments.
 - Labels are single-line strings and can truncate. Use short titles and check localized text at narrow widths and larger text sizes. Icons, custom label views, individual disabled segments, and size variants are not exposed by this API.
 - The component applies its font and colors through UIKit. SwiftUI `.font(...)` and `.foregroundStyle(...)` do not automatically style the segment titles. Change the component's tokens when updating its design.
-- On iOS 26, `AppInterfaceStyle.usesLiquidGlass` chooses the native glass appearance when `UIDesignRequiresCompatibility` is absent or `false`. Older iOS uses the legacy appearance. Glass material and native selection geometry remain under UIKit's control.
+- Segmented controls support the native Liquid Glass appearance on iOS 26. Older iOS uses the legacy appearance. Glass material and native selection geometry remain under UIKit's control.
 - Legacy styling hides UIKit's gray background images to show `.surface.base`, while keeping the native selection image. This depends on an undocumented internal image order. Check this appearance when updating supported iOS versions. Custom background images can change the native selection animation and rounded corners.
 
 ### Toggles
@@ -1001,6 +1005,8 @@ Toggle("Restore account", isOn: $isSelected)
 
 [AppIconButton](Components/AppIconButton.swift) is an icon-only button with `primary` and `secondary` variants. It uses semantic colors for normal, pressed, and disabled states. Primary buttons have a filled background; secondary buttons have a brand-colored border and a transparent background in the normal state. Disabled buttons use the disabled background and icon colors without a border.
 
+Icon buttons support a basic Liquid Glass appearance on iOS 26+, with tinted primary buttons, neutral secondary buttons, and muted disabled glass. Existing size and shape tokens apply. The Icon Buttons catalog includes a `GlassEffectContainer` example to explore touch and drag feedback.
+
 | Size | Button size | Icon size | Corner radius | Secondary border |
 | --- | --- | --- | --- | --- |
 | `sm` | 24 pt | 16 pt | 4 pt | 0.6 pt |
@@ -1118,7 +1124,7 @@ Apply `.disabled(...)` to a tile for an individual action, or to `AppActionBar` 
 
 - Labels are single-line and can truncate. Keep titles short and check localized text at the actual width. The bar remains horizontal and does not automatically reflow at larger text sizes; screen layout owns that decision.
 - The icon is scaled to fit a square with a 20 pt base size and is hidden from accessibility. Native `Button` supplies interaction semantics and uses the label content for its accessible name. There is no separate accessibility-label initializer parameter; use `.accessibilityLabel(...)` when needed.
-- On iOS 26+, `AppInterfaceStyle.usesLiquidGlass` enables native interactive glass with a constant tint taken from the normal state's background. Disabled label content is dimmed before the glass effect, and glass interactivity is disabled. Pressing does not change the tint or add a custom overlay.
+- Action tiles support a basic Liquid Glass appearance on iOS 26+, with tint from the normal state's background and native touch feedback. Disabled labels are dimmed and glass interaction is disabled.
 - `AppActionBar` wraps its row in `GlassEffectContainer` in glass mode; older iOS or compatibility mode uses the same horizontal layout without the container.
 
 ### Buy/send amount fields

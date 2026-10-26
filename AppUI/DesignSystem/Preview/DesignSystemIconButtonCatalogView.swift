@@ -89,6 +89,20 @@ private struct IconButtonPreviewRow: View {
             stateRow("Disabled") {
                 button.disabled(true)
             }
+
+            if #available(iOS 26.0, *), AppInterfaceStyle.usesLiquidGlass {
+                stateRow("Glass container - touch and drag") {
+                    let spacing: CGFloat = 8
+                    GlassEffectContainer(spacing: spacing) {
+                        HStack(spacing: spacing) {
+                            AppIconButton(image: icon, variant: .secondary, size: size) {}
+                                .accessibilityLabel("First action")
+                            AppIconButton(image: icon, variant: .primary, size: size) {}
+                                .accessibilityLabel("Second action")
+                        }
+                    }
+                }
+            }
         }
         .padding(.vertical, 8)
     }

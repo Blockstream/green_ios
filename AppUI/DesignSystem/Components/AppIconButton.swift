@@ -79,21 +79,51 @@ struct AppIconButtonStyle: ButtonStyle {
         return render(configuration.label, state: state)
     }
 
+    @ViewBuilder
     func render<Label: View>(_ label: Label, state: AppIconButtonConfiguration.State) -> some View {
-        let appearance = AppIconButtonConfiguration.Appearance.appearance(for: variant, state: state)
+        // Native glass owns pressed feedback; keep its tint and icon contrast stable
+        let appearanceState = AppInterfaceStyle.usesLiquidGlass && state == .pressed ? .normal : state
+        let appearance = AppIconButtonConfiguration.Appearance.appearance(for: variant, state: appearanceState)
         let shape = RoundedRectangle(cornerRadius: size.cornerRadius)
 
-        return label
+        let content = label
             .foregroundStyle(appearance.foreground)
             .frame(width: size.iconSize, height: size.iconSize)
             .padding(size.padding)
-            .background(shape.fill(appearance.background))
-            .overlay {
-                if let border = appearance.borderColor {
-                    shape.strokeBorder(border, lineWidth: size.borderWidth)
-                }
-            }
             .contentShape(shape)
+
+        if #available(iOS 26.0, *), AppInterfaceStyle.usesLiquidGlass {
+            content
+                .glassEffect(makeLiquidGlass(appearance: appearance, state: state), in: shape)
+        } else {
+            content
+                .background(shape.fill(appearance.background))
+                .overlay {
+                    if let border = appearance.borderColor {
+                        shape
+                            .strokeBorder(border, lineWidth: size.borderWidth)
+                            .allowsHitTesting(false)
+                    }
+                }
+        }
+    }
+
+    @available(iOS 26.0, *)
+    private func makeLiquidGlass(appearance: AppIconButtonConfiguration.Appearance, state: AppIconButtonConfiguration.State) -> Glass {
+        if state == .disabled {
+            return .regular.tint(appearance.background).interactive(false)
+        }
+
+        let glass: Glass
+
+        switch variant {
+        case .primary:
+            glass = .regular.tint(appearance.background)
+        case .secondary:
+            glass = .regular
+        }
+
+        return glass.interactive()
     }
 
     private func getState(isPressed: Bool) -> AppIconButtonConfiguration.State {

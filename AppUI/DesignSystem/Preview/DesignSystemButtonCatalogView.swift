@@ -109,6 +109,18 @@ private struct ButtonPreviewRow: View {
                 AppButton("Action", variant: variant.variant, size: size) {}
                     .disabled(true)
             }
+
+            if #available(iOS 26.0, *), AppInterfaceStyle.usesLiquidGlass {
+                stateRow("Glass container - touch and drag") {
+                    let spacing: CGFloat = 8
+                    GlassEffectContainer(spacing: spacing) {
+                        HStack(spacing: spacing) {
+                            AppButton("First", variant: .secondary, size: size) {}
+                            AppButton("Second", variant: .primary, size: size) {}
+                        }
+                    }
+                }
+            }
         }
         .padding(.vertical, 8)
     }
