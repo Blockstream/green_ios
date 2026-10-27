@@ -1858,6 +1858,62 @@ Presentations require a foreground-active scene and a positive duration. Otherwi
 
 With VoiceOver enabled, the toast is announced and stays visible until manually dismissed, replaced, or the scene deactivates. Automatic dismissal does not depend on speech-completion callbacks. Enabling VoiceOver cancels the timer; disabling it starts the configured duration timer again. The announcement uses the overlay's locale, matching the displayed text. The dismiss button includes a localizable accessibility hint.
 
+## Animations
+
+### Rive animations
+
+[AppRiveView](Animations/AppRiveView.swift) plays Rive animations on screens.
+
+#### Common usage
+
+The screen supplies the frame and optional playback state. Content is centered and aspect-fit inside that frame.
+
+```swift
+struct SuccessIllustration: View {
+    @State private var isPlaying = true
+    @State private var replayCount = 0
+
+    var body: some View {
+        VStack {
+            AppRiveView(.lightningSuccess, isPlaying: isPlaying)
+                .id(replayCount)
+                .frame(width: 160, height: 160)
+
+            Toggle("Play animation", isOn: $isPlaying)
+            Button("Replay") {
+                isPlaying = true
+                replayCount += 1
+            }
+        }
+    }
+}
+```
+
+`isPlaying` defaults to `true`. Setting it to `false` pauses at the current pose; initially paused content shows its starting pose. To restart, change a caller-owned `.id(...)` as above. A new identity creates a fresh player, including a fresh state machine.
+
+System Reduce Motion or `reduceMotion: true` renders the animation's initial pose without playing it. Changing the effective Reduce Motion preference recreates the player at its starting pose. This is a paused Rive rendering, not a separate snapshot image.
+
+If loading fails, the view shows an error-styled "Animation unavailable" message, or a warning icon when the message cannot fit. Both presentations use the accessibility label "Error: Animation unavailable". The failure is logged under the `Rive` category; a missing or invalid file cannot supply an initial pose.
+
+Each animation supplies a default accessibility label. Override `.accessibilityLabel(...)` with localized screen context where needed, or use `.accessibilityHidden(true)` when nearby text already conveys the same information. The English strings in this example are illustrative; use the screen's localization conventions in production.
+
+#### Asset naming and storage
+
+- Store new SwiftUI `.riv` exports in [Resources/Animations](Resources/Animations), with **AppUI** target membership in **Copy Bundle Resources**. Loading resolves the AppUI framework bundle, including in previews.
+- Use a unique **lowerCamelCase** semantic name describing the subject and purpose, such as `lightningSuccess.riv`. Match the filename stem exactly to its `AppRiveAnimation` case. Avoid spaces, export dates, version suffixes, and generic names such as `animation01`.
+- Keep names unique across AppUI resources even if source subfolders are added: Xcode group-based resource copying flattens these files into the framework bundle.
+- Register each export in `AppRiveAnimation`, including a meaningful accessibility label. Ensure its initial pose is visible and communicates the intended meaning, since Reduce Motion displays that pose without playback.
+- Author the intended default artboard and default state machine in Rive. The player selects the default artboard, then the default state machine (or the first state machine when no default is set). If none exists, it uses the first timeline animation. Keep loop behavior in the asset. Do not rely on incidental export ordering for files with multiple playback choices.
+- Leave existing UIKit assets in `gaios/Rive` under their current names while those screens still use them. `lightningSuccess.riv` is currently an identical copy of `gaios/Rive/lightning_success.riv` so each target owns its resource. When updating it during migration, keep both exports consistent. Remove the legacy copy and registry entry once their UIKit consumers are migrated.
+
+#### Notes and limits
+
+- Playback starts through Rive's `autoPlay` configuration, follows `isPlaying`, and pauses when the view disappears. SwiftUI appearance callbacks do not detect every covering view or scene transition; screens must pass `isPlaying: false` when playback should pause in those situations.
+- Playback follows the file's authored completion and loop behavior. A completed timeline can restart when playback is requested again; `isPlaying` is a playback request, not a binding reporting runtime completion.
+- Parsed files are cached; mutable models, artboards, and players belong to individual view instances. Changing the animation recreates its playback state.
+- This wrapper presents illustrations and disables touch interaction. Interactive state-machine inputs and completion callbacks require a separate, explicit API when a screen needs them.
+- The wrapper uses Rive's documented `RiveViewModel.view()` SwiftUI integration and `play()` / `pause()` controls. Revisit API compatibility when upgrading the runtime after migration.
+
 ## Resources
 
 - [Foundations](https://www.figma.com/design/P4eT5x6IKQxjHLY8w7ERQM/Foundations--Core-?node-id=143-1939&p=f&t=uxzRkDDtDL4Cp242-0)

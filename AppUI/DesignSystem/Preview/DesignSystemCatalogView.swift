@@ -27,6 +27,7 @@ public struct DesignSystemCatalogView: View {
         case tabBar
         case toast
         case localization
+        case riveView
 
         public var title: String {
             switch self {
@@ -54,6 +55,7 @@ public struct DesignSystemCatalogView: View {
             case .tabBar: return "Tab Bar"
             case .toast: return "Toast"
             case .localization: return "Localization"
+            case .riveView: return "Rive View"
             }
         }
 
@@ -83,6 +85,7 @@ public struct DesignSystemCatalogView: View {
             case .tabBar: DesignSystemTabBarCatalogView()
             case .toast: DesignSystemToastCatalogView()
             case .localization: LocalizationCatalogView()
+            case .riveView: RiveAnimationCatalogView()
             }
         }
     }
@@ -124,6 +127,10 @@ public struct DesignSystemCatalogView: View {
                 catalogRow("Tab Bar", systemImage: "rectangle.bottomthird.inset.filled", destination: .tabBar)
                 catalogRow("Toast", systemImage: "bell", destination: .toast)
             }
+
+            Section("Animations") {
+                catalogRow("Rive View", systemImage: "figure.walk.motion", destination: .riveView)
+            }
         }
         .listStyle(.insetGrouped)
     }
@@ -164,6 +171,7 @@ private struct DesignSystemCatalogPreview: View {
                     .navigationTitle(destination.title)
             }
         }
+        .tint(.icon.base)
     }
 }
 
