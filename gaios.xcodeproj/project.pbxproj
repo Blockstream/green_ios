@@ -875,6 +875,7 @@
 		C7102E6C30349915008CF090 /* CoinSortCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E6A30349915008CF090 /* CoinSortCell.swift */; };
 		C7102E6D30349915008CF090 /* CoinSortCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C7102E6B30349915008CF090 /* CoinSortCell.xib */; };
 		C7102E6F30349BCF008CF090 /* CoinSortModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7102E6E30349BC7008CF090 /* CoinSortModel.swift */; };
+		C716DB7A30923A1900A563B6 /* View+AppPadding.swift in Sources */ = {isa = PBXBuildFile; fileRef = C716DB7930923A1800A563B6 /* View+AppPadding.swift */; };
 		C71C83D2307E41B900C51766 /* AppCheckbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71C83D1307E41B900C51766 /* AppCheckbox.swift */; };
 		C71E2AA02FBB0263003E816A /* LTDetailsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71E2A9F2FBB0263003E816A /* LTDetailsModel.swift */; };
 		C71E2AA32FBB035A003E816A /* LTDetailsCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C71E2AA22FBB035A003E816A /* LTDetailsCell.swift */; };
@@ -1995,6 +1996,7 @@
 		C7102E6A30349915008CF090 /* CoinSortCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinSortCell.swift; sourceTree = "<group>"; };
 		C7102E6B30349915008CF090 /* CoinSortCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CoinSortCell.xib; sourceTree = "<group>"; };
 		C7102E6E30349BC7008CF090 /* CoinSortModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoinSortModel.swift; sourceTree = "<group>"; };
+		C716DB7930923A1800A563B6 /* View+AppPadding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "View+AppPadding.swift"; sourceTree = "<group>"; };
 		C71C83D1307E41B900C51766 /* AppCheckbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCheckbox.swift; sourceTree = "<group>"; };
 		C71E2A9F2FBB0263003E816A /* LTDetailsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTDetailsModel.swift; sourceTree = "<group>"; };
 		C71E2AA22FBB035A003E816A /* LTDetailsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTDetailsCell.swift; sourceTree = "<group>"; };
@@ -5204,6 +5206,7 @@
 				C759197730666CF800A4FE04 /* View+AppTypography.swift */,
 				C79422022FEA857F008FCE32 /* Color+AppColors.swift */,
 				C7E613FE3065281600CFF3FB /* ShapeStyle+Color.swift */,
+				C716DB7930923A1800A563B6 /* View+AppPadding.swift */,
 			);
 			path = Extensions;
 			sourceTree = "<group>";
@@ -5994,6 +5997,7 @@
 				C7017AC3307E2F5300B932C6 /* AppIntefaceStyle.swift in Sources */,
 				C7D51CAC307696440043194E /* AppColors.swift in Sources */,
 				C7F948383077B33900BA8073 /* DesignSystemButtonCatalogView.swift in Sources */,
+				C716DB7A30923A1900A563B6 /* View+AppPadding.swift in Sources */,
 				C730BF8B307E3DD50006F05B /* AppToggle.swift in Sources */,
 				C79E755C3078EE29000DCEEC /* DesignSystemNavigationBarCatalogView.swift in Sources */,
 				C7D51CAD307696440043194E /* AppTypography.Style+Font.swift in Sources */,

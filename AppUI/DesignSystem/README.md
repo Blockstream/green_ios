@@ -134,6 +134,94 @@ Fonts are registered automatically from the `AppUI` framework bundle, once per p
 3. Store the font's **PostScript name** from Font Book as a private constant in [AppTypography.swift](Tokens/AppTypography.swift) and use it for `fontName`. It may differ from the file name.
 4. Add or update styles. Check the rendered font in the Typography catalog and supported languages on actual screens. An invalid name may silently use a system font.
 
+### Layout padding
+
+[View+AppPadding.swift](Extensions/View+AppPadding.swift) defines standard content insets for full screens and bottom sheets.
+
+| Modifier | Horizontal | Top | Bottom | Use |
+| --- | --- | --- | --- | --- |
+| `.appScreenPadding()` | 20 pt | 12 pt | 14 pt | Root content container of a standard screen. |
+| `.appSheetPadding()` | 16 pt | 0 pt | 16 pt | Root content container inside [AppBottomSheet](Components/AppBottomSheet/AppBottomSheet.swift). |
+
+#### Common usage
+
+Apply `.appScreenPadding()` to the root layout stack of a non-scrolling screen, or to the inner content stack of a `ScrollView`:
+
+```swift
+// Static screen with top content and a bottom action area
+VStack(spacing: 20) {
+    Text("Receive address")
+        .font(.label.m)
+        .foregroundStyle(.text.subtle)
+
+    Spacer()
+
+    AppButton("Share", variant: .primary, size: .lg) {
+        shareAddress()
+    }
+}
+.appScreenPadding()
+.background(.surface.canvas)
+
+// Scrollable screen: apply inside ScrollView so scroll indicators stay at the screen edge
+ScrollView {
+    VStack(alignment: .leading, spacing: 16) {
+        screenSections
+    }
+    .appScreenPadding()
+}
+.background(.surface.canvas)
+```
+
+Apply `.appSheetPadding()` to the content container passed into `.appBottomSheet(...)` or `AppBottomSheet`. Its 16 pt horizontal inset aligns with the sheet header's horizontal padding, and the header already provides the top spacing:
+
+```swift
+.appBottomSheet(isPresented: $showsDetails, title: "Details") {
+    VStack(alignment: .leading, spacing: 16) {
+        Text("Transaction confirmed")
+            .font(.body.m)
+            .foregroundStyle(.text.primary)
+
+        AppButton("Done", variant: .primary, size: .md) {
+            showsDetails = false
+        }
+    }
+    .appSheetPadding()
+}
+```
+
+#### Incorrect usage
+
+Do not apply `.appScreenPadding()` to the outer `ScrollView` or after `.background(...)`. Padding outside a `ScrollView` insets the scroll indicator and clips the scrollable region, and padding after `.background(...)` leaves an uncolored border around the view:
+
+```swift
+// Incorrect: insets scroll indicators and leaves uncolored margins around the background
+ScrollView {
+    VStack(spacing: 16) {
+        screenSections
+    }
+}
+.background(.surface.canvas)
+.appScreenPadding()
+
+// Supported: pad the stack inside ScrollView and apply the background to the outer container
+ScrollView {
+    VStack(spacing: 16) {
+        screenSections
+    }
+    .appScreenPadding()
+}
+.background(.surface.canvas)
+```
+
+Do not use `.appScreenPadding()` inside `AppBottomSheet`, or add extra outer `.padding(.horizontal, ...)` on a container that already uses `.appScreenPadding()` or `.appSheetPadding()`.
+
+#### Notes and limits
+
+- `.appScreenPadding()` adds 14 pt of bottom padding inside SwiftUI's safe area. On Face ID iPhones (34 pt bottom safe area inset), this places bottom content 48 pt from the physical bottom edge of the screen while keeping a 14 pt margin on devices without a home indicator.
+- `.appSheetPadding()` does not add top padding because `AppBottomSheet` already spaces its header above the content region.
+- Neither modifier takes edge parameters. When a screen intentionally includes a full-bleed horizontal section (such as a pager or divider), apply explicit `.padding(...)` to the individual inset sections instead of stacking partial padding on top of `.appScreenPadding()`.
+
 ## Components
 
 ### Buttons
@@ -402,14 +490,13 @@ struct WalletsScreen: View {
                     showsWallets = false
                 }
             }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 16)
+            .appSheetPadding()
         }
     }
 }
 ```
 
-Content padding belongs to the call site. The component supplies the header's padding only. An optional `onDismiss` closure on `.appBottomSheet(...)` runs after the sheet closes; use it for cleanup, rather than treating every dismissal as a saved change.
+Content padding belongs to the call site; use [`.appSheetPadding()`](#layout-padding) for standard 16 pt horizontal and bottom insets. The component supplies the header's padding only. An optional `onDismiss` closure on `.appBottomSheet(...)` runs after the sheet closes; use it for cleanup, rather than treating every dismissal as a saved change.
 
 #### Custom header and heights
 
@@ -422,8 +509,7 @@ Use native `.sheet(...)` to customize the header. The following example uses the
             Text("Main wallet")
                 .font(.body.m)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
+        .appSheetPadding()
     }
     .fitPresentationDetentsToContent(additionalDetents: [.medium, .large])
 }
@@ -450,8 +536,7 @@ For native heights, put a `ScrollView`, `List`, or `Form` inside the content clo
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 16)
-            .padding(.bottom, 16)
+            .appSheetPadding()
         }
     }
     .presentationDetents([.medium, .large])
