@@ -8,7 +8,9 @@ struct FixedDynamicTypeRootView<Content: View>: View {
     }
 
     var body: some View {
-        content.dynamicTypeSize(.large)
+        content
+            .dynamicTypeSize(.large)
+            .environment(\.locale, Locale(identifier: LangHelper.shared.cachedCLang.code))
     }
 }
 

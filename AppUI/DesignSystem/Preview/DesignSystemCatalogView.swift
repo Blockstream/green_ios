@@ -26,6 +26,7 @@ public struct DesignSystemCatalogView: View {
         case alertBanners
         case tabBar
         case toast
+        case localization
 
         public var title: String {
             switch self {
@@ -52,6 +53,7 @@ public struct DesignSystemCatalogView: View {
             case .alertBanners: return "Alert Banners"
             case .tabBar: return "Tab Bar"
             case .toast: return "Toast"
+            case .localization: return "Localization"
             }
         }
 
@@ -80,6 +82,7 @@ public struct DesignSystemCatalogView: View {
             case .alertBanners: DesignSystemAlertBannerCatalogView()
             case .tabBar: DesignSystemTabBarCatalogView()
             case .toast: DesignSystemToastCatalogView()
+            case .localization: LocalizationCatalogView()
             }
         }
     }
@@ -95,6 +98,7 @@ public struct DesignSystemCatalogView: View {
             Section("Tokens") {
                 catalogRow("Colors", systemImage: "paintbrush", destination: .colors)
                 catalogRow("Typography", systemImage: "textformat", destination: .typography)
+                catalogRow("Localization", systemImage: "globe", destination: .localization)
             }
 
             Section("Components") {
