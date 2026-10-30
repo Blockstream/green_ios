@@ -59,6 +59,11 @@ public class LwkAccountBackend: AccountBackend, WaterfallsAccount {
             try Task.checkCancellation()
             try wollet.applyUpdate(update: update)
             if !update.onlyTip() {
+                // The wallet UI reloads cached balances when it receives this notification.
+                // Refresh the cache after applying the scan, before announcing the change.
+                if let balances = try? wollet.balance() {
+                    assets = balances.mapValues { Int64($0) }
+                }
                 networkBackend?.notifyTransaction(pointer: account.pointer)
             }
         }
