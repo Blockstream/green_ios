@@ -11,7 +11,7 @@ enum SendRoute {
     case confirm(SendTxConfirmViewModel)
     case success(SendSuccessViewModel)
     case failure(SendFailureViewModel)
-    case support(ZendeskErrorRequest)
+    case support(ZendeskRequest)
     case feeSelector(SendSwapFeeViewModel)
     case dialogSelectSubaccounts(DialogAccountsViewModel)
 }
@@ -124,7 +124,7 @@ final class SendCoordinator {
         return vc
     }
 
-    func contactUsViewController(request: ZendeskErrorRequest) -> ContactUsViewController? {
+    func contactUsViewController(request: ZendeskRequest) -> ContactUsViewController? {
         let storyboard = UIStoryboard(name: "HelpCenter", bundle: nil)
         if let vc = storyboard.instantiateViewController(withIdentifier: "ContactUsViewController") as? ContactUsViewController {
             vc.request = request
@@ -267,6 +267,10 @@ extension SendCoordinator {
             let vc = sendFailureViewController(model: model)
             await nav.presentAsync(vc, animated: true)
         case .support(let request):
+            if AppSettings.shared.gdkSettings?.tor == true {
+                nav.showOpenSupportUrl(request)
+                return
+            }
             if let vc = contactUsViewController(request: request) {
                 await nav.presentAsync(vc, animated: true)
             }
@@ -846,12 +850,7 @@ extension SendCoordinator: SendFailureViewModelDelegate {
 
     func sendFailureViewModelDidSupport(_ vm: SendFailureViewModel, error: any Error) {
         Task {
-            let request = ZendeskErrorRequest(
-                error: error.description().localized,
-                network: draft?.subaccount?.networkId,
-                paymentHash: nil,
-                shareLogs: false,
-                screenName: "FailedTransaction")
+            let request = ZendeskService.shared.makeRequest(screenName: "FailedTransaction", error: error.description().localized, network: draft?.subaccount?.networkId, shareLogs: false)
             await navigate(to: .support(request))
         }
     }

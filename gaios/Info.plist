@@ -153,7 +153,5 @@
 	<string>Dark</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>
 	<false/>
-	<key>ZENDESK_CLIENT_ID</key>
-	<string>$(ZENDESK_CLIENT_ID)</string>
 </dict>
 </plist>

@@ -363,6 +363,6 @@ extension AppSettingsViewController {
 
 extension AppSettingsViewController: DialogAboutViewControllerDelegate {
     func openContactUs() {
-        presentContactUsViewController(request: ZendeskErrorRequest(shareLogs: false))
+        presentContactUsViewController(request: ZendeskService.shared.makeRequest(shareLogs: false))
     }
 }

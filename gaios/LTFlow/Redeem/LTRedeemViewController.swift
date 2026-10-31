@@ -76,12 +76,7 @@ class LTRedeemViewController: UIViewController {
     }
     @MainActor
     func presentDialogErrorViewController(error: Error, paymentHash: String?) {
-        let request = ZendeskErrorRequest(
-            error: error.description().localized,
-            network: viewModel.wallet?.networkId ?? .electrumMainnet,
-            paymentHash: paymentHash,
-            shareLogs: false,
-            screenName: "EmptyLightningAccount")
+        let request = ZendeskService.shared.makeRequest(screenName: "EmptyLightningAccount", error: error.description().localized, network: viewModel.wallet?.networkId ?? .electrumMainnet, shareLogs: false)
         presentContactUsViewController(request: request)
     }
 }

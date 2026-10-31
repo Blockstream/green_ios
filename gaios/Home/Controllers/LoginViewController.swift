@@ -359,11 +359,7 @@ class LoginViewController: UIViewController {
     }
 
     func showReportError(msg: String) {
-        let request = ZendeskErrorRequest(
-            error: msg,
-            network: viewModel.wallet.networkId,
-            paymentHash: nil,
-            screenName: "Login")
+        let request = ZendeskService.shared.makeRequest(screenName: "Login", error: msg, network: viewModel.wallet.networkId)
         presentContactUsViewController(request: request)
     }
 
@@ -517,7 +513,8 @@ class LoginViewController: UIViewController {
     }
 
     @IBAction func alertLink(_ sender: Any) {
-        SafeNavigationManager.shared.navigate(remoteAlert?.link)
+        guard let link = remoteAlert?.link else { return }
+        SafeNavigationManager.shared.navigate(link)
     }
 }
 

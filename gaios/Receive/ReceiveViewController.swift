@@ -415,11 +415,7 @@ class ReceiveViewController: KeyboardViewController {
     }
     @MainActor
     func presentDialogErrorViewController(errStr: String) {
-        let request = ZendeskErrorRequest(
-            error: errStr,
-            network: vm.state.subaccount.networkId,
-            paymentHash: nil,
-            screenName: "Receive")
+        let request = ZendeskService.shared.makeRequest(screenName: "Receive", error: errStr, network: vm.state.subaccount.networkId)
         presentContactUsViewController(request: request)
     }
     @MainActor

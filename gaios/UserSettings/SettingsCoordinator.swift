@@ -20,7 +20,7 @@ enum SettingsRoute {
     case lightningDetails(LTDetailsViewModel)
     case lightningCreate(LTCreateViewModel)
     case amp(DialogAmpViewModel)
-    case contactSupport(ZendeskErrorRequest)
+    case contactSupport(ZendeskRequest)
     case jadeBoltzSwap(JadeBoltzSwapViewModel)
     case denominationExchange(DenominationExchangeViewModel)
     case autologout(DialogListViewModel)
@@ -297,7 +297,7 @@ final class SettingsCoordinator {
         )
     }
 
-    func contactUsViewController(_ request: ZendeskErrorRequest) -> ContactUsViewController? {
+    func contactUsViewController(_ request: ZendeskRequest) -> ContactUsViewController? {
         if let vc = UIStoryboard(name: "HelpCenter", bundle: nil)
             .instantiateViewController(withIdentifier: "ContactUsViewController") as? ContactUsViewController {
             vc.request = request
@@ -609,6 +609,6 @@ extension SettingsCoordinator: JadeBoltzSwapViewControllerDelegate {
 
 extension SettingsCoordinator: DialogAboutViewControllerDelegate {
     func openContactUs() {
-        navigate(to: .contactSupport(ZendeskErrorRequest(shareLogs: false)))
+        navigate(to: .contactSupport(ZendeskService.shared.makeRequest(shareLogs: false)))
     }
 }

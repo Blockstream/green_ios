@@ -355,6 +355,7 @@ class BuyBTCViewController: KeyboardViewController {
         showError(error.description().localized)
     }
     func proceedWithWidget(url: String?, quote: MeldQuoteItem) {
+        guard let url else { return }
         SafeNavigationManager.shared.navigate(url, exitApp: false, title: quote.serviceProvider) {
             // completion
             Task { [weak self] in

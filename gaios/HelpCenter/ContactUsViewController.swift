@@ -33,7 +33,7 @@ class ContactUsViewController: KeyboardViewController {
     @IBOutlet weak var torCheckbox: UIView!
     @IBOutlet weak var btnCopy: UIButton!
 
-    var request: ZendeskErrorRequest!
+    var request: ZendeskRequest!
 
     var imgUnchecked: UIImage {
         return UIImage(named: "ic_checkbox_off")!
@@ -139,25 +139,26 @@ class ContactUsViewController: KeyboardViewController {
     @IBAction func btnCopy(_ sender: Any) {
         startLoader(message: "id_copying".localized)
         DispatchQueue.main.async {
-            UIPasteboard.general.string = self.request.logs()
+            UIPasteboard.general.string = ZendeskService.shared.copyLogs()
             self.stopLoader()
             DropAlert().success(message: "id_copied_to_clipboard".localized, delay: 1.0)
         }
     }
 
     @IBAction func btnSubmit(_ sender: Any) {
-        request.email = emailField.text
-        request.message = messageTextView.text
+        request.email = emailField.text ?? ""
+        request.message = messageTextView.text ?? ""
+        if torEnabled {
+            showOpenSupportUrl(request)
+            return
+        }
         Task {
             startLoader(message: "id_submitting_support_request".localized)
-            let res = await Task.detached(priority: .background) {
-                try await ZendeskSdk.shared.submitNewTicket(req: self.request)
-            }.result
-            stopLoader()
-            switch res {
-            case .success:
+            do {
+                _ = try await ZendeskService.shared.submitNewTicket(req: request)
+                stopLoader()
                 let viewModel = AlertViewModel(title: "id_support_request_created".localized,
-                                               hint:"id_you_will_receive_an_email_from".localized)
+                                               hint: "id_you_will_receive_an_email_from".localized)
                 let storyboard = UIStoryboard(name: "Alert", bundle: nil)
                 if let vc = storyboard.instantiateViewController(withIdentifier: "AlertViewController") as? AlertViewController {
                     vc.viewModel = viewModel
@@ -165,7 +166,8 @@ class ContactUsViewController: KeyboardViewController {
                     vc.modalPresentationStyle = .overFullScreen
                     self.present(vc, animated: false, completion: nil)
                 }
-            case .failure(let error):
+            } catch {
+                stopLoader()
                 DropAlert().error(message: error.localizedDescription)
             }
         }

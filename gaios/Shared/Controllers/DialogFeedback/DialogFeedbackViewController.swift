@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import core
 
 protocol DialogFeedbackViewControllerDelegate: AnyObject {
     func didSend(rating: Int, email: String?, comment: String)
@@ -221,21 +222,25 @@ class DialogFeedbackViewController: KeyboardViewController {
     }
 
     @IBAction func btnSend(_ sender: Any) {
+        var request = ZendeskService.shared.makeRequest(type: .feedback, shareLogs: false)
+        request.email = emailField.text ?? ""
+        request.message = messageTextView.text ?? ""
+        if AppSettings.shared.gdkSettings?.tor == true {
+            showOpenSupportUrl(request, completion: { [weak self] in
+                self?.dismiss(.cancel)
+            })
+            return
+        }
         Task {
             startAnimating()
-            let res = await Task.detached(priority: .background) { [weak self] in
-                var request = ZendeskErrorRequest(shareLogs: false, type: .feedback)
-                request.email = await self?.emailField.text
-                request.message = await self?.messageTextView.text
-                _ = try await ZendeskSdk.shared.submitNewTicket(req: request)
-            }.result
-            stopAnimating()
-            switch res {
-            case .success:
+            do {
+                _ = try await ZendeskService.shared.submitNewTicket(req: request)
+                stopAnimating()
+                DropAlert().info(message: "id_you_will_receive_an_email_from".localized)
                 dismiss(.send)
-            case .failure(let error):
+            } catch {
+                stopAnimating()
                 DropAlert().error(message: error.localizedDescription)
-                dismiss(.cancel)
             }
         }
     }

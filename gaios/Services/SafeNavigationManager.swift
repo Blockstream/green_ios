@@ -6,15 +6,15 @@ class SafeNavigationManager {
 
     static let shared = SafeNavigationManager()
 
-    public func navigate(_ urlString: String?, exitApp: Bool = false, title: String? = nil, completion: (() -> Void)? = nil) {
-        guard let urlString = urlString, let url = URL(string: urlString) else {
+    public func navigate(_ urlString: String, exitApp: Bool = false, title: String? = nil, completion: (() -> Void)? = nil) {
+        guard let url = URL(string: urlString) else {
             return
         }
-        confirm(url, exitApp: exitApp, title: title, completion: completion)
+        navigate(url, exitApp: exitApp, title: title, completion: completion)
     }
 
-    public func navigate(_ url: URL, exitApp: Bool = false) {
-        confirm(url, exitApp: exitApp)
+    public func navigate(_ url: URL, exitApp: Bool = false, title: String? = nil, completion: (() -> Void)? = nil) {
+        confirm(url, exitApp: exitApp, title: title, completion: completion)
     }
 
     private func confirm(_ url: URL, exitApp: Bool, title: String? = nil, completion: (() -> Void)? = nil) {

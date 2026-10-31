@@ -233,11 +233,7 @@ extension PairingSuccessViewController: GenuineCheckEndViewControllerDelegate {
 
     @MainActor
     func presentDialogErrorViewController(error: Error) {
-        let request = ZendeskErrorRequest(
-            error: error.description().localized,
-            network: .electrumMainnet,
-            shareLogs: false,
-            screenName: "FailedGenuineCheck")
+        let request = ZendeskService.shared.makeRequest(screenName: "FailedGenuineCheck", error: error.description().localized, network: .electrumMainnet, shareLogs: false)
         presentContactUsViewController(request: request)
     }
 }

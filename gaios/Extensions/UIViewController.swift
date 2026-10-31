@@ -39,17 +39,19 @@ extension UIViewController {
     }
 
     @MainActor
-    func showOpenSupportUrl(_ request: ZendeskErrorRequest) {
-        Task {
-            let url = await ZendeskSdk.shared.createNewTicketUrl(req: request)
-            if let url = url {
-                SafeNavigationManager.shared.navigate(url)
+    func showOpenSupportUrl(_ request: ZendeskRequest, completion: (() -> Void)? = nil) {
+        do {
+            guard let url = ZendeskService.shared.createNewTicketUrl(req: request) else {
+                throw ZendeskError.invalidInput
             }
+            SafeNavigationManager.shared.navigate(url, completion: completion)
+        } catch {
+            DropAlert().error(message: error.localizedDescription)
         }
     }
 
     @MainActor
-    func presentContactUsViewController(request: ZendeskErrorRequest, isPush: Bool = false) {
+    func presentContactUsViewController(request: ZendeskRequest, isPush: Bool = false) {
         if AppSettings.shared.gdkSettings?.tor ?? false {
             self.showOpenSupportUrl(request)
             return

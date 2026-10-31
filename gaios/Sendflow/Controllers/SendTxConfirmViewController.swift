@@ -602,12 +602,7 @@ extension SendTxConfirmViewController: SendFailViewControllerDelegate {
 
     @MainActor
     func presentDialogErrorViewController(error: Error, paymentHash: String?) {
-        let request = ZendeskErrorRequest(
-            error: error.description().localized,
-            network: viewModel.network,
-            paymentHash: paymentHash,
-            shareLogs: false,
-            screenName: "FailedTransaction")
+        let request = ZendeskService.shared.makeRequest(screenName: "FailedTransaction", error: error.description().localized, network: viewModel.network, shareLogs: false)
         presentContactUsViewController(request: request)
     }
 }

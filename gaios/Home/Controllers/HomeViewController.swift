@@ -184,7 +184,8 @@ class HomeViewController: UIViewController {
     }
 
     func remoteAlertLink() {
-        SafeNavigationManager.shared.navigate(remoteAlert?.link)
+        guard let link = remoteAlert?.link else { return }
+        SafeNavigationManager.shared.navigate(link)
     }
 
     func walletDelete(_ index: String) {

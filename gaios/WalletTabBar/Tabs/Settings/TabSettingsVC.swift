@@ -151,7 +151,7 @@ extension TabSettingsVC: UITableViewDelegate, UITableViewDataSource {
         case .header:
             return
         case .support:
-            coordinator.navigate(to: .contactSupport(ZendeskErrorRequest(shareLogs: false)))
+            coordinator.navigate(to: .contactSupport(ZendeskService.shared.makeRequest(shareLogs: false)))
         case .unifiedDenominationExchange:
             coordinator.navigate(to: .denominationExchange(coordinator.denominationExchangeViewModel()))
         case .logout:
@@ -176,7 +176,12 @@ extension TabSettingsVC: UITableViewDelegate, UITableViewDataSource {
             coordinator.navigate(to: .pgp(coordinator.pgpViewModel()))
         case .supportID:
             Task {
-                let supportId = await SupportManager.shared.str()
+                let supportId = ZendeskService.supportId(
+                    manager: viewModel.wm,
+                    nodeId: viewModel.wm
+                        .glNetworkBackendOrNil()?.session
+                        .nodeState()?.id
+                )
                 await MainActor.run {
                     UIPasteboard.general.string = supportId
                     DropAlert().info(message: "id_copied_to_clipboard".localized, delay: 1.0)

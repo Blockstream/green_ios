@@ -253,11 +253,7 @@ class TwoFactorAuthViewController: KeyboardViewController {
     }
 
     @IBAction func btnInfoSupport(_ sender: Any) {
-        let request = ZendeskErrorRequest(
-            network: .greenMainnet,
-            shareLogs: false,
-            screenName: "2FA"
-        )
+        let request = ZendeskService.shared.makeRequest(screenName: "2FA", network: .greenMainnet, shareLogs: false)
         showOpenSupportUrl(request)
         dismiss(.cancel)
     }

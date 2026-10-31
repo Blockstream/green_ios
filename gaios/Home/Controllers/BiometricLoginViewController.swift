@@ -196,11 +196,7 @@ class BiometricLoginViewController: UIViewController {
     }
 
     func showReportError(msg: String) {
-        let request = ZendeskErrorRequest(
-            error: msg,
-            network: viewModel.wallet.networkId,
-            paymentHash: nil,
-            screenName: "Login")
+        let request = ZendeskService.shared.makeRequest(screenName: "Login", error: msg, network: viewModel.wallet.networkId)
         presentContactUsViewController(request: request)
     }
 
