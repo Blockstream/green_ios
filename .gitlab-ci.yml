@@ -222,7 +222,7 @@ upload_apple_store:
   - echo $GCLOUD_PUSH_KEY > $TMPF
   - export GOOGLE_APPLICATION_CREDENTIALS=$TMPF
   - gcloud auth activate-service-account --key-file=$TMPF
-  - gsutil cp -r $CI_PROJECT_DIR/$FOLDER gs://$URLPATH
+  - gcloud storage cp --recursive "$CI_PROJECT_DIR/$FOLDER" "gs://$URLPATH"
   - echo "https://storage.googleapis.com/$URLPATH$URL_SUFFIX"
 
 cp_gcloud_development:
