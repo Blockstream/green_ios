@@ -585,7 +585,6 @@
 		8153AD2B2CEF21FA0030CE8F /* CreateAccountCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8153AD2A2CEF21F60030CE8F /* CreateAccountCell.swift */; };
 		8153AD2D2CEF24880030CE8F /* CreateAccountCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 8153AD2C2CEF24880030CE8F /* CreateAccountCell.xib */; };
 		8153DD6A301C071B009017BB /* ThreadSafe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8153DD69301C070F009017BB /* ThreadSafe.swift */; };
-		81B7E2A2307FA10000193E99 /* SingleTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B7E2A1307FA10000193E99 /* SingleTask.swift */; };
 		8153DD6E301C1EB9009017BB /* AsyncAlgorithms in Frameworks */ = {isa = PBXBuildFile; productRef = 8153DD6D301C1EB9009017BB /* AsyncAlgorithms */; };
 		815C0DCD3009996B00D53221 /* DialogCountlyViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815C0DCC3009996B00D53221 /* DialogCountlyViewController.swift */; };
 		815D63A42F6426FC000A4CD7 /* SwapManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 815D63A32F6426E9000A4CD7 /* SwapManager.swift */; };
@@ -713,6 +712,7 @@
 		81B0DC452E94792400CE6F5D /* LwkBoltzBackend.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B0DC442E94791D00CE6F5D /* LwkBoltzBackend.swift */; };
 		81B0DDBA2DA51B3500B036FB /* ConnectViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B0DDB92DA51B3000B036FB /* ConnectViewModel.swift */; };
 		81B2350F2A6A8BCD00B8FF5D /* Countly in Frameworks */ = {isa = PBXBuildFile; productRef = 81B2350E2A6A8BCD00B8FF5D /* Countly */; };
+		81B7E2A2307FA10000193E99 /* SingleTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B7E2A1307FA10000193E99 /* SingleTask.swift */; };
 		81B7FD222A8F959C0024A0E8 /* URLSchemeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B7FD212A8F959C0024A0E8 /* URLSchemeManager.swift */; };
 		81BAD32D289BD66900FF0F54 /* WalletNavigator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81BAD32C289BD66900FF0F54 /* WalletNavigator.swift */; };
 		81BB2C7E2215B86A0015F086 /* SystemMessageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81BB2C7D2215B86A0015F086 /* SystemMessageViewController.swift */; };
@@ -1721,7 +1721,6 @@
 		8153AD2A2CEF21F60030CE8F /* CreateAccountCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateAccountCell.swift; sourceTree = "<group>"; };
 		8153AD2C2CEF24880030CE8F /* CreateAccountCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CreateAccountCell.xib; sourceTree = "<group>"; };
 		8153DD69301C070F009017BB /* ThreadSafe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreadSafe.swift; sourceTree = "<group>"; };
-		81B7E2A1307FA10000193E99 /* SingleTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleTask.swift; sourceTree = "<group>"; };
 		8158974A2701980700DDF6D4 /* HWError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HWError.swift; sourceTree = "<group>"; };
 		815A804329B3D44300269027 /* WalletsStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletsStorage.swift; sourceTree = "<group>"; };
 		815A804529B3D4B600269027 /* KeychainStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStorage.swift; sourceTree = "<group>"; };
@@ -1848,6 +1847,7 @@
 		81AED313307F9E0C00193E99 /* LwkSyncLoop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LwkSyncLoop.swift; sourceTree = "<group>"; };
 		81B0DC442E94791D00CE6F5D /* LwkBoltzBackend.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LwkBoltzBackend.swift; sourceTree = "<group>"; };
 		81B0DDB92DA51B3000B036FB /* ConnectViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectViewModel.swift; sourceTree = "<group>"; };
+		81B7E2A1307FA10000193E99 /* SingleTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SingleTask.swift; sourceTree = "<group>"; };
 		81B7FD212A8F959C0024A0E8 /* URLSchemeManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = URLSchemeManager.swift; sourceTree = "<group>"; };
 		81BAD32C289BD66900FF0F54 /* WalletNavigator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WalletNavigator.swift; sourceTree = "<group>"; };
 		81BB2C7D2215B86A0015F086 /* SystemMessageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMessageViewController.swift; sourceTree = "<group>"; };
@@ -2014,6 +2014,7 @@
 		C71E2AA22FBB035A003E816A /* LTDetailsCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTDetailsCell.swift; sourceTree = "<group>"; };
 		C71E2AA42FBB03F9003E816A /* LTDetailsCellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTDetailsCellModel.swift; sourceTree = "<group>"; };
 		C71E2AA62FBB0419003E816A /* LTDetailsCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = LTDetailsCell.xib; sourceTree = "<group>"; };
+		C72E1AF7309B975600CA9AC2 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		C730BF8A307E3DD50006F05B /* AppToggle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppToggle.swift; sourceTree = "<group>"; };
 		C73BBC312FEA6CD300F42006 /* Colors.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Colors.xcassets; sourceTree = "<group>"; };
 		C73BBC362FEA775C00F42006 /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
@@ -3255,6 +3256,7 @@
 		34A65DBA30752BCB0034B958 /* AppUI */ = {
 			isa = PBXGroup;
 			children = (
+				C72E1AF7309B975600CA9AC2 /* README.md */,
 				346799BE306D2A68003E87F2 /* Media.xcassets */,
 				C78AD7D130937BFF00A76EC4 /* Localizable.xcstrings */,
 				C73BBC332FEA773700F42006 /* DesignSystem */,
