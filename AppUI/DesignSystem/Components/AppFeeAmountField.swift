@@ -16,13 +16,13 @@ struct AppFeeAmountField: View {
             message.characters.isEmpty
         }
 
-        var accessibilityMessage: String {
+        var accessibilityMessage: LocalizedStringResource {
             let text = String(message.characters)
             switch self {
             case .error:
-                return String(localized: "Error: \(text)")
+                return "Error: \(text)"
             case .warning:
-                return String(localized: "Warning: \(text)")
+                return "Warning: \(text)"
             }
         }
 
@@ -56,6 +56,7 @@ struct AppFeeAmountField: View {
     }
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var text: String
@@ -65,7 +66,7 @@ struct AppFeeAmountField: View {
     @ScaledMetric(relativeTo: AppTypography.Label.sm.relativeTo) private var feedbackIconSize = AppTypography.Label.sm.lineHeight
 
     private let unit: String
-    private let placeholder: LocalizedStringKey
+    private let placeholder: LocalizedStringResource
     private let feedback: Feedback?
     private let focused: FocusState<Bool>.Binding?
     private let accessibilityLabel: Text
@@ -76,11 +77,11 @@ struct AppFeeAmountField: View {
     init(
         text: Binding<String>,
         unit: String = "sats/vB",
-        placeholder: LocalizedStringKey = "",
+        placeholder: LocalizedStringResource = "",
         feedback: Feedback? = nil,
         focused: FocusState<Bool>.Binding? = nil,
-        accessibilityLabel: LocalizedStringKey = "Fee",
-        unitAccessibilityLabel: LocalizedStringKey = "Satoshis per virtual byte"
+        accessibilityLabel: LocalizedStringResource = .idFee,
+        unitAccessibilityLabel: LocalizedStringResource = "Satoshis per virtual byte"
     ) {
         _text = text
         self.unit = unit
@@ -139,7 +140,9 @@ struct AppFeeAmountField: View {
         .animation(stateAnimation, value: visibleFeedback)
         .onChange(of: visibleFeedback) { value in
             guard let value else { return }
-            UIAccessibility.post(notification: .announcement, argument: value.accessibilityMessage)
+            var message = value.accessibilityMessage
+            message.locale = locale
+            UIAccessibility.post(notification: .announcement, argument: String(localized: message))
         }
     }
 

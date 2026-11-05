@@ -32,22 +32,21 @@ struct AppToggle<Label: View>: View {
 
     private let label: Label
 
-    init(
-        isOn: Binding<Bool>,
-        @ViewBuilder label: () -> Label
-    ) {
+    init(isOn: Binding<Bool>, @ViewBuilder label: () -> Label) {
         _isOn = isOn
         self.label = label()
     }
 
     var body: some View {
-        Toggle(isOn: $isOn) { label }
-            .toggleStyle(.appSwitch)
+        Toggle(isOn: $isOn) {
+            label
+        }
+        .toggleStyle(.appSwitch)
     }
 }
 
 extension AppToggle where Label == Text {
-    init(_ title: LocalizedStringKey, isOn: Binding<Bool>) {
+    init(_ title: LocalizedStringResource, isOn: Binding<Bool>) {
         self.init(isOn: isOn) { Text(title) }
     }
 }

@@ -17,15 +17,15 @@ struct AppStandardCenteredAmountField: View {
             message.characters.isEmpty
         }
 
-        var accessibilityMessage: String {
+        var accessibilityMessage: LocalizedStringResource {
             let text = String(message.characters)
             switch self {
             case .error:
-                return String(localized: "Error: \(text)")
+                return "Error: \(text)"
             case .warning:
-                return String(localized: "Warning: \(text)")
+                return "Warning: \(text)"
             case .info:
-                return String(localized: "Info: \(text)")
+                return "Info: \(text)"
             }
         }
 
@@ -63,6 +63,7 @@ struct AppStandardCenteredAmountField: View {
     }
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.locale) private var locale
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @Binding private var text: String
@@ -76,7 +77,7 @@ struct AppStandardCenteredAmountField: View {
     @ScaledMetric(relativeTo: AppTypography.Label.sm.relativeTo) private var feedbackIconSize = AppTypography.Label.sm.lineHeight
 
     private let unit: String
-    private let placeholder: LocalizedStringKey
+    private let placeholder: LocalizedStringResource
     private let conversion: String?
     private let feedback: Feedback?
     private let focused: FocusState<Bool>.Binding?
@@ -90,13 +91,13 @@ struct AppStandardCenteredAmountField: View {
     init(
         text: Binding<String>,
         unit: String,
-        placeholder: LocalizedStringKey = "",
+        placeholder: LocalizedStringResource = "",
         conversion: String? = nil,
         feedback: Feedback? = nil,
         focused: FocusState<Bool>.Binding? = nil,
-        accessibilityLabel: LocalizedStringKey = "Amount",
-        clearAccessibilityLabel: LocalizedStringKey = "Clear amount",
-        unitAccessibilityLabel: LocalizedStringKey = "Currency",
+        accessibilityLabel: LocalizedStringResource = .idAmount,
+        clearAccessibilityLabel: LocalizedStringResource = "Clear amount",
+        unitAccessibilityLabel: LocalizedStringResource = .idCurrency,
         onSelectUnit: (() -> Void)? = nil
     ) {
         _text = text
@@ -165,7 +166,9 @@ struct AppStandardCenteredAmountField: View {
         .animation(stateAnimation, value: visibleFeedback)
         .onChange(of: visibleFeedback) { value in
             guard let value else { return }
-            UIAccessibility.post(notification: .announcement, argument: value.accessibilityMessage)
+            var message = value.accessibilityMessage
+            message.locale = locale
+            UIAccessibility.post(notification: .announcement, argument: String(localized: message))
         }
     }
 

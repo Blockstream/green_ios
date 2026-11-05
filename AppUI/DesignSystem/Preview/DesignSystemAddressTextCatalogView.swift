@@ -76,7 +76,7 @@ struct DesignSystemAddressTextCatalogView: View {
         .background(.surface.canvas)
     }
 
-    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 16) {
             Text(title)
                 .font(.title.sSemiBold)
@@ -86,7 +86,7 @@ struct DesignSystemAddressTextCatalogView: View {
         }
     }
 
-    private func example<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+    private func example<Content: View>(_ title: LocalizedStringResource, @ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 8) {
             Text(title)
                 .font(.label.sm)

@@ -44,11 +44,7 @@ struct AppLink<Content: View>: View {
     let action: () -> Void
     let label: Content
 
-    init(
-        size: AppLinkConfiguration.Size,
-        action: @escaping () -> Void,
-        @ViewBuilder label: () -> Content
-    ) {
+    init(size: AppLinkConfiguration.Size, action: @escaping () -> Void, @ViewBuilder label: () -> Content) {
         self.size = size
         self.action = action
         self.label = label()
@@ -64,7 +60,7 @@ struct AppLink<Content: View>: View {
 
 extension AppLink where Content == AppLinkLabel {
     init(
-        _ title: LocalizedStringKey,
+        _ title: LocalizedStringResource,
         size: AppLinkConfiguration.Size,
         hasIcon: Bool = true,
         action: @escaping () -> Void
@@ -76,7 +72,7 @@ extension AppLink where Content == AppLinkLabel {
 }
 
 struct AppLinkLabel: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let size: AppLinkConfiguration.Size
     let hasIcon: Bool
 

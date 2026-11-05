@@ -139,10 +139,10 @@ private struct EnableLightningCatalogScreen: View {
 private struct LightningBenefitRow: View {
     @ScaledMetric(relativeTo: AppTypography.Label.m.relativeTo) private var iconSize = AppTypography.Label.m.lineHeight
 
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let systemImage: String
 
-    init(_ title: LocalizedStringKey, systemImage: String) {
+    init(_ title: LocalizedStringResource, systemImage: String) {
         self.title = title
         self.systemImage = systemImage
     }

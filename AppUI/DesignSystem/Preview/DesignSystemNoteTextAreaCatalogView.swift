@@ -3,7 +3,7 @@ import SwiftUI
 
 // Note text area preview only and does not require review
 struct DesignSystemNoteTextAreaCatalogView: View {
-    private static let placeholder: LocalizedStringKey = "Add a note (only you can see it)."
+    private static let placeholder: LocalizedStringResource = "Add a note (only you can see it)."
     private static let sampleNote = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do"
 
     private static let warningWithLinkMessage: AttributedString = {

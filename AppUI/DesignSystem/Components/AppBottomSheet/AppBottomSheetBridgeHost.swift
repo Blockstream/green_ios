@@ -8,7 +8,7 @@ public struct AppBottomSheetBridgeHost<Action, SheetContent: View>: View {
     @State private var didPresentSheetContent = false
     @State private var didResolveDismissal = false
 
-    private let title: LocalizedStringKey
+    private let title: LocalizedStringResource
     private let onDismiss: (Action?) -> Void
     private let content: (@escaping (Action?) -> Void) -> SheetContent
 
@@ -16,7 +16,7 @@ public struct AppBottomSheetBridgeHost<Action, SheetContent: View>: View {
     private let presentationVerificationPollIntervalNanoseconds: UInt64 = 50_000_000
 
     public init(
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         onDismiss: @escaping (Action?) -> Void,
         @ViewBuilder content: @escaping (@escaping (Action?) -> Void) -> SheetContent
     ) {

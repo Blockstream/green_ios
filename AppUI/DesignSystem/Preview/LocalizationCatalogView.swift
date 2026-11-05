@@ -14,6 +14,7 @@ struct LocalizationCatalogView: View {
     @State private var attempts = 3
     @State private var blockNumber = 840_000
     @State private var confirmations = 2
+    @State private var showsSaveSheet = false
 
     private let supportedLanguages: [SupportedLanguage] = [
         SupportedLanguage(id: "en", name: "English", flag: "🇺🇸"),
@@ -135,11 +136,9 @@ struct LocalizationCatalogView: View {
             }
 
             Section("5. Button with Localized Content") {
-                Button {
-                } label: {
-                    Text(.idSave)
+                AppButton(.idSave, variant: .primary, size: .lg) {
+                    showsSaveSheet = true
                 }
-                .buttonStyle(.borderedProminent)
 
                 Button(role: .cancel) {
                 } label: {
@@ -149,6 +148,12 @@ struct LocalizationCatalogView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .appBottomSheet(isPresented: $showsSaveSheet, title: .idSave) {
+            AppButton(.idCancel, variant: .secondary, size: .md) {
+                showsSaveSheet = false
+            }
+            .padding(20)
+        }
         .environment(\.locale, activeLocale)
     }
 

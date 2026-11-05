@@ -352,7 +352,7 @@ Variants: `primary`, `secondary`, `tertiary`, `primaryInverted`, `negative`, and
 Buttons fill the available width by default. Use `.disabled(...)` for unavailable actions; the style handles the appearance and native `Button` handles interaction.
 
 ```swift
-AppButton("Continue", variant: .primary, size: .lg) {
+AppButton(.idContinue, variant: .primary, size: .lg) {
     continueFlow()
 }
 .disabled(!canContinue)
@@ -577,7 +577,7 @@ Use [`.appBottomSheet(...)`](Components/AppBottomSheet/View+AppBottomSheet.swift
 
 | Option | Default | Behavior |
 | --- | --- | --- |
-| `title` | Required | A `LocalizedStringKey` displayed in the header. |
+| `title` | Required | A `LocalizedStringResource` displayed in the header. |
 | `titleAlignment` | `.leading` | Use `.center` to center the title. |
 | `showsCloseButton` | `true` | Shows a button that dismisses the enclosing sheet. |
 
@@ -798,7 +798,7 @@ The style can also be applied to a parent such as `Form` to style its native tog
 
 - `AppToggle` adds no fixed width, height, padding, or card background. Its `LabeledContent` layout depends on the container and any `.labeledContentStyle` supplied by the caller. The switch retains its native size.
 - Icons and subtitles are caller-provided label content, not separate component parameters. Keep descriptive text in the label and hide decorative icons from accessibility.
-- The title initializer accepts `LocalizedStringKey`. The English titles above are illustrative; provide translations for app-facing text. Use `Text(verbatim:)` for literal sample data such as the masked email address.
+- The title initializer accepts `LocalizedStringResource`. Use generated catalog symbols for app-facing titles and `Text(verbatim:)` for literal sample data such as the masked email address.
 - A constant binding displays a fixed state and does not persist user changes. Use parent-owned mutable state for interactive settings. Persistence and other side effects belong to the caller.
 
 ### Checkboxes
@@ -807,7 +807,7 @@ The style can also be applied to a parent such as `Form` to style its native tog
 
 #### Common usage
 
-The control sizes to its label content. The string initializer takes a visible label as a `LocalizedStringKey`.
+The control sizes to its label content. The string initializer takes a visible label as a `LocalizedStringResource`.
 
 ```swift
 import SwiftUI
@@ -865,7 +865,7 @@ The action belongs to the screen; `AppLink` does not accept a destination URL or
 
 #### Common usage
 
-The title initializer takes visible text as a `LocalizedStringKey`. It includes a trailing external-link icon by default. The icon is fixed at 16x16 pt, with 4 pt between the text and icon.
+The title initializer takes visible text as a `LocalizedStringResource`. It includes a trailing external-link icon by default. The icon is fixed at 16x16 pt, with 4 pt between the text and icon.
 
 ```swift
 import SwiftUI
@@ -945,7 +945,7 @@ Button {
 
 #### Common usage
 
-The first string is a visible label, accepted as `LocalizedStringKey`.
+The first argument is the visible label and accepts `LocalizedStringResource`.
 
 ```swift
 import SwiftUI
@@ -1103,7 +1103,7 @@ struct WalletActionsExample: View {
 }
 ```
 
-The first argument is the visible title and accepts `LocalizedStringKey`, followed by `icon` and `action`. The English labels above are illustrative; supply localization keys or translated strings for app-facing text. Actions and any navigation, loading, or transaction work belong to the parent screen.
+The first argument is the visible title and accepts `LocalizedStringResource`, followed by `icon` and `action`. Use generated catalog symbols for app-facing text. Actions and any navigation, loading, or transaction work belong to the parent screen.
 
 The icon parameter accepts `ImageResource` from the asset catalog. Pass a generated resource such as `.Icons.arrowsDownUpLight` directly; SF Symbols are not supported by the tile initializer.
 
@@ -1219,7 +1219,7 @@ if var message = try? AttributedString(
 - Clearing writes an empty string, focuses the input, and moves VoiceOver focus to the text field. The clear button is disabled and hidden from accessibility while the string is empty or the component is disabled. The central focus area and accessory hit regions fill the row height. Disabling the component preserves the binding and displays the amount and supplied conversion in disabled colors; placeholder and feedback are hidden.
 - Conversion is a selectable, single-line string and can truncate at narrow widths. Pass `nil` or an empty string to remove it. Clearing the amount does not clear conversion automatically; update it in the parent. Long amounts use the native text field's horizontal scrolling.
 - VoiceOver visits the amount and conversion first, then the unit, and then the clear button, followed by any visible feedback row. The amount's accessibility label can include the current unit, as shown above. Nonempty feedback is appended to that label and is also exposed as a combined message element below the field. Visible feedback changes post an immediate accessibility announcement; they are not debounced. Programmatic keyboard focus through `focused` does not move VoiceOver focus.
-- `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+- `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringResource`. Use generated catalog symbols for app-facing labels and localized `AttributedString` values for feedback messages. VoiceOver announcements resolve the feedback resource using the view’s locale.
 
 ### Standard centered amount text fields
 
@@ -1311,8 +1311,8 @@ if var message = try? AttributedString(
 - Clearing writes an empty string, focuses the editor, and moves VoiceOver focus to the text field. The clear button is disabled and hidden from accessibility while the string is empty or the component is disabled. `.disabled(true)` prevents interaction and retains the amount, supplied conversion, clear icon, and unit in disabled colors. The placeholder and feedback are hidden, and the amount binding is preserved.
 - The layout uses the wider accessory to reserve symmetric side regions. For zero or insufficient proposed width, it returns a minimum width that fits the accessories; for unspecified or infinite width, it uses a finite ideal width. The minimum is not a guarantee of usable editor width: leave additional room for the amount. A constrained parent may clip the component if it offers less than the minimum width.
 - The clear button's hit shape includes its leading and vertical padding. The unit's hit shape includes its inner and vertical padding, and the central focus area fills the row height. Decorative icons are hidden from accessibility.
-- VoiceOver visits the amount and conversion first, then the unit, and then the clear button, followed by any visible feedback row. `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`, defaulting to `Amount`, `Clear amount`, and `Currency`. The unit is exposed as an accessibility value. Nonempty feedback is included in the editor label and is available as a combined accessibility element below the row; changes to visible feedback request an announcement while enabled, regardless of editor focus.
-- `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...`, `Warning: ...`, and `Info: ...` prefixes via `String(localized:)`.
+- VoiceOver visits the amount and conversion first, then the unit, and then the clear button, followed by any visible feedback row. `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringResource`, defaulting to `Amount`, `Clear amount`, and `Currency`. The unit is exposed as an accessibility value. Nonempty feedback is included in the editor label and is available as a combined accessibility element below the row. Changes to visible feedback request an announcement while enabled, regardless of editor focus.
+- `placeholder`, `accessibilityLabel`, `clearAccessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringResource`. Use generated catalog symbols for app-facing labels and localized `AttributedString` values for feedback messages. VoiceOver announcements resolve the feedback resource using the view’s locale.
 
 ### Fee amount fields
 
@@ -1383,7 +1383,7 @@ AppFeeAmountField(
 )
 ```
 
-`unit` is a visible `String`, while `placeholder`, `accessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringKey`. `accessibilityLabel` and `unitAccessibilityLabel` describe the input and unit to VoiceOver; they do not add visible labels. Example strings are illustrative. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+`unit` is a visible `String`, while `placeholder`, `accessibilityLabel`, and `unitAccessibilityLabel` accept `LocalizedStringResource`. VoiceOver uses `accessibilityLabel` and `unitAccessibilityLabel` to describe the input and unit. Use generated catalog symbols for app-facing labels and localized `AttributedString` values for feedback messages. VoiceOver announcements resolve the feedback resource using the view’s locale.
 
 #### Notes and limits
 
@@ -1475,7 +1475,7 @@ if var message = try? AttributedString(
 - The counter overlays the editor's bottom trailing corner; the editor does not reserve a separate bottom area for it. Check long text in the actual screen layout.
 - Nonempty feedback is included in the editor's accessibility label and exposed as a combined accessibility element below the input. Changes to visible feedback post a VoiceOver announcement; decorative feedback icons are hidden from accessibility.
 - Reduce Motion disables the component's custom state animations and counter transitions. Otherwise, the counter uses a numeric transition on iOS 17+ and an opacity transition on earlier versions.
-- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringResource`. Use generated catalog symbols for app-facing labels and localized `AttributedString` values for feedback messages. VoiceOver announcements resolve the feedback resource using the view’s locale.
 
 ### Address text areas
 
@@ -1563,7 +1563,7 @@ if var message = try? AttributedString(
 - The clear button is shown for nonempty input. It clears the binding, requests input focus, and moves VoiceOver focus to the editor. Its icon is 20x20 pt inside a 44x44 pt interaction area. A separate trailing column prevents text from overlapping the button; text does not expand underneath it.
 - `.disabled(true)` prevents interaction and hides feedback without changing the bound text or the caller's feedback value. Re-enabling the control restores feedback when it is still supplied. Use a writable binding for editable input; a constant binding discards edits and clear actions.
 - Autocapitalization and autocorrection are disabled for the input. The placeholder ignores hit testing and is hidden from accessibility. The clear button has a configurable accessibility label; nonempty feedback is appended to the editor's accessibility label and is also exposed as a combined accessibility element below the input.
-- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...` and `Warning: ...` prefixes via `String(localized:)`.
+- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringResource`. Use generated catalog symbols for app-facing labels and localized `AttributedString` values for feedback messages. VoiceOver announcements resolve the feedback resource using the view’s locale.
 
 ### Text fields
 
@@ -1642,7 +1642,7 @@ Use `.disabled(true)` to prevent editing. The disabled appearance hides the plac
 - Input height and feedback icon size scale using their respective typography tokens. The clear icon stays at 20x20 pt inside a 44 pt wide interaction area. The app's temporary Dynamic Type hosting constraint is described under Typography.
 - While enabled, the clear icon remains visible for empty text but is disabled and hidden from accessibility. Clearing nonempty text also requests input focus and accessibility focus on the field.
 - The input's accessibility label includes nonempty visible feedback. Nonempty feedback is also exposed as a combined accessibility element below the input, and changes to visible feedback post a `UIAccessibility` announcement. Decorative feedback icons are hidden from accessibility.
-- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringKey`. Supply localized strings or keys from the screen, and use localized `AttributedString` values for feedback messages. Feedback labels and announcements localize the `Error: ...`, `Warning: ...`, and `Info: ...` prefixes via `String(localized:)`.
+- `placeholder`, `accessibilityLabel`, and `clearAccessibilityLabel` accept `LocalizedStringResource`. Use generated catalog symbols for app-facing labels and localized `AttributedString` values for feedback messages. VoiceOver announcements resolve the feedback resource using the view’s locale.
 - Custom focus/feedback transitions and clear-icon color animation are disabled when Reduce Motion is enabled.
 
 ### Address text

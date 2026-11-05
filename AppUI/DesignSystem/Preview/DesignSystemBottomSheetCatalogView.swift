@@ -130,7 +130,7 @@ struct DesignSystemBottomSheetCatalogView: View {
         }
     }
 
-    private func exampleRow(_ title: LocalizedStringKey, example: Example) -> some View {
+    private func exampleRow(_ title: LocalizedStringResource, example: Example) -> some View {
         Button {
             switch example {
             case .connectHardwareWallet: isSearchingForDevice = false

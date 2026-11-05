@@ -70,7 +70,7 @@ struct DesignSystemToastCatalogView: View {
         }
     }
 
-    private func variantPreview(_ title: LocalizedStringKey, item: AppToastItem) -> some View {
+    private func variantPreview(_ title: LocalizedStringResource, item: AppToastItem) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.label.mMedium)

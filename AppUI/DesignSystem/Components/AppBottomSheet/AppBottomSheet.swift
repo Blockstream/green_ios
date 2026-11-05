@@ -23,7 +23,7 @@ struct AppBottomSheet<Content: View>: View {
     @State private var headerHeight: CGFloat?
     @State private var contentHeight: CGFloat?
 
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let titleAlignment: TitleAlignment
     let showsCloseButton: Bool
     let content: Content
@@ -33,7 +33,7 @@ struct AppBottomSheet<Content: View>: View {
     private var closeButtonSpace: CGFloat { showsCloseButton ? closeButtonSize + 8 : 0 }
 
     init(
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         titleAlignment: TitleAlignment = .leading,
         showsCloseButton: Bool = true,
         @ViewBuilder content: () -> Content
@@ -176,7 +176,7 @@ struct AppBottomSheet<Content: View>: View {
                 .accessibilityHidden(true)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Close")
+        .accessibilityLabel(.idClose)
         // Keep the visual circle and header layout unchanged while the label supplies a larger hit target.
         .frame(width: closeButtonSize, height: closeButtonSize)
     }

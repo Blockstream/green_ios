@@ -211,7 +211,7 @@ struct AppButton<Content: View>: View {
 
 extension AppButton where Content == Text {
     init(
-        _ title: LocalizedStringKey,
+        _ title: LocalizedStringResource,
         variant: AppButtonConfiguration.Variant,
         size: AppButtonConfiguration.Size,
         action: @escaping () -> Void

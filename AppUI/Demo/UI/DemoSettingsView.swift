@@ -48,7 +48,7 @@ public struct DemoSettingsView: View {
         }
         .appBottomSheet(
             isPresented: $viewModel.showsInfo,
-            title: LocalizedStringKey(String(localized: viewModel.infoTitle))
+            title: viewModel.infoTitle
         ) {
             Text(viewModel.headerTitle)
                 .font(.body.m)

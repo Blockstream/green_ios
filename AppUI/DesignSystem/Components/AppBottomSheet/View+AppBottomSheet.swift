@@ -3,7 +3,7 @@ import SwiftUI
 extension View {
     func appBottomSheet<SheetContent: View>(
         isPresented: Binding<Bool>,
-        title: LocalizedStringKey,
+        title: LocalizedStringResource,
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> SheetContent
     ) -> some View {
@@ -35,4 +35,3 @@ private struct FitSheetToContentModifier: ViewModifier {
             .presentationDetents(additionalDetents.union([.height(sheetHeight)]))
     }
 }
-

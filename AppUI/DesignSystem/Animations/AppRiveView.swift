@@ -6,7 +6,7 @@ import os
 enum AppRiveAnimation: String {
     case lightningSuccess
 
-    var accessibilityLabel: LocalizedStringKey {
+    var accessibilityLabel: LocalizedStringResource {
         switch self {
         case .lightningSuccess: "Lightning success"
         }

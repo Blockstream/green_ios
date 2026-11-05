@@ -102,11 +102,7 @@ struct AppActionTile<Content: View>: View {
     let action: () -> Void
     let label: () -> Content
 
-    init(
-        icon: ImageResource,
-        action: @escaping () -> Void,
-        @ViewBuilder label: @escaping () -> Content
-    ) {
+    init(icon: ImageResource, action: @escaping () -> Void, @ViewBuilder label: @escaping () -> Content) {
         self.icon = Image(icon)
         self.action = action
         self.label = label
@@ -121,7 +117,7 @@ struct AppActionTile<Content: View>: View {
 }
 
 extension AppActionTile where Content == Text {
-    init(_ title: LocalizedStringKey, icon: ImageResource, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringResource, icon: ImageResource, action: @escaping () -> Void) {
         self.init(icon: icon, action: action) {
             Text(title)
         }

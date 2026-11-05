@@ -38,9 +38,9 @@ enum AppAlertBannerConfiguration {
             }
         }
 
-        var accessibilityLabel: LocalizedStringKey {
+        var accessibilityLabel: LocalizedStringResource {
             switch self {
-            case .error: return "Error"
+            case .error: return .idError
             case .warning: return "Warning"
             case .info: return "Info"
             }
@@ -50,10 +50,10 @@ enum AppAlertBannerConfiguration {
 
 @MainActor
 struct AppAlertBannerButton {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let action: () -> Void
 
-    init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringResource, action: @escaping () -> Void) {
         self.title = title
         self.action = action
     }
@@ -61,11 +61,11 @@ struct AppAlertBannerButton {
 
 @MainActor
 struct AppAlertBannerLink {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let hasIcon: Bool
     let action: () -> Void
 
-    init(_ title: LocalizedStringKey, hasIcon: Bool = true, action: @escaping () -> Void) {
+    init(_ title: LocalizedStringResource, hasIcon: Bool = true, action: @escaping () -> Void) {
         self.title = title
         self.hasIcon = hasIcon
         self.action = action
@@ -117,8 +117,8 @@ enum AppAlertBannerActionsBuilder {
 }
 
 struct AppAlertBanner<Actions: View>: View {
-    private let title: LocalizedStringKey
-    private let message: LocalizedStringKey
+    private let title: LocalizedStringResource
+    private let message: LocalizedStringResource
     private let feedback: AppAlertBannerConfiguration.Feedback
     private let onDismiss: (() -> Void)?
     private let actions: Actions
@@ -126,8 +126,8 @@ struct AppAlertBanner<Actions: View>: View {
     private let shape = RoundedRectangle(cornerRadius: 8)
 
     init(
-        title: LocalizedStringKey,
-        message: LocalizedStringKey,
+        title: LocalizedStringResource,
+        message: LocalizedStringResource,
         feedback: AppAlertBannerConfiguration.Feedback,
         onDismiss: (() -> Void)? = nil,
         @AppAlertBannerActionsBuilder actions: () -> Actions = {
@@ -180,7 +180,7 @@ struct AppAlertBanner<Actions: View>: View {
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
-                .accessibilityLabel("Close")
+                .accessibilityLabel(.idClose)
             }
         }
         .padding([.leading, .bottom], 16)

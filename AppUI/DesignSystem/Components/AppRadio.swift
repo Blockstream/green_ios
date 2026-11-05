@@ -44,7 +44,9 @@ struct AppRadioStyle: ToggleStyle {
 }
 
 extension ToggleStyle where Self == AppRadioStyle {
-    static var appRadio: AppRadioStyle { AppRadioStyle() }
+    static var appRadio: AppRadioStyle {
+        AppRadioStyle()
+    }
 }
 
 struct AppRadio<Label: View>: View {
@@ -57,13 +59,15 @@ struct AppRadio<Label: View>: View {
     }
 
     var body: some View {
-        Toggle(isOn: $isOn) { label }
-            .toggleStyle(.appRadio)
+        Toggle(isOn: $isOn) {
+            label
+        }
+        .toggleStyle(.appRadio)
     }
 }
 
 extension AppRadio where Label == Text {
-    init(_ title: LocalizedStringKey, isOn: Binding<Bool>) {
+    init(_ title: LocalizedStringResource, isOn: Binding<Bool>) {
         self.init(isOn: isOn) {
             Text(title)
         }

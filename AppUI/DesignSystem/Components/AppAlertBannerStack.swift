@@ -4,10 +4,7 @@ struct AppAlertBannerStack<Content: View>: View {
     private let spacing: CGFloat
     private let content: Content
 
-    init(
-        spacing: CGFloat = -68,
-        @ViewBuilder content: () -> Content
-    ) {
+    init(spacing: CGFloat = -68, @ViewBuilder content: () -> Content) {
         self.spacing = spacing
         self.content = content()
     }

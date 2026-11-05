@@ -65,8 +65,8 @@ struct DesignSystemToggleCatalogView: View {
 }
 
 private struct SettingsSwitchPreviewCard: View {
-    let title: LocalizedStringKey
-    let subtitle: LocalizedStringKey
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource
     let showsEmailIcon: Bool
     @Binding var isOn: Bool
 

@@ -256,7 +256,7 @@ private struct StackedAlertBannersPreview: View {
 }
 
 private struct SingleAlertBannersSection: View {
-    let title: LocalizedStringKey
+    let title: LocalizedStringResource
     let feedback: AppAlertBannerConfiguration.Feedback
 
     var body: some View {

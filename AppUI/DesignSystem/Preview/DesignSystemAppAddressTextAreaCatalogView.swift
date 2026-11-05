@@ -2,7 +2,7 @@ import SafariServices
 import SwiftUI
 
 struct DesignSystemAppAddressTextAreaCatalogView: View {
-    private static let placeholder: LocalizedStringKey = "Enter Address or Lightning Invoice"
+    private static let placeholder: LocalizedStringResource = "Enter Address or Lightning Invoice"
     private static let sampleAddress = "bc1qsr03qya584vkdqztxyat3d5s63pjfddy8wvrue"
 
     private static let warningWithLinkMessage: AttributedString = {

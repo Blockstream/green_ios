@@ -134,10 +134,7 @@ struct AppIconButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == AppIconButtonStyle {
-    static func appIconButton(
-        _ variant: AppIconButtonConfiguration.Variant,
-        size: AppIconButtonConfiguration.Size
-    ) -> AppIconButtonStyle {
+    static func appIconButton(_ variant: AppIconButtonConfiguration.Variant, size: AppIconButtonConfiguration.Size) -> AppIconButtonStyle {
         AppIconButtonStyle(variant: variant, size: size)
     }
 }
