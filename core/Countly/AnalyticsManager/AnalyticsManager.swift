@@ -423,14 +423,5 @@ public class AnalyticsManager {
         return Countly.sharedInstance().remoteConfigValue(forKey: key)
     }
 
-    public func recordFeedback(rating: Int, email: String?, comment: String) {
-        Countly.sharedInstance()
-            .recordRatingWidget(withID: AnalyticsManager.ratingWidgetId,
-                                rating: rating,
-                                email: email,
-                                comment: comment,
-                                userCanBeContacted: true)
-    }
-
     public var emptiedAccount: Account?
 }

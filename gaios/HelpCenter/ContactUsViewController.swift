@@ -34,6 +34,7 @@ class ContactUsViewController: KeyboardViewController {
     @IBOutlet weak var btnCopy: UIButton!
 
     var request: ZendeskRequest!
+    var isFeedback: Bool = false
 
     var imgUnchecked: UIImage {
         return UIImage(named: "ic_checkbox_off")!
@@ -94,6 +95,13 @@ class ContactUsViewController: KeyboardViewController {
             $0?.isHidden = true
         }
         btnCopy.isHidden = !Bundle.main.dev
+        if isFeedback {
+            lblPlaceMessage.text = "id_feedback".localized
+            lblHint.text = "id_give_us_your_feedback".localized
+            btnCopy.isHidden = true
+            lblLogs.isHidden = true
+            btnLogs.isHidden = true
+        }
     }
 
     func setStyle() {
@@ -146,8 +154,17 @@ class ContactUsViewController: KeyboardViewController {
     }
 
     @IBAction func btnSubmit(_ sender: Any) {
-        request.email = emailField.text ?? ""
-        request.message = messageTextView.text ?? ""
+        guard let email = emailField.text else {
+            DropAlert().error(message: "id_enter_your_email_address".localized)
+            return
+        }
+        guard let message = messageTextView.text else {
+            DropAlert().error(message: "Insert description".localized)
+            return
+        }
+
+        request.email = email
+        request.message = message
         if torEnabled {
             showOpenSupportUrl(request)
             return
@@ -157,8 +174,12 @@ class ContactUsViewController: KeyboardViewController {
             do {
                 _ = try await ZendeskService.shared.submitNewTicket(req: request)
                 stopLoader()
-                let viewModel = AlertViewModel(title: "id_support_request_created".localized,
-                                               hint: "id_you_will_receive_an_email_from".localized)
+                let viewModel = AlertViewModel(
+                    title: "id_support_request_created".localized,
+                    hint: (
+                        isFeedback ? "id_thank_you_for_your_feedback" : "id_you_will_receive_an_email_from"
+                    ).localized
+                )
                 let storyboard = UIStoryboard(name: "Alert", bundle: nil)
                 if let vc = storyboard.instantiateViewController(withIdentifier: "AlertViewController") as? AlertViewController {
                     vc.viewModel = viewModel

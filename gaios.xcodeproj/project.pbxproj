@@ -26,7 +26,6 @@
 		3403BDE42F3F0F24005881A3 /* VideoCaptureDump.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3403BDE32F3F0EF7005881A3 /* VideoCaptureDump.swift */; };
 		3407F5CD2A49BBC3005EF8E1 /* LTConfirmingViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3407F5CC2A49BBC3005EF8E1 /* LTConfirmingViewController.swift */; };
 		3407F5D12A49C28A005EF8E1 /* Illustration Lightning Transaction.riv in Resources */ = {isa = PBXBuildFile; fileRef = 3407F5D02A49C28A005EF8E1 /* Illustration Lightning Transaction.riv */; };
-		3407F5D42A4ABC94005EF8E1 /* DialogFeedbackViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3407F5D32A4ABC94005EF8E1 /* DialogFeedbackViewController.swift */; };
 		3409650330179AB1007801AF /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3409650230179AA0007801AF /* SceneDelegate.swift */; };
 		340A5F5428E339E0003D56B1 /* SafeNavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340A5F5328E339E0003D56B1 /* SafeNavigationManager.swift */; };
 		340A5F5628E33F51003D56B1 /* DialogSafeNavigationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 340A5F5528E33F51003D56B1 /* DialogSafeNavigationViewController.swift */; };
@@ -1151,7 +1150,6 @@
 		3403BDE32F3F0EF7005881A3 /* VideoCaptureDump.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoCaptureDump.swift; sourceTree = "<group>"; };
 		3407F5CC2A49BBC3005EF8E1 /* LTConfirmingViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTConfirmingViewController.swift; sourceTree = "<group>"; };
 		3407F5D02A49C28A005EF8E1 /* Illustration Lightning Transaction.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Illustration Lightning Transaction.riv"; sourceTree = "<group>"; };
-		3407F5D32A4ABC94005EF8E1 /* DialogFeedbackViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DialogFeedbackViewController.swift; sourceTree = "<group>"; };
 		3409650230179AA0007801AF /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		340A5F5328E339E0003D56B1 /* SafeNavigationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafeNavigationManager.swift; sourceTree = "<group>"; };
 		340A5F5528E33F51003D56B1 /* DialogSafeNavigationViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DialogSafeNavigationViewController.swift; sourceTree = "<group>"; };
@@ -2256,14 +2254,6 @@
 				8177ED722B6C5A1B00C2271C /* UserNotificationsUI.framework */,
 			);
 			name = Frameworks;
-			sourceTree = "<group>";
-		};
-		3407F5D22A4ABC4E005EF8E1 /* DialogFeedback */ = {
-			isa = PBXGroup;
-			children = (
-				3407F5D32A4ABC94005EF8E1 /* DialogFeedbackViewController.swift */,
-			);
-			path = DialogFeedback;
 			sourceTree = "<group>";
 		};
 		340E11D02F741DEE0069BF8B /* DialogLiquidAssetToFiat */ = {
@@ -3669,7 +3659,6 @@
 				34DFC96E2C085E05005E6B71 /* DialogCustomFee */,
 				34C680E52A72773E00369639 /* DialogInputDenomination */,
 				340E11D02F741DEE0069BF8B /* DialogLiquidAssetToFiat */,
-				3407F5D22A4ABC4E005EF8E1 /* DialogFeedback */,
 				345402E02A1E42BF002CB598 /* Dialogdenomination */,
 				34F164ED29E84B1D00FE5B64 /* DialogDelete */,
 				3499656029E5A24A0092B5BD /* DialogAbout */,
@@ -6634,7 +6623,6 @@
 				812BA6542EEF257000A03A3E /* WalletTabBarModel.swift in Sources */,
 				348401F52DAD3F0700A91C65 /* DialogCompareSecurityViewController.swift in Sources */,
 				346EB2812BE8BB480043139F /* SendAmountViewControllerLegacy.swift in Sources */,
-				3407F5D42A4ABC94005EF8E1 /* DialogFeedbackViewController.swift in Sources */,
 				816685D02BEBBE7600B03B02 /* CreateTx.swift in Sources */,
 				81E56A6B2C2476950012A5A3 /* QRUnlockJadeViewController.swift in Sources */,
 				34389B632A9754260023DAC3 /* RedeemPrefs.swift in Sources */,

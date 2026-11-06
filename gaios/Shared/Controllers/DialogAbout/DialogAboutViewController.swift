@@ -167,12 +167,10 @@ class DialogAboutViewController: KeyboardViewController {
     }
 
     func openFeedback() {
-        let storyboard = UIStoryboard(name: "Dialogs", bundle: nil)
-        if let vc = storyboard.instantiateViewController(withIdentifier: "DialogFeedbackViewController") as? DialogFeedbackViewController {
-            vc.modalPresentationStyle = .overFullScreen
-            vc.delegate = self
-            present(vc, animated: false, completion: nil)
-        }
+        presentContactUsViewController(
+            request: ZendeskService.shared.makeRequest(shareLogs: false),
+            isFeedback: true
+        )
     }
 
     func handleDebugID() {
@@ -264,18 +262,6 @@ extension DialogAboutViewController: UITableViewDelegate, UITableViewDataSource 
         default:
             break
         }
-    }
-}
-
-extension DialogAboutViewController: DialogFeedbackViewControllerDelegate {
-
-    func didCancel() {
-        //
-    }
-
-    func didSend(rating: Int, email: String?, comment: String) {
-        AnalyticsManager.shared.recordFeedback(rating: rating, email: email, comment: comment)
-        DropAlert().success(message: "id_thank_you_for_your_feedback".localized)
     }
 }
 
