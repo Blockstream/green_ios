@@ -37,7 +37,6 @@ class DialogFeedbackViewController: KeyboardViewController {
     weak var delegate: DialogFeedbackViewControllerDelegate?
 
     let limit = 1000
-    var isLightningScope = false
     var nodeId: String?
     var errStr: String?
 
@@ -58,14 +57,9 @@ class DialogFeedbackViewController: KeyboardViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        if isLightningScope {
-            lblRateHint.isHidden = true
-            segment.isHidden = true
-            btnCopy.isHidden = false
-            segment.selectedSegmentIndex = 1
-        } else {
-            btnCopy.isHidden = true
-        }
+        lblRateHint.isHidden = true
+        segment.isHidden = true
+        btnCopy.isHidden = true
         setContent()
         setStyle()
 
@@ -116,11 +110,11 @@ class DialogFeedbackViewController: KeyboardViewController {
     }
 
     func setContent() {
-        lblTitle.text = isLightningScope ? "id_send_error_report".localized : "id_give_us_your_feedback".localized
+        lblTitle.text = "id_give_us_your_feedback".localized
         btnSend.setTitle("id_send".localized, for: .normal)
         btnCopy.setTitle("id_copy".localized, for: .normal)
         emailField.attributedPlaceholder = NSAttributedString(
-            string: "\("id_email".localized) (\("id_optional".localized.lowercased()))",
+            string: "\("id_email".localized)",
             attributes: [NSAttributedString.Key.foregroundColor: UIColor.lightGray])
         lblRateHint.text = "id_rate_your_experience".localized
         lblFeedback.text = "id_feedback".localized
@@ -140,21 +134,11 @@ class DialogFeedbackViewController: KeyboardViewController {
 
     func refreshUI() {
         lblCounter.text = "\(messageTextView.text.count)/\(limit)"
-
-        if messageTextView.text.count > 3,
-           isValidEmail(emailField.text ?? "") /* ,
-           segment.selectedSegmentIndex != -1 */ {
+        if messageTextView.text.count > 3, emailField.text?.isValidEmailAddr() ?? false {
             btnSend.setStyle(.primary)
         } else {
-            btnSend.setStyle( isLightningScope ? .primary : .primaryDisabled)
+            btnSend.setStyle(.primaryDisabled)
         }
-    }
-
-    func isValidEmail(_ email: String) -> Bool {
-        if email == "" {
-            return true
-        }
-        return email.isValidEmailAddr()
     }
 
     override func keyboardWillShow(notification: Notification) {
@@ -217,14 +201,18 @@ class DialogFeedbackViewController: KeyboardViewController {
         if let nodeId, let errStr {
             let msg = errStr + ", {\"nodeId\": \(nodeId)}"
             UIPasteboard.general.string = msg
-            DropAlert().info(message: "id_copied_to_clipboard".localized, delay: 2.0)
+            DropAlert().info(message: "id_copied_to_clipboard".localized)
         }
     }
 
     @IBAction func btnSend(_ sender: Any) {
         var request = ZendeskService.shared.makeRequest(type: .feedback, shareLogs: false)
-        request.email = emailField.text ?? ""
-        request.message = messageTextView.text ?? ""
+        guard let email = emailField.text else {
+            DropAlert().error(message: "id_enter_your_email_address".localized)
+            return
+        }
+        request.email = email
+        request.message = messageTextView.text
         if AppSettings.shared.gdkSettings?.tor == true {
             showOpenSupportUrl(request, completion: { [weak self] in
                 self?.dismiss(.cancel)
