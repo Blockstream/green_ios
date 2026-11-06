@@ -15,15 +15,12 @@ class ContactUsViewController: KeyboardViewController {
     @IBOutlet weak var lblPlaceMessage: UILabel!
     @IBOutlet weak var lblLogs: UILabel!
     @IBOutlet weak var lblPubkey: UILabel!
-    @IBOutlet weak var lblSettings: UILabel!
     @IBOutlet weak var lblTor: UILabel!
     @IBOutlet weak var btnLogs: UIButton!
     @IBOutlet weak var btnPubkey: UIButton!
-    @IBOutlet weak var btnSettings: UIButton!
     @IBOutlet weak var btnTor: UIButton!
     @IBOutlet weak var iconLogs: UIImageView!
     @IBOutlet weak var iconPubkey: UIImageView!
-    @IBOutlet weak var iconSettings: UIImageView!
     @IBOutlet weak var iconTor: UIImageView!
     @IBOutlet weak var btnScreenRecord: UIButton!
     @IBOutlet weak var btnScreenshot: UIButton!
@@ -72,7 +69,6 @@ class ContactUsViewController: KeyboardViewController {
         lblPlaceMessage.isHidden = messageTextView.text.count > 0
         btnSubmit.setStyle(isValid ? .primary : .primaryDisabled)
         iconLogs.image = request.shareLogs ? imgChecked : imgUnchecked
-        iconSettings.image = request.shareSettings ? imgChecked : imgUnchecked
         iconTor.image = torAllow ? imgChecked : imgUnchecked
     }
 
@@ -86,7 +82,6 @@ class ContactUsViewController: KeyboardViewController {
         lblLogs.text = "id_share_logs".localized
         lblTor.text = "id_i_understand_that_asking_for".localized
         lblPubkey.text = "id_share_pubkeydescriptors".localized
-        lblSettings.text = "id_share_app_settings".localized
         btnScreenRecord.setTitle("Take a screen recording".localized, for: .normal)
         btnScreenshot.setTitle("id_take_a_screenshot".localized, for: .normal)
         btnGallery.setTitle("id_upload_from_gallery".localized, for: .normal)
@@ -134,14 +129,6 @@ class ContactUsViewController: KeyboardViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         modalBar.isHidden = !self.isBeingPresented
-    }
-
-    override func keyboardWillShow(notification: Notification) {
-        super.keyboardWillShow(notification: notification)
-    }
-
-    override func keyboardWillHide(notification: Notification) {
-        super.keyboardWillHide(notification: notification)
     }
 
     @IBAction func btnCopy(_ sender: Any) {
@@ -214,7 +201,6 @@ class ContactUsViewController: KeyboardViewController {
         updateState()
     }
     @IBAction func btnSettings(_ sender: Any) {
-        request.shareSettings.toggle()
         updateState()
     }
     @IBAction func btnModalClose(_ sender: Any) {

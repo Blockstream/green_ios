@@ -68,13 +68,12 @@ public struct ZendeskRequest: Sendable {
     public var hardware: String?
     public var accountType: String?
     public var shareLogs: Bool
-    public var shareSettings: Bool
 
     public init(email: String, message: String, appVersion: String,
                 osVersion: String, metadata: String = "", analyticsId: String = "",
                 supportId: String = "", type: ZendeskRequestType = .incident,
                 screenName: String? = nil, hardware: String? = nil, accountType: String? = nil,
-                shareLogs: Bool = false, shareSettings: Bool = false) {
+                shareLogs: Bool = false) {
         self.email = email
         self.message = message
         self.appVersion = appVersion
@@ -87,7 +86,6 @@ public struct ZendeskRequest: Sendable {
         self.hardware = hardware
         self.accountType = accountType
         self.shareLogs = shareLogs
-        self.shareSettings = shareSettings
     }
 }
 

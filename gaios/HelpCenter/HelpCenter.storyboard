@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="23504" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
+<document type="com.apple.InterfaceBuilder3.CocoaTouch.Storyboard.XIB" version="3.0" toolsVersion="25098" targetRuntime="iOS.CocoaTouch" propertyAccessControl="none" useAutolayout="YES" useTraitCollections="YES" useSafeAreas="YES" colorMatched="YES">
     <device id="retina6_12" orientation="portrait" appearance="light"/>
     <dependencies>
         <deployment identifier="iOS"/>
-        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="23506"/>
+        <plugIn identifier="com.apple.InterfaceBuilder.IBCocoaTouchPlugin" version="25073"/>
         <capability name="Named colors" minToolsVersion="9.0"/>
         <capability name="Safe area layout guides" minToolsVersion="9.0"/>
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
@@ -18,7 +18,7 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <scrollView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="QXV-px-ZKh">
-                                <rect key="frame" x="0.0" y="59" width="393" height="669"/>
+                                <rect key="frame" x="0.0" y="118" width="393" height="576"/>
                                 <subviews>
                                     <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="xve-Bs-3md">
                                         <rect key="frame" x="0.0" y="0.0" width="393" height="770.33333333333337"/>
@@ -30,7 +30,7 @@
                                                         <rect key="frame" x="0.0" y="0.0" width="393" height="44"/>
                                                         <subviews>
                                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" horizontalCompressionResistancePriority="751" text="lbl_title" textAlignment="center" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" minimumFontSize="20" translatesAutoresizingMaskIntoConstraints="NO" id="ViG-pK-8gT">
-                                                                <rect key="frame" x="170" y="12.333333333333327" width="53.333333333333343" height="19.333333333333329"/>
+                                                                <rect key="frame" x="170" y="12.333333333333341" width="53.333333333333343" height="19.333333333333329"/>
                                                                 <fontDescription key="fontDescription" type="system" pointSize="16"/>
                                                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <nil key="highlightedColor"/>
@@ -90,7 +90,7 @@
                                                 </constraints>
                                             </view>
                                             <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="yvc-U0-Jqd">
-                                                <rect key="frame" x="25" y="157.33333333333334" width="343" height="170.00000000000003"/>
+                                                <rect key="frame" x="25" y="157.33333333333331" width="343" height="170"/>
                                                 <subviews>
                                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="252" text="lbl_placeholder_email" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" minimumFontSize="8" translatesAutoresizingMaskIntoConstraints="NO" id="itp-xB-SCH">
                                                         <rect key="frame" x="10" y="9.9999999999999982" width="323" height="19.333333333333329"/>
@@ -169,14 +169,14 @@
                                                         <rect key="frame" x="0.0" y="34" width="338" height="34"/>
                                                         <subviews>
                                                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ic_checkbox_on" translatesAutoresizingMaskIntoConstraints="NO" id="l6N-o9-Gw7">
-                                                                <rect key="frame" x="0.0" y="8" width="18" height="18"/>
+                                                                <rect key="frame" x="0.0" y="8.0000000000000568" width="18" height="18"/>
                                                                 <constraints>
                                                                     <constraint firstAttribute="width" constant="18" id="fwn-hD-xSO"/>
                                                                     <constraint firstAttribute="height" constant="18" id="xhM-Ih-sVZ"/>
                                                                 </constraints>
                                                             </imageView>
                                                             <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="lbl_tor" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="6Kc-mx-OaD">
-                                                                <rect key="frame" x="28" y="10" width="290" height="14.333333333333336"/>
+                                                                <rect key="frame" x="28" y="10.000000000000057" width="290" height="14.333333333333336"/>
                                                                 <fontDescription key="fontDescription" type="system" pointSize="12"/>
                                                                 <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                                                 <nil key="highlightedColor"/>
@@ -204,7 +204,7 @@
                                                         </constraints>
                                                     </view>
                                                     <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="QBo-Sw-Phv">
-                                                        <rect key="frame" x="0.0" y="68" width="338" height="34"/>
+                                                        <rect key="frame" x="0.0" y="68.000000000000057" width="338" height="34"/>
                                                         <subviews>
                                                             <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ic_checkbox_on" translatesAutoresizingMaskIntoConstraints="NO" id="XV9-0V-RNU">
                                                                 <rect key="frame" x="0.0" y="8" width="18" height="18"/>
@@ -239,44 +239,6 @@
                                                             <constraint firstItem="aWp-IB-DpB" firstAttribute="leading" secondItem="XV9-0V-RNU" secondAttribute="trailing" constant="10" id="boh-ES-yFq"/>
                                                             <constraint firstAttribute="trailing" secondItem="aWp-IB-DpB" secondAttribute="trailing" constant="20" id="s6c-ga-nG1"/>
                                                             <constraint firstItem="dHj-id-n5G" firstAttribute="leading" secondItem="QBo-Sw-Phv" secondAttribute="leading" id="wxC-fY-zqg"/>
-                                                        </constraints>
-                                                    </view>
-                                                    <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="mvf-Ba-bt3">
-                                                        <rect key="frame" x="0.0" y="68" width="338" height="34"/>
-                                                        <subviews>
-                                                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ic_checkbox_on" translatesAutoresizingMaskIntoConstraints="NO" id="llU-BM-Adx">
-                                                                <rect key="frame" x="0.0" y="8" width="18" height="18"/>
-                                                                <constraints>
-                                                                    <constraint firstAttribute="width" constant="18" id="NnH-E4-UKZ"/>
-                                                                    <constraint firstAttribute="height" constant="18" id="m8W-xm-xgK"/>
-                                                                </constraints>
-                                                            </imageView>
-                                                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="lbl_settings" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="fWt-aD-V3E">
-                                                                <rect key="frame" x="28" y="10" width="290" height="14.333333333333336"/>
-                                                                <fontDescription key="fontDescription" type="system" pointSize="12"/>
-                                                                <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                                <nil key="highlightedColor"/>
-                                                            </label>
-                                                            <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="MW3-kq-KLR">
-                                                                <rect key="frame" x="0.0" y="0.0" width="338" height="34"/>
-                                                                <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
-                                                                <connections>
-                                                                    <action selector="btnSettings:" destination="NMw-8z-0Nf" eventType="touchUpInside" id="fuQ-NB-phf"/>
-                                                                </connections>
-                                                            </button>
-                                                        </subviews>
-                                                        <color key="backgroundColor" white="0.0" alpha="0.0" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                                        <constraints>
-                                                            <constraint firstAttribute="trailing" secondItem="MW3-kq-KLR" secondAttribute="trailing" id="47R-g1-ctZ"/>
-                                                            <constraint firstAttribute="bottom" secondItem="MW3-kq-KLR" secondAttribute="bottom" id="7Hl-09-Mw4"/>
-                                                            <constraint firstItem="llU-BM-Adx" firstAttribute="centerY" secondItem="mvf-Ba-bt3" secondAttribute="centerY" id="7js-44-rZ2"/>
-                                                            <constraint firstItem="llU-BM-Adx" firstAttribute="leading" secondItem="mvf-Ba-bt3" secondAttribute="leading" id="8Kv-SG-JOV"/>
-                                                            <constraint firstAttribute="height" constant="34" id="BzJ-CK-SVF"/>
-                                                            <constraint firstItem="fWt-aD-V3E" firstAttribute="leading" secondItem="llU-BM-Adx" secondAttribute="trailing" constant="10" id="Nab-RM-JMK"/>
-                                                            <constraint firstAttribute="trailing" secondItem="fWt-aD-V3E" secondAttribute="trailing" constant="20" id="NtD-F1-Wm8"/>
-                                                            <constraint firstItem="fWt-aD-V3E" firstAttribute="centerY" secondItem="mvf-Ba-bt3" secondAttribute="centerY" id="UxL-oK-RPE"/>
-                                                            <constraint firstItem="MW3-kq-KLR" firstAttribute="leading" secondItem="mvf-Ba-bt3" secondAttribute="leading" id="ar0-xu-y37"/>
-                                                            <constraint firstItem="MW3-kq-KLR" firstAttribute="top" secondItem="mvf-Ba-bt3" secondAttribute="top" id="eW6-fd-MEU"/>
                                                         </constraints>
                                                     </view>
                                                 </subviews>
@@ -364,7 +326,7 @@
                                 <viewLayoutGuide key="frameLayoutGuide" id="IWs-q2-cCi"/>
                             </scrollView>
                             <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="vYB-gN-r9q">
-                                <rect key="frame" x="25" y="743" width="343" height="50"/>
+                                <rect key="frame" x="25" y="709" width="343" height="50"/>
                                 <color key="backgroundColor" name="customMatrixGreen"/>
                                 <constraints>
                                     <constraint firstAttribute="height" constant="50" id="VjT-vM-l0o"/>
@@ -399,14 +361,12 @@
                         <outlet property="btnPubkey" destination="dHj-id-n5G" id="z2A-g9-foD"/>
                         <outlet property="btnScreenRecord" destination="Oug-L1-oFT" id="3nq-HN-CF9"/>
                         <outlet property="btnScreenshot" destination="u3F-yj-oyk" id="1Qa-zF-iJw"/>
-                        <outlet property="btnSettings" destination="MW3-kq-KLR" id="jL3-xo-esz"/>
                         <outlet property="btnSubmit" destination="vYB-gN-r9q" id="MoO-9n-vkM"/>
                         <outlet property="btnTor" destination="60a-ca-BDK" id="l0c-sN-mg9"/>
                         <outlet property="emailBox" destination="FLJ-O6-xYT" id="Jkb-98-ess"/>
                         <outlet property="emailField" destination="xPs-6n-A52" id="GF9-Vx-WnG"/>
                         <outlet property="iconLogs" destination="3h7-1X-cAf" id="08k-lx-y3v"/>
                         <outlet property="iconPubkey" destination="XV9-0V-RNU" id="4mO-y9-fHY"/>
-                        <outlet property="iconSettings" destination="llU-BM-Adx" id="Mx9-2a-cdV"/>
                         <outlet property="iconTor" destination="l6N-o9-Gw7" id="k6s-qI-yYv"/>
                         <outlet property="lblCounter" destination="LId-iY-Hpz" id="NQr-ra-d2q"/>
                         <outlet property="lblHint" destination="oNw-7a-M0O" id="fjt-jj-rF0"/>
@@ -414,7 +374,6 @@
                         <outlet property="lblModalTitle" destination="ViG-pK-8gT" id="bxD-Bs-qta"/>
                         <outlet property="lblPlaceMessage" destination="itp-xB-SCH" id="TnL-E7-kVa"/>
                         <outlet property="lblPubkey" destination="aWp-IB-DpB" id="KAf-PM-i8C"/>
-                        <outlet property="lblSettings" destination="fWt-aD-V3E" id="Slh-MN-6Sf"/>
                         <outlet property="lblTor" destination="6Kc-mx-OaD" id="mjV-Vj-SF2"/>
                         <outlet property="messageBox" destination="yvc-U0-Jqd" id="eL6-EP-mE0"/>
                         <outlet property="messageTextView" destination="Luf-bh-xFc" id="s4g-uP-kn2"/>

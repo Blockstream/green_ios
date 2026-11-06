@@ -55,8 +55,7 @@ public final class ZendeskService {
             screenName: screenName,
             hardware: wallet.flatMap(Self.hardware),
             accountType: Self.accountType(network),
-            shareLogs: shareLogs,
-            shareSettings: shareSettings)
+            shareLogs: shareLogs)
 
     }
 
