@@ -168,8 +168,8 @@ class DialogAboutViewController: KeyboardViewController {
 
     func openFeedback() {
         presentContactUsViewController(
-            request: ZendeskService.shared.makeRequest(shareLogs: false),
-            isFeedback: true
+            request: ZendeskService.shared
+                .makeRequest(type: .feedback, shareLogs: false)
         )
     }
 

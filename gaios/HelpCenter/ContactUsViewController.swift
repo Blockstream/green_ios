@@ -90,7 +90,7 @@ class ContactUsViewController: KeyboardViewController {
             $0?.isHidden = true
         }
         btnCopy.isHidden = !Bundle.main.dev
-        if isFeedback {
+        if request.type == .feedback {
             lblPlaceMessage.text = "id_feedback".localized
             lblHint.text = "id_give_us_your_feedback".localized
             btnCopy.isHidden = true
@@ -164,7 +164,7 @@ class ContactUsViewController: KeyboardViewController {
                 let viewModel = AlertViewModel(
                     title: "id_support_request_created".localized,
                     hint: (
-                        isFeedback ? "id_thank_you_for_your_feedback" : "id_you_will_receive_an_email_from"
+                        request.type == .feedback ? "id_thank_you_for_your_feedback" : "id_you_will_receive_an_email_from"
                     ).localized
                 )
                 let storyboard = UIStoryboard(name: "Alert", bundle: nil)
