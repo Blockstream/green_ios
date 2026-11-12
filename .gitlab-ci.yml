@@ -11,6 +11,11 @@ include:
   - template: Jobs/SAST.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
   - template: Jobs/Dependency-Scanning.v2.gitlab-ci.yml
+  - component: $CI_SERVER_FQDN/infrastructure/devops/gitlab-components/gcp-wif-auth/gcp-auth@v1
+    inputs:
+      service_account_email: green-ios-builds-uploader@green-backend.iam.gserviceaccount.com
+      pool_id: gitlab-protected-env
+      disable_auth_job: true
 
 # Global Variables
 variables:
@@ -212,16 +217,16 @@ upload_apple_store:
 # GCLOUD
 
 .gcloud:
+  extends: .gcp_wif_login
   image: harbor.blockstream.io/google/blockstream/public/gcloud-docker-tf:27.3-1.9.8-r1
   tags:
     - ga
+  environment:
+    name: release-downloads
+    action: start
 
 .cp_gcloud: &cp_gcloud
   - echo gs://$URLPATH
-  - TMPF=$(mktemp) || exit 1
-  - echo $GCLOUD_PUSH_KEY > $TMPF
-  - export GOOGLE_APPLICATION_CREDENTIALS=$TMPF
-  - gcloud auth activate-service-account --key-file=$TMPF
   - gcloud storage cp --recursive "$CI_PROJECT_DIR/$FOLDER" "gs://$URLPATH"
   - echo "https://storage.googleapis.com/$URLPATH$URL_SUFFIX"
 
