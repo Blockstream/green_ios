@@ -1,7 +1,17 @@
 {
   "images" : [
     {
-      "filename" : "blockstream.svg",
+      "filename" : "mobileWordmarkLight.svg",
+      "idiom" : "universal"
+    },
+    {
+      "appearances" : [
+        {
+          "appearance" : "luminosity",
+          "value" : "dark"
+        }
+      ],
+      "filename" : "mobileWordmarkDark.svg",
       "idiom" : "universal"
     }
   ],

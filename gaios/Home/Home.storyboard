@@ -30,7 +30,7 @@
                                 <rect key="frame" x="24" y="742" width="366" height="70"/>
                                 <subviews>
                                     <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="lbl_title" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="EBo-9L-Mba">
-                                        <rect key="frame" x="20" y="25.5" width="55.5" height="19.5"/>
+                                        <rect key="frame" x="20" y="25.5" width="286" height="19.5"/>
                                         <fontDescription key="fontDescription" type="system" weight="medium" pointSize="16"/>
                                         <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
                                         <nil key="highlightedColor"/>
@@ -691,9 +691,9 @@
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
                             <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="ic_logo_blockstream" translatesAutoresizingMaskIntoConstraints="NO" id="28b-fk-hhg">
-                                <rect key="frame" x="83" y="434" width="248" height="56"/>
+                                <rect key="frame" x="83" y="435.5" width="248" height="53"/>
                                 <constraints>
-                                    <constraint firstAttribute="width" secondItem="28b-fk-hhg" secondAttribute="height" multiplier="156:35" id="tP5-fc-AKn"/>
+                                    <constraint firstAttribute="width" secondItem="28b-fk-hhg" secondAttribute="height" multiplier="156:33" id="tP5-fc-AKn"/>
                                 </constraints>
                             </imageView>
                         </subviews>
@@ -879,7 +879,7 @@
         <image name="faceid" catalog="system" width="128" height="115"/>
         <image name="ic_alert_warn" width="30" height="27"/>
         <image name="ic_caret_right_light" width="24" height="24"/>
-        <image name="ic_logo_blockstream" width="156" height="35"/>
+        <image name="ic_logo_blockstream" width="156" height="33"/>
         <image name="ic_passphrase" width="9.3333330154418945" height="9.3333330154418945"/>
         <image name="ic_x_circle" width="20" height="20"/>
         <namedColor name="customMatrixGreen">
