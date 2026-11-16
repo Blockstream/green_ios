@@ -13,3 +13,5 @@ breez_sdk
 gaios.xcodeproj/project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
 fastlane/.env.default
 .DS_Store
+local.properties
+lightning/Generated/BuildConfig.swift

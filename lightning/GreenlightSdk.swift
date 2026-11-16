@@ -67,11 +67,10 @@ public class GreenlightSdk {
     }
 
     static func greenlightKeys() throws -> AppGreenlightCredentials {
-        guard let cert = Bundle.main.greenlightDeviceCert,
-              let key = Bundle.main.greenlightDeviceKey  else {
+        guard let credentials = LightningSdk.CREDENTIALS else {
             throw GreenlightSDK.Error.Other("No developer cert provided")
         }
-        return AppGreenlightCredentials(deviceKey: key, deviceCert: cert)
+        return credentials
     }
 
     func connectNode(credentials: Data, mnemonic: String, greenlightKeys: AppGreenlightCredentials) async throws {

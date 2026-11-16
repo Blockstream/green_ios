@@ -573,12 +573,6 @@
 		814A9CC92DDCE78D004AE73F /* LTSettingDialogCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = 814A9CC52DDCE78D004AE73F /* LTSettingDialogCell.xib */; };
 		814D7AA630944C5900D5D9EA /* ZendeskSdk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 814D7AA530944C5100D5D9EA /* ZendeskSdk.swift */; };
 		814D7AA83094519500D5D9EA /* ZendeskModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 814D7AA73094519000D5D9EA /* ZendeskModels.swift */; };
-		8150EE1B2BB721B700E70A12 /* greenlight_device_key.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8150EE1A2BB721B700E70A12 /* greenlight_device_key.txt */; };
-		8150EE1D2BB7248C00E70A12 /* greenlight_device_key.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8150EE1A2BB721B700E70A12 /* greenlight_device_key.txt */; };
-		8150EE1F2BB727EE00E70A12 /* greenlight_device_cert.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8150EE1E2BB727EE00E70A12 /* greenlight_device_cert.txt */; };
-		8150EE202BB7293800E70A12 /* greenlight_device_cert.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8150EE1E2BB727EE00E70A12 /* greenlight_device_cert.txt */; };
-		8150EE212BB72C4000E70A12 /* greenlight_device_key.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8150EE1A2BB721B700E70A12 /* greenlight_device_key.txt */; };
-		8150EE222BB72C5400E70A12 /* greenlight_device_cert.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8150EE1E2BB727EE00E70A12 /* greenlight_device_cert.txt */; };
 		8152772729F9B52F00853EA1 /* UIApplication.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8152772629F9B52F00853EA1 /* UIApplication.swift */; };
 		8152908B2EE0FFBE00BB487A /* Lwk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8152908A2EE0FFBA00BB487A /* Lwk.swift */; };
 		8153AD292CECB7600030CE8F /* Meld.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8153AD282CECB75B0030CE8F /* Meld.swift */; };
@@ -727,7 +721,7 @@
 		81BC54452BB1E085009F7631 /* lightning.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 81A8F8F529E5069E0052B214 /* lightning.framework */; platformFilter = ios; };
 		81C2F1FF2B865ED8000845EA /* greenaddress.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 81961B2729E4F4A000E9B94D /* greenaddress.framework */; };
 		81C2F2042B879B1C000845EA /* GoogleService-Prod-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 81C2F2032B879B1C000845EA /* GoogleService-Prod-Info.plist */; };
-		81C2F20A2B87A181000845EA /* Bundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C2F2092B87A181000845EA /* Bundle.swift */; };
+		81F0C1032FACBC0100A1B003 /* BuildConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F0C1022FACBC0100A1B002 /* BuildConfig.swift */; };
 		81C3014D2BBFFB1100A16A84 /* BleJadeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816184642A3B8AC1007D6569 /* BleJadeManager.swift */; };
 		81C3014E2BBFFB3900A16A84 /* UITextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3456AF11299A78BE00C1BCA6 /* UITextView.swift */; };
 		81C3BC1F2F26969A00CD4F2D /* SendAddressViewModelDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C3BC1E2F26968B00CD4F2D /* SendAddressViewModelDelegate.swift */; };
@@ -1716,8 +1710,7 @@
 		814A9CC52DDCE78D004AE73F /* LTSettingDialogCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = LTSettingDialogCell.xib; sourceTree = "<group>"; };
 		814D7AA530944C5100D5D9EA /* ZendeskSdk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZendeskSdk.swift; sourceTree = "<group>"; };
 		814D7AA73094519000D5D9EA /* ZendeskModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZendeskModels.swift; sourceTree = "<group>"; };
-		8150EE1A2BB721B700E70A12 /* greenlight_device_key.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = greenlight_device_key.txt; sourceTree = "<group>"; };
-		8150EE1E2BB727EE00E70A12 /* greenlight_device_cert.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = greenlight_device_cert.txt; sourceTree = "<group>"; };
+		81F0C1022FACBC0100A1B002 /* BuildConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildConfig.swift; sourceTree = "<group>"; };
 		8152772629F9B52F00853EA1 /* UIApplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIApplication.swift; sourceTree = "<group>"; };
 		8152908A2EE0FFBA00BB487A /* Lwk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lwk.swift; sourceTree = "<group>"; };
 		8153AD282CECB75B0030CE8F /* Meld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meld.swift; sourceTree = "<group>"; };
@@ -1866,7 +1859,6 @@
 		81C2F2062B879D39000845EA /* gaiosStaging.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = gaiosStaging.entitlements; sourceTree = "<group>"; };
 		81C2F2072B879DA8000845EA /* NotificationServiceRelease.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationServiceRelease.entitlements; sourceTree = "<group>"; };
 		81C2F2082B879DAB000845EA /* NotificationServiceStaging.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NotificationServiceStaging.entitlements; sourceTree = "<group>"; };
-		81C2F2092B87A181000845EA /* Bundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bundle.swift; sourceTree = "<group>"; };
 		81C3BC1E2F26968B00CD4F2D /* SendAddressViewModelDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendAddressViewModelDelegate.swift; sourceTree = "<group>"; };
 		81C3BC202F2696BC00CD4F2D /* SendAccountAssetViewModelDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendAccountAssetViewModelDelegate.swift; sourceTree = "<group>"; };
 		81C3BC232F2696F600CD4F2D /* SendFlowErrorDisplayable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendFlowErrorDisplayable.swift; sourceTree = "<group>"; };
@@ -4589,13 +4581,19 @@
 				81FE7C6C2F86164C00520095 /* LightningTypes.swift */,
 				81FE7C622F86062F00520095 /* GreenlightSdk.swift */,
 				81FE7C642F860A8200520095 /* LightningSdk.swift */,
-				8150EE1E2BB727EE00E70A12 /* greenlight_device_cert.txt */,
-				8150EE1A2BB721B700E70A12 /* greenlight_device_key.txt */,
+				81F0C1042FACBC0100A1B004 /* Generated */,
 				81A8F92129E513920052B214 /* Modals */,
 				813872952A04AF450092CFD2 /* LNExtensions.swift */,
-				81C2F2092B87A181000845EA /* Bundle.swift */,
 			);
 			path = lightning;
+			sourceTree = "<group>";
+		};
+		81F0C1042FACBC0100A1B004 /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				81F0C1022FACBC0100A1B002 /* BuildConfig.swift */,
+			);
+			path = Generated;
 			sourceTree = "<group>";
 		};
 		81A8F92129E513920052B214 /* Modals */ = {
@@ -5693,6 +5691,7 @@
 			buildConfigurationList = 81A8F90029E5069F0052B214 /* Build configuration list for PBXNativeTarget "lightning" */;
 			buildPhases = (
 				81A8F8F029E5069E0052B214 /* Headers */,
+				81F0C1012FACBC0100A1B001 /* Generate BuildConfig */,
 				81A8F8F129E5069E0052B214 /* Sources */,
 				81A8F8F229E5069E0052B214 /* Frameworks */,
 				81A8F8F329E5069E0052B214 /* Resources */,
@@ -5837,7 +5836,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8150EE202BB7293800E70A12 /* greenlight_device_cert.txt in Resources */,
 				345E1A8A261EEB7000A1D934 /* DrawerNetworkSelection.storyboard in Resources */,
 				34C8E77729BF868500C84066 /* DeviceCell.xib in Resources */,
 				345B28DF2DD1E3F90075860A /* Illustration Checklist.riv in Resources */,
@@ -5949,7 +5947,6 @@
 				34DA78AD2D8098E40022FBB1 /* DialogAccountCell.xib in Resources */,
 				6D56C772235E27F000E4F990 /* Accounts.storyboard in Resources */,
 				34C8BD6A2BED132A00AE9CC4 /* ReEnable2fa.storyboard in Resources */,
-				8150EE1D2BB7248C00E70A12 /* greenlight_device_key.txt in Resources */,
 				C7E400F32FE959E800188624 /* ShowMnemonicFooterView.xib in Resources */,
 				34B385D629B888610097220B /* HWFlow.storyboard in Resources */,
 				3433D02B2EE80D58004D7DC7 /* ActionCell.xib in Resources */,
@@ -6012,8 +6009,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				3460D3192BC0603100CB8033 /* PrivacyInfo.xcprivacy in Resources */,
-				8150EE212BB72C4000E70A12 /* greenlight_device_key.txt in Resources */,
-				8150EE222BB72C5400E70A12 /* greenlight_device_cert.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -6046,8 +6041,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				3460D3182BC0603000CB8033 /* PrivacyInfo.xcprivacy in Resources */,
-				8150EE1F2BB727EE00E70A12 /* greenlight_device_cert.txt in Resources */,
-				8150EE1B2BB721B700E70A12 /* greenlight_device_key.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -6072,6 +6065,29 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "if [[ \"$(uname -m)\" == arm64 ]]; then\n    export PATH=\"/opt/homebrew/bin:$PATH\"\nfi\nif which swiftlint > /dev/null; then\n  swiftlint\nfi\n";
+		};
+		81F0C1012FACBC0100A1B001 /* Generate BuildConfig */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"$(SRCROOT)/tools/generate_greenlight_buildconfig.sh",
+				"$(SRCROOT)/local.properties",
+			);
+			name = "Generate BuildConfig";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(SRCROOT)/lightning/Generated/BuildConfig.swift",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "\"${SRCROOT}/tools/generate_greenlight_buildconfig.sh\"\n";
+			showEnvVarsInLog = 0;
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -6906,7 +6922,7 @@
 				81FE7C6D2F86165200520095 /* LightningTypes.swift in Sources */,
 				81443A722F8E7D39001B71C4 /* Utils.swift in Sources */,
 				81FE7C632F86063600520095 /* GreenlightSdk.swift in Sources */,
-				81C2F20A2B87A181000845EA /* Bundle.swift in Sources */,
+				81F0C1032FACBC0100A1B003 /* BuildConfig.swift in Sources */,
 				813872962A04AF450092CFD2 /* LNExtensions.swift in Sources */,
 				81FE7C692F860D3C00520095 /* GreenlightMnemonicAndCredentials.swift in Sources */,
 			);

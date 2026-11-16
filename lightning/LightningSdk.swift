@@ -12,11 +12,14 @@ public class LightningSdk {
     public var nodeEventListener: NodeEventListener
 
     public static var CREDENTIALS: AppGreenlightCredentials? {
-        if let cert = Bundle.main.greenlightDeviceCert,
-           let key = Bundle.main.greenlightDeviceKey {
-            return AppGreenlightCredentials(deviceKey: key, deviceCert: cert)
+        let certString = BuildConfig.GREENLIGHT_CERT.trimmingCharacters(in: .whitespacesAndNewlines)
+        let keyString = BuildConfig.GREENLIGHT_KEY.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !certString.isEmpty, !keyString.isEmpty,
+              let cert = Data(base64Encoded: certString),
+              let key = Data(base64Encoded: keyString) else {
+            return nil
         }
-        return nil
+        return AppGreenlightCredentials(deviceKey: key, deviceCert: cert)
     }
 
     public init(

@@ -39,6 +39,17 @@ Fetch the latest released gdk binaries (our cross-platform wallet library) with 
 
 You can also cross compile it from source.
 
+#### Enable Lightning
+
+Lightning needs a Greenlight developer certificate and its key. A build without them leaves Lightning unavailable, except on CI (`CI=true`), where it fails.
+
+Xcode reads each one as the single-line base64 of its PEM file, from the `GREENLIGHT_CERT` and `GREENLIGHT_KEY` environment variables or else from `local.properties`:
+
+```
+GREENLIGHT_CERT=<base64 of the certificate PEM>
+GREENLIGHT_KEY=<base64 of the key PEM>
+```
+
 Use fastlane to build in prodution environment
 
 `fastlane build_signed_prod_release`
