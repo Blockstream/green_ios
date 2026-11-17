@@ -45,10 +45,6 @@ class LTExportJadeViewModel {
         guard let xpubHashId = mainWallet.xpubHashId else {
             throw HWError.Abort("Invalid xpub")
         }
-        // remove previous lightning data
-        if let workingDir = try? LightningSessionManager.workingDir(xpub: xpubHashId) {
-            try? walletManager.removeDatadir(workingDir.path())
-        }
         let backend = try walletManager.glNetworkBackend()
         _ = try await backend
             .login(

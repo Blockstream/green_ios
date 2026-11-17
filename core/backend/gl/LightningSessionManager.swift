@@ -56,6 +56,10 @@ public final class LightningSessionManager {
         guard let greenlightKeys = LightningSdk.CREDENTIALS else {
             throw GreenlightSDK.Error.Other(code: -1, msg: "No greenlight keys found", values: [:])
         }
+        // A rejected gate must keep the previous working directory.
+        if derivedNodeId != nil {
+            try? FileManager.default.removeItem(atPath: workingDir)
+        }
         let sdk = LightningSdk(
             workingDir: workingDir,
             greenlightKeys: greenlightKeys,
