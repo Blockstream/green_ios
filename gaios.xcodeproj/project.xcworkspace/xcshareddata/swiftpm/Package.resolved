@@ -1,5 +1,5 @@
 {
-  "originHash" : "b776d2d55fe40b1e40950911ca3aabe6d26274cf6cc7f78a0e9d9f6c7bc18190",
+  "originHash" : "c8f7cb46f35cc3fbb356770874c54300ae8bdd456e6e84ac18801fe2aa840d1d",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Blockstream/gl-sdk-swift",
       "state" : {
-        "revision" : "c34fce5a2577091ebbc9527d842c9931ca4ea16c",
-        "version" : "0.2.1"
+        "revision" : "462424b2693e5cb6bb9aa5b4864af52027343998",
+        "version" : "0.5.1"
       }
     },
     {

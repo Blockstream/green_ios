@@ -721,7 +721,6 @@
 		81BC54452BB1E085009F7631 /* lightning.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 81A8F8F529E5069E0052B214 /* lightning.framework */; platformFilter = ios; };
 		81C2F1FF2B865ED8000845EA /* greenaddress.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 81961B2729E4F4A000E9B94D /* greenaddress.framework */; };
 		81C2F2042B879B1C000845EA /* GoogleService-Prod-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 81C2F2032B879B1C000845EA /* GoogleService-Prod-Info.plist */; };
-		81F0C1032FACBC0100A1B003 /* BuildConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F0C1022FACBC0100A1B002 /* BuildConfig.swift */; };
 		81C3014D2BBFFB1100A16A84 /* BleJadeManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 816184642A3B8AC1007D6569 /* BleJadeManager.swift */; };
 		81C3014E2BBFFB3900A16A84 /* UITextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3456AF11299A78BE00C1BCA6 /* UITextView.swift */; };
 		81C3BC1F2F26969A00CD4F2D /* SendAddressViewModelDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81C3BC1E2F26968B00CD4F2D /* SendAddressViewModelDelegate.swift */; };
@@ -821,6 +820,7 @@
 		81EAFF89304824B300A4FD5D /* SettingsCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81EAFF88304824A400A4FD5D /* SettingsCoordinator.swift */; };
 		81EAFF8B3048300100A4FD5D /* CreateAccountService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81EAFF8A3048300100A4FD5D /* CreateAccountService.swift */; };
 		81EC465B293503A8000AA0E8 /* AlerCardCellModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81EC465A293503A8000AA0E8 /* AlerCardCellModel.swift */; };
+		81F0C1032FACBC0100A1B003 /* BuildConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F0C1022FACBC0100A1B002 /* BuildConfig.swift */; };
 		81F1A0022FE8341A0037725E /* WaterfallsEvents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F1A0012FE8341A0037725E /* WaterfallsEvents.swift */; };
 		81F1A0042FE8341A0037725E /* LwkWaterfallsStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F1A0032FE8341A0037725E /* LwkWaterfallsStream.swift */; };
 		81F1A0062FE8341A0037725E /* WaterfallsSubscriptionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81F1A0052FE8341A0037725E /* WaterfallsSubscriptionManager.swift */; };
@@ -913,16 +913,17 @@
 		C78788722FB74648009F2907 /* lightning_success.riv in Resources */ = {isa = PBXBuildFile; fileRef = C78788712FB74648009F2907 /* lightning_success.riv */; };
 		C78AD7D230937BFF00A76EC4 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = C78AD7D130937BFF00A76EC4 /* Localizable.xcstrings */; };
 		C78AD7D430937E1900A76EC4 /* LocalizationCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78AD7D330937E0900A76EC4 /* LocalizationCatalogView.swift */; };
-		C78B79843082695B00E48774 /* AppAlertBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B79833082695700E48774 /* AppAlertBanner.swift */; };
-		C78B79863082719C00E48774 /* DesignSystemAlertBannerCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B79853082719100E48774 /* DesignSystemAlertBannerCatalogView.swift */; };
 		C78B798030825DEB00E48774 /* AppSearchField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B797F30825DE300E48774 /* AppSearchField.swift */; };
 		C78B798230825DFE00E48774 /* DesignSystemSearchFieldCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B798130825DF200E48774 /* DesignSystemSearchFieldCatalogView.swift */; };
+		C78B79843082695B00E48774 /* AppAlertBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B79833082695700E48774 /* AppAlertBanner.swift */; };
+		C78B79863082719C00E48774 /* DesignSystemAlertBannerCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C78B79853082719100E48774 /* DesignSystemAlertBannerCatalogView.swift */; };
 		C79C85A62FD9881A00501B33 /* LightningTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79C85A52FD9881A00501B33 /* LightningTask.swift */; };
 		C79C85A82FD98CEE00501B33 /* NotificationDeviceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79C85A72FD98CEE00501B33 /* NotificationDeviceManager.swift */; };
 		C79C85AA2FD9A94F00501B33 /* LightningModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79C85A92FD9A94F00501B33 /* LightningModel.swift */; };
 		C79E755C3078EE29000DCEEC /* DesignSystemNavigationBarCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79E755B3078EE19000DCEEC /* DesignSystemNavigationBarCatalogView.swift */; };
 		C79E75733078F8E4000DCEEC /* Icons.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = C79E75723078F8E4000DCEEC /* Icons.xcassets */; };
 		C79E757A30792F8F000DCEEC /* DesignSystemSegmentedControlCatalogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79E757930792F85000DCEEC /* DesignSystemSegmentedControlCatalogView.swift */; };
+		C7A1B2C4307F9E1600193EA1 /* LightningGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A1B2C3307F9E1600193EA1 /* LightningGate.swift */; };
 		C7A2E0A830373C9300AD2A09 /* PromoCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A2E0A630373C9300AD2A09 /* PromoCell.swift */; };
 		C7A2E0A930373C9300AD2A09 /* PromoCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = C7A2E0A730373C9300AD2A09 /* PromoCell.xib */; };
 		C7AF9B1B307E3A51008879FC /* AppLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7AF9B1A307E3A51008879FC /* AppLink.swift */; };
@@ -1710,7 +1711,6 @@
 		814A9CC52DDCE78D004AE73F /* LTSettingDialogCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = LTSettingDialogCell.xib; sourceTree = "<group>"; };
 		814D7AA530944C5100D5D9EA /* ZendeskSdk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZendeskSdk.swift; sourceTree = "<group>"; };
 		814D7AA73094519000D5D9EA /* ZendeskModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZendeskModels.swift; sourceTree = "<group>"; };
-		81F0C1022FACBC0100A1B002 /* BuildConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildConfig.swift; sourceTree = "<group>"; };
 		8152772629F9B52F00853EA1 /* UIApplication.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIApplication.swift; sourceTree = "<group>"; };
 		8152908A2EE0FFBA00BB487A /* Lwk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Lwk.swift; sourceTree = "<group>"; };
 		8153AD282CECB75B0030CE8F /* Meld.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Meld.swift; sourceTree = "<group>"; };
@@ -1834,7 +1834,7 @@
 		81A7F2C82F2D61EE00ECF35C /* SendSwapFeeViewModelDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SendSwapFeeViewModelDelegate.swift; sourceTree = "<group>"; };
 		81A7F2D52F3179DF00ECF35C /* QuoteBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuoteBuilder.swift; sourceTree = "<group>"; };
 		81A8F8F529E5069E0052B214 /* lightning.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = lightning.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		81A8F90329E5078E0052B214 /* breez_sdk_bindings.swiftmodule */ = {isa = PBXFileReference; lastKnownFileType = file; name = breez_sdk_bindings.swiftmodule; path = lightning/breez/breez_sdk_bindings.swiftmodule; sourceTree = "<group>"; };
+		81A8F90329E5078E0052B214 /* breez_sdk_bindings.swiftmodule */ = {isa = PBXFileReference; name = breez_sdk_bindings.swiftmodule; path = lightning/breez/breez_sdk_bindings.swiftmodule; sourceTree = "<group>"; };
 		81A8F91B29E510210052B214 /* libresolv.tbd */ = {isa = PBXFileReference; lastKnownFileType = "sourcecode.text-based-dylib-definition"; name = libresolv.tbd; path = usr/lib/libresolv.tbd; sourceTree = SDKROOT; };
 		81A8F91F29E5138C0052B214 /* AppGreenlightCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppGreenlightCredentials.swift; sourceTree = "<group>"; };
 		81AC527A2D093D7D00299E91 /* GenuineCheckDialogViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GenuineCheckDialogViewModel.swift; sourceTree = "<group>"; };
@@ -1946,6 +1946,7 @@
 		81EAFF8A3048300100A4FD5D /* CreateAccountService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateAccountService.swift; sourceTree = "<group>"; };
 		81EB9F9C2F582CAE00C335AE /* SwapMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwapMonitor.swift; sourceTree = "<group>"; };
 		81EC465A293503A8000AA0E8 /* AlerCardCellModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlerCardCellModel.swift; sourceTree = "<group>"; };
+		81F0C1022FACBC0100A1B002 /* BuildConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuildConfig.swift; sourceTree = "<group>"; };
 		81F1A0012FE8341A0037725E /* WaterfallsEvents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterfallsEvents.swift; sourceTree = "<group>"; };
 		81F1A0032FE8341A0037725E /* LwkWaterfallsStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LwkWaterfallsStream.swift; sourceTree = "<group>"; };
 		81F1A0052FE8341A0037725E /* WaterfallsSubscriptionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterfallsSubscriptionManager.swift; sourceTree = "<group>"; };
@@ -2049,10 +2050,10 @@
 		C78788712FB74648009F2907 /* lightning_success.riv */ = {isa = PBXFileReference; lastKnownFileType = file; path = lightning_success.riv; sourceTree = "<group>"; };
 		C78AD7D130937BFF00A76EC4 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		C78AD7D330937E0900A76EC4 /* LocalizationCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationCatalogView.swift; sourceTree = "<group>"; };
-		C78B79833082695700E48774 /* AppAlertBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAlertBanner.swift; sourceTree = "<group>"; };
-		C78B79853082719100E48774 /* DesignSystemAlertBannerCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemAlertBannerCatalogView.swift; sourceTree = "<group>"; };
 		C78B797F30825DE300E48774 /* AppSearchField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSearchField.swift; sourceTree = "<group>"; };
 		C78B798130825DF200E48774 /* DesignSystemSearchFieldCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemSearchFieldCatalogView.swift; sourceTree = "<group>"; };
+		C78B79833082695700E48774 /* AppAlertBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppAlertBanner.swift; sourceTree = "<group>"; };
+		C78B79853082719100E48774 /* DesignSystemAlertBannerCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemAlertBannerCatalogView.swift; sourceTree = "<group>"; };
 		C79422002FEA7E8B008FCE32 /* Text+AppTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Text+AppTypography.swift"; sourceTree = "<group>"; };
 		C79422022FEA857F008FCE32 /* Color+AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+AppColors.swift"; sourceTree = "<group>"; };
 		C79422042FEA8B35008FCE32 /* AppTypography.Style+Providers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppTypography.Style+Providers.swift"; sourceTree = "<group>"; };
@@ -2062,6 +2063,7 @@
 		C79E755B3078EE19000DCEEC /* DesignSystemNavigationBarCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemNavigationBarCatalogView.swift; sourceTree = "<group>"; };
 		C79E75723078F8E4000DCEEC /* Icons.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Icons.xcassets; sourceTree = "<group>"; };
 		C79E757930792F85000DCEEC /* DesignSystemSegmentedControlCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystemSegmentedControlCatalogView.swift; sourceTree = "<group>"; };
+		C7A1B2C3307F9E1600193EA1 /* LightningGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightningGate.swift; sourceTree = "<group>"; };
 		C7A2E0A630373C9300AD2A09 /* PromoCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PromoCell.swift; sourceTree = "<group>"; };
 		C7A2E0A730373C9300AD2A09 /* PromoCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PromoCell.xib; sourceTree = "<group>"; };
 		C7AF9B1A307E3A51008879FC /* AppLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLink.swift; sourceTree = "<group>"; };
@@ -4588,14 +4590,6 @@
 			path = lightning;
 			sourceTree = "<group>";
 		};
-		81F0C1042FACBC0100A1B004 /* Generated */ = {
-			isa = PBXGroup;
-			children = (
-				81F0C1022FACBC0100A1B002 /* BuildConfig.swift */,
-			);
-			path = Generated;
-			sourceTree = "<group>";
-		};
 		81A8F92129E513920052B214 /* Modals */ = {
 			isa = PBXGroup;
 			children = (
@@ -5040,6 +5034,14 @@
 				09309F212134D21D00DE093B /* ShowMnemonicsViewController.swift */,
 			);
 			path = ShowMnemonic;
+			sourceTree = "<group>";
+		};
+		81F0C1042FACBC0100A1B004 /* Generated */ = {
+			isa = PBXGroup;
+			children = (
+				81F0C1022FACBC0100A1B002 /* BuildConfig.swift */,
+			);
+			path = Generated;
 			sourceTree = "<group>";
 		};
 		C7017AA9307E2EEE00B932C6 /* Components */ = {
@@ -8547,10 +8549,10 @@
 		};
 		818A8E452FACBC04005471BF /* XCRemoteSwiftPackageReference "gl-sdk-swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Blockstream/gl-sdk-swift";
+			repositoryURL = "https://github.com/blockstream/gl-sdk-swift";
 			requirement = {
 				kind = exactVersion;
-				version = 0.2.1;
+				version = 0.5.1;
 			};
 		};
 		818BA7012A2F6A6300DFB03A /* XCRemoteSwiftPackageReference "AsyncBluetooth" */ = {
