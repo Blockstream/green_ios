@@ -35,7 +35,7 @@ extension UIViewController {
         if let gate = err as? LightningGateError {
             DispatchQueue.main.async {
                 let alert = UIAlertController(title: gate.title, message: gate.message, preferredStyle: .alert)
-                alert.addAction(UIAlertAction(title: "id_continue".localized, style: .cancel) { _ in })
+                alert.addAction(UIAlertAction(title: "id_ok".localized, style: .default) { _ in })
                 self.present(alert, animated: true, completion: nil)
             }
             return
