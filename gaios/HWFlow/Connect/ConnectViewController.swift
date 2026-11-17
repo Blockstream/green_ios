@@ -298,14 +298,18 @@ class ConnectViewController: HWFlowBaseViewController {
         }
     }
     nonisolated func handleLogin(isJade: Bool, firstConnection: Bool) async throws {
+        let wallet = await viewModel.wallet
         await viewModel.stopScan()
         try await viewModel.connect()
         if isJade {
-            let bleHw = viewModel.bleHwManager
+            let bleHw = await viewModel.bleHwManager
+            let targetNetwork = await viewModel.targetNetwork
             // Skip login only if the ble session belongs to this wallet:
             // two wallets on the same device must not share a session.
-            let alreadyLogged = WalletManager.current?.logged(on: bleHw.hwProtocol, network: viewModel.targetNetwork) == true
-                && WalletsStorage.shared.current?.id == viewModel.wallet.id
+            let alreadyLogged = WalletManager.current?.logged(on: bleHw.hwProtocol, network: targetNetwork) == true
+                && WalletsStorage.shared.current?.id == wallet.id
+            // loginJade refreshes watch-only credentials after a new login.
+            // An existing session on this device does not.
             if !alreadyLogged {
                 try await viewModel.loginJade()
             }
@@ -327,14 +331,13 @@ class ConnectViewController: HWFlowBaseViewController {
         }
     }
     func handleBiometricSetup() async throws {
-        let subaccounts = WalletManager.current?.accounts
-        let hasNoMultisig = (subaccounts ?? []).filter({$0.network.multisig}).isEmpty
+        // The firmware prompt can change the active wallet before this runs.
+        let wm = WalletsRepository.shared.get(for: viewModel.wallet)
+        let hasNoMultisig = (wm?.accounts ?? []).filter({ $0.network.multisig }).isEmpty
         if hasNoMultisig {
             let action = await suspendEnableBiometricsDialogViewController()
-            if action == .bio {
-                if let wm = WalletManager.current {
-                    try? await viewModel.createJadeWatchonly(wm: wm)
-                }
+            if action == .bio, let wm {
+                try? await viewModel.createJadeWatchonly(wm: wm)
             }
         }
     }

@@ -168,11 +168,16 @@ class ConnectViewModel {
         // check silently master blinding key
         _ = try await bleHwManager.jade?.silentMasterBlindingKey()
         updateState?(.login)
-        if WalletsStorage.shared.current?.id == wallet.id,
-           WalletManager.current?.logged(on: bleHwManager.hwProtocol, network: targetNetwork) == true {
-            return
+        // Authentication can outlive the active wallet. Skip login only when
+        // this wallet's own session is already on the device.
+        // Watch-only credentials are refreshed only after a new login, using the session that logged in.
+        let isLogged = WalletsRepository.shared.get(for: wallet)?.logged(on: bleHwManager.hwProtocol, network: targetNetwork) == true
+        if !isLogged {
+            let manager = try await loginWithDevice()
+            if wallet.hasWoCredentials {
+                try? await manager.reconcileJadeWatchonlyCredentials(for: wallet)
+            }
         }
-        try await loginWithDevice()
     }
 
     func createJadeWatchonly(wm: WalletManager) async throws {
@@ -202,19 +207,19 @@ class ConnectViewModel {
             }
         }
         updateState?(.login)
-        try await loginWithDevice()
+        _ = try await loginWithDevice()
     }
 
     /// First pairing creates a session manager. Reconnect logs into the open one.
-    func loginWithDevice() async throws {
+    func loginWithDevice() async throws -> WalletManager {
         if storeConnection {
-            try await loginNewWallet()
+            return try await loginNewWallet()
         } else {
-            try await loginIntoCurrent()
+            return try await loginIntoCurrent()
         }
     }
 
-    func loginNewWallet() async throws {
+    func loginNewWallet() async throws -> WalletManager {
         AnalyticsManager.shared.loginWalletStart()
         let wm = WalletManager(networkId: wallet.networkId)
         wm.popupResolver = await PopupResolver()
@@ -245,19 +250,21 @@ class ConnectViewModel {
         }
         AnalyticsManager.shared.loginWalletEnd(wallet: wallet, loginType: .hardware)
         AnalyticsManager.shared.activeWalletStart()
+        return wm
     }
 
-    func loginIntoCurrent() async throws {
-        guard let current = WalletManager.current else {
+    func loginIntoCurrent() async throws -> WalletManager {
+        guard let manager = WalletsRepository.shared.get(for: wallet) else {
             throw GaError.GenericError("No wallet session")
         }
         try await verifyMasterXpub()
-        _ = try await login(current, reconnect: true)
+        _ = try await login(manager, reconnect: true)
         // A successful prominent login does not imply that the requested network upgraded.
         if let targetNetwork,
-           !current.logged(on: bleHwManager.hwProtocol, network: targetNetwork) {
-            throw current.networkErrors[targetNetwork] ?? LoginError.failed()
+           !manager.logged(on: bleHwManager.hwProtocol, network: targetNetwork) {
+            throw manager.networkErrors[targetNetwork] ?? LoginError.failed()
         }
+        return manager
     }
 
     func verifyMasterXpub() async throws {
