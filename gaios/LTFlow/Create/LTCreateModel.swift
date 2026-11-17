@@ -25,14 +25,14 @@ struct LTCreateViewModel {
         guard let lightningMnemonic = lightningCredentials.mnemonic else {
             throw GaError.GenericError("Invalid lightning mnemonic")
         }
-        // remove previous lightning data
-        if let workingDir = try? LightningSessionManager.workingDir(xpub: xpubHashId) {
-            try? walletManager.removeDatadir(workingDir.path())
-        }
         let derivedNodeId = try walletManager.derivedLightningNodeId(
             wallet: mainWallet,
             mnemonic: lightningMnemonic
         )
+        // remove previous lightning data
+        if let workingDir = try? LightningSessionManager.workingDir(xpub: xpubHashId) {
+            try? walletManager.removeDatadir(workingDir.path())
+        }
         let backend = try walletManager.glNetworkBackend()
         _ = try await backend
             .login(
