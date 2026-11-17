@@ -214,7 +214,7 @@ public final class LightningSessionManager {
             throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         guard let addressee = tx.addressees.first else {
-            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Invalid invoice", values: [:])
         }
         let bolt11 = addressee.address
         let satoshi = addressee.satoshi
