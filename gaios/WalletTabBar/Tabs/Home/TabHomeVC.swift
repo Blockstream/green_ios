@@ -308,7 +308,7 @@ extension TabHomeVC: UITableViewDelegate, UITableViewDataSource {
                                    onLeft: nil,
                                    onRight: nil,
                                    onDismiss: nil)
-                case .ephemeralWallet:
+                case .ephemeralWallet, .iosVersionDeprecation:
                     cell.configure(alertCard,
                                    onLeft: nil,
                                    onRight: nil,

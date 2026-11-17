@@ -3,6 +3,7 @@ import UIKit
 import core
 
 enum AlertCardType {
+    case iosVersionDeprecation
     case reset(TwoFactorResetMessage)
     case dispute(TwoFactorResetMessage)
     case reactivate
@@ -76,6 +77,8 @@ class AlertCardCell: UITableViewCell {
         btnsContainer.isHidden = false
         iconWarn.isHidden = true
         btnDismiss.isHidden = true
+        lblTitle.isHidden = false
+        lblHint.isHidden = false
 
         setStyle()
 
@@ -85,6 +88,13 @@ class AlertCardCell: UITableViewCell {
         bg.borderColor = UIColor.gWarnCardBorderBlue()
 
         switch model.type {
+        case .iosVersionDeprecation:
+            lblTitle.text = "iOS 18 required Jan 24, 2027"
+            lblHint.text = "Update to iOS 18 or later for app and security updates. If your iPhone can’t update, use a compatible device."
+            btnRight.isHidden = true
+            btnLeft.isHidden = true
+            btnsContainer.isHidden = true
+            styleWarn()
         case .reset(let message):
             lblTitle.text = "id_2fa_reset_in_progress".localized
             lblHint.text = String(format: "id_your_wallet_is_locked_for_a".localized, message.twoFactorReset.daysRemaining)

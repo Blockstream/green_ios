@@ -355,6 +355,9 @@ actor WalletDataModel {
 
     func fetchAlertCards() async -> ([AlertCardType], [RemoteAlert]?) {
         var cards: [AlertCardType] = []
+        if #unavailable(iOS 18.0) {
+            cards.append(.iosVersionDeprecation)
+        }
         if mainWallet.isEphemeral {
             // Bip39 ephemeral wallet
             cards.append(.ephemeralWallet)
