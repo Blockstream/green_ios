@@ -326,8 +326,13 @@ public class AuthenticationTypeHandler {
         let qAdd = q.merging([kSecValueData: data]) { (current, _) in current }
         var status = callWrapper(fun: SecItemAdd(qAdd as CFDictionary, nil))
         if status == errSecDuplicateItem {
-            status = callWrapper(fun: SecItemDelete(q as CFDictionary))
-            status = callWrapper(fun: SecItemAdd(qAdd as CFDictionary, nil))
+            // Replace the secret in place. A delete followed by a failed add would drop the item.
+            var match = q
+            match.removeValue(forKey: kSecAttrAccessible)
+            match.removeValue(forKey: kSecAttrAccessControl)
+            match.removeValue(forKey: kSecUseAuthenticationUI)
+            let attributes: [CFString: Any] = [kSecValueData: data]
+            status = callWrapper(fun: SecItemUpdate(match as CFDictionary, attributes as CFDictionary))
         }
         if status != errSecSuccess {
             throw AuthError.KeychainError("set", status)
