@@ -116,16 +116,6 @@ public final class LightningSessionManager {
         sdk?.disconnect()
     }
 
-    public static func wakeSigner(mnemonic: String, credentials: Data, duration: TimeInterval) async throws {
-        let handle = try GreenlightSdk.startSigner(mnemonic: mnemonic, credentials: credentials)
-        defer { handle.stop() }
-        try await withTaskCancellationHandler {
-            try await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
-        } onCancel: {
-            handle.stop()
-        }
-    }
-
     public func getBalance(subaccount: UInt32, numConfs: Int) async throws -> [String: Int64] {
         let msats = try await sdk?.balance()
         let balance = [AssetInfo.lightningId: Int64(msats?.satoshi ?? 0)]
