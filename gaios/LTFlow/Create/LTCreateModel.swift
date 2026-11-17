@@ -40,7 +40,7 @@ struct LTCreateViewModel {
                 restore: false,
                 parentXpub: xpubHashId
             )
-        try await walletManager.ensureLightningNodeIdMatches(derivedNodeId)
+        try await walletManager.ensureLightningNodeIdMatches(derivedNodeId, xpubHashId: xpubHashId)
         guard let account = try await backend.getAccounts(refresh: false).first else {
             throw GaError.GenericError("Lightning account not available")
         }

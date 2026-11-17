@@ -64,9 +64,10 @@ public final class LightningSessionManager {
             // connect to greenlight and restore if available
             try await sdk.connect(mnemonicAndCredentials: params, isRestore: params.credentials == nil)
         } catch {
-            // fallback to normal connect
+            // Retry without stored credentials so Greenlight can recover or register the node.
             if isForceConnectAllowed {
-                try await sdk.connect(mnemonicAndCredentials: params, isRestore: false)
+                let fallbackParams = GreenlightMnemonicAndCredentials(mnemonic: params.mnemonic)
+                try await sdk.connect(mnemonicAndCredentials: fallbackParams, isRestore: false)
             } else {
                 throw error
             }

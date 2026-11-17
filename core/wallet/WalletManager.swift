@@ -131,10 +131,12 @@ public class WalletManager {
         )
     }
 
-    public func ensureLightningNodeIdMatches(_ derivedNodeId: String?) async throws {
+    public func ensureLightningNodeIdMatches(_ derivedNodeId: String?, xpubHashId: String) async throws {
         guard let derivedNodeId else { return }
         let connected = lightningSession?.nodeState()?.id
         if connected?.caseInsensitiveCompare(derivedNodeId) != .orderedSame {
+            // login already stored this node's certificate; drop it so the next enable does not reconnect to it
+            LightningRepository.shared.remove(for: xpubHashId)
             try? await glNetworkBackendOrNil()?.disconnect()
             throw GaError.GenericError("Lightning node id doesn't match the derived node id")
         }

@@ -63,7 +63,7 @@ class LTExportJadeViewModel {
                 restore: false,
                 parentXpub: xpubHashId
             )
-        try await walletManager.ensureLightningNodeIdMatches(derivedNodeId)
+        try await walletManager.ensureLightningNodeIdMatches(derivedNodeId, xpubHashId: xpubHashId)
         guard let account = try await backend.getAccounts(refresh: false).first else {
             throw HWError.Abort("Lightning account not available")
         }
