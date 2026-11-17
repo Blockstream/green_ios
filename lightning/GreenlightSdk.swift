@@ -3,32 +3,25 @@ import GreenlightSDK
 import LiquidWalletKit
 
 public class GreenlightSdk {
-    private var nodeRpc: Node?
-    private let logListener: LogListener
-    private let nodeEventListener: NodeEventListener
+    private let nodeRpc: Node
 
-    init(logListener: LogListener, nodeEventListener: NodeEventListener) {
-        self.logListener = logListener
-        self.nodeEventListener = nodeEventListener
-        try? GreenlightSDK.setLogger(level: .info, listener: logListener)
+    init(nodeRpc: Node) {
+        self.nodeRpc = nodeRpc
     }
 
     func disconnect() {
-        try? nodeRpc?.stop()
+        try? nodeRpc.stop()
     }
 
     func nodeInfo() async throws -> GetInfoResponse {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.getInfo()
     }
 
     func nodeState() async throws -> NodeState {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.nodeState()
     }
 
     func nodeEventStream() throws -> NodeEventStream {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.streamNodeEvents()
     }
 
@@ -37,7 +30,7 @@ public class GreenlightSdk {
         switch res.kind() {
         case .lightningInvoice:
             guard let invoice = res.lightningInvoice() else {
-                throw GreenlightSDK.Error.Other("Invalid bolt11")
+                throw GreenlightSDK.Error.Other(code: -1, msg: "Invalid bolt11", values: [:])
             }
             return LightningInvoice(
                 bolt11: bolt11,
@@ -47,7 +40,7 @@ public class GreenlightSdk {
                 paymentHash: invoice.paymentHash(),
                 description: invoice.description)
         default:
-            throw GreenlightSDK.Error.Other("Invalid bolt11")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Invalid bolt11", values: [:])
         }
     }
 
@@ -55,7 +48,6 @@ public class GreenlightSdk {
         satoshi: UInt64,
         description: String
     ) async throws -> LightningReceivePayment {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         let milliseconds = Int64(Date().timeIntervalSince1970 * 1000)
         let response = try nodeRpc.receive(
             label: "inv-\(milliseconds)",
@@ -66,83 +58,82 @@ public class GreenlightSdk {
             openingFeeSatoshi: response.openingFeeMsat.satoshi)
     }
 
-    static func greenlightKeys() throws -> AppGreenlightCredentials {
-        guard let credentials = LightningSdk.CREDENTIALS else {
-            throw GreenlightSDK.Error.Other("No developer cert provided")
-        }
-        return credentials
-    }
-
-    func connectNode(credentials: Data, mnemonic: String, greenlightKeys: AppGreenlightCredentials) async throws {
-        let config = Config().withDeveloperCert(cert: greenlightKeys.cert)
-        self.nodeRpc = try NodeBuilder(config: config)
-            .withEventListener(listener: nodeEventListener)
-            .connect(credentials: credentials, mnemonic: mnemonic)
-    }
-
-    func registerOrRecover(mnemonic: String, greenlightKeys: AppGreenlightCredentials) async throws {
-        let config = Config().withDeveloperCert(cert: greenlightKeys.cert)
-        self.nodeRpc = try NodeBuilder(config: config)
-            .withEventListener(listener: nodeEventListener)
-            .registerOrRecover(mnemonic: mnemonic, inviteCode: nil)
-    }
-
-    func recover(mnemonic: String, greenlightKeys: AppGreenlightCredentials) async throws {
-        let config = Config().withDeveloperCert(cert: greenlightKeys.cert)
-        self.nodeRpc = try NodeBuilder(config: config)
-            .withEventListener(listener: nodeEventListener)
-            .recover(mnemonic: mnemonic)
-    }
-
-    func register(mnemonic: String, greenlightKeys: AppGreenlightCredentials) async throws {
-        let config = Config().withDeveloperCert(cert: greenlightKeys.cert)
-        self.nodeRpc = try NodeBuilder(config: config)
-            .withEventListener(listener: nodeEventListener)
-            .register(mnemonic: mnemonic, inviteCode: nil)
-    }
-
     public func credentials() async throws -> Data {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.credentials()
     }
 
     public func listFunds() async throws -> ListFundsResponse {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.listFunds()
     }
 
     public func listInvoices(label: String?, invstring: String?, paymentHash: Data?, offerId: String?) async throws -> ListInvoicesResponse {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.listInvoices(label: label, invstring: invstring, paymentHash: paymentHash, offerId: offerId, index: nil, start: nil, limit: nil)
     }
 
     public func listPayments() async throws -> [GreenlightSDK.Payment] {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         let request = ListPaymentsRequest(filters: nil, fromTimestamp: nil, toTimestamp: nil, includeFailures: false, offset: nil, limit: nil)
         return try nodeRpc.listPayments(req: request)
     }
 
     public func send(bolt11: String, satoshi: UInt64?) async throws -> SendResponse {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.send(invoice: bolt11, amountMsat: satoshi?.milliSatoshi)
     }
 
-    public func onchainSend(destination: String, amountSats: UInt64) async throws -> OnchainSendResult {
-        // GL SDK accepts "all" or a sat-denominated amount string
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
+    public func onchainSend(destination: String, amountSats: UInt64, satPerVbyte: UInt32?, utxos: [Outpoint]?) async throws -> OnchainSendResult {
         let amountOrAll = "\(amountSats)sat"
-        let response = try nodeRpc.onchainSend(destination: destination, amountOrAll: amountOrAll)
+        let response = try nodeRpc.onchainSend(destination: destination, amountOrAll: amountOrAll, satPerVbyte: satPerVbyte, utxos: utxos)
         return OnchainSendResult(txid: response.txid)
     }
 
-    public func redeemAllOnchainFunds(destination: String) async throws -> OnchainSendResult {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
-        let response = try nodeRpc.onchainSend(destination: destination, amountOrAll: "all")
+    public func redeemAllOnchainFunds(destination: String, satPerVbyte: UInt32?, utxos: [Outpoint]?) async throws -> OnchainSendResult {
+        let response = try nodeRpc.onchainSend(destination: destination, amountOrAll: "all", satPerVbyte: satPerVbyte, utxos: utxos)
         return OnchainSendResult(txid: response.txid)
     }
 
     public func onchainReceive() async throws -> OnchainReceiveResponse {
-        guard let nodeRpc else { throw GreenlightSDK.Error.NoSuchNode("") }
         return try nodeRpc.onchainReceive()
+    }
+
+    static func greenlightKeys() throws -> AppGreenlightCredentials {
+        guard let credentials = LightningSdk.CREDENTIALS else {
+            throw GreenlightSDK.Error.Other(code: -1, msg: "No developer cert provided", values: [:])
+        }
+        return credentials
+    }
+
+    static func config(greenlightKeys: AppGreenlightCredentials) -> Config {
+        Config().withDeveloperCert(cert: greenlightKeys.cert)
+    }
+
+    static func connect(
+        mnemonic: String,
+        credentials: Data?,
+        isRestoreOnly: Bool,
+        greenlightKeys: AppGreenlightCredentials,
+        eventListener: NodeEventListener
+    ) throws -> GreenlightSdk {
+        let builder = NodeBuilder(config: config(greenlightKeys: greenlightKeys))
+            .withEventListener(listener: eventListener)
+        let node: Node
+        if let credentials {
+            node = try builder.connect(credentials: credentials, mnemonic: mnemonic)
+        } else if isRestoreOnly {
+            node = try builder.recover(mnemonic: mnemonic)
+        } else {
+            node = try builder.registerOrRecover(mnemonic: mnemonic, inviteCode: nil)
+        }
+        return GreenlightSdk(nodeRpc: node)
+    }
+
+    static func restoreCredentials(mnemonic: String, greenlightKeys: AppGreenlightCredentials) throws -> Data {
+        let node = try NodeBuilder(config: config(greenlightKeys: greenlightKeys))
+            .recover(mnemonic: mnemonic)
+        defer { try? node.stop() }
+        return try node.credentials()
+    }
+
+    public static func startSigner(mnemonic: String, credentials: Data) throws -> Handle {
+        let signer = try Signer(phrase: mnemonic).authenticate(creds: Credentials.load(raw: credentials))
+        return try signer.start()
     }
 }

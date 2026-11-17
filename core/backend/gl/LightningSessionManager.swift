@@ -52,7 +52,7 @@ public final class LightningSessionManager {
             return nil
         }
         guard let greenlightKeys = LightningSdk.CREDENTIALS else {
-            throw GreenlightSDK.Error.Other("No greenlight keys found")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "No greenlight keys found", values: [:])
         }
         let sdk = LightningSdk(
             workingDir: workingDir,
@@ -62,7 +62,7 @@ public final class LightningSessionManager {
         )
         do {
             // connect to greenlight and restore if available
-            try await sdk.connect(mnemonicAndCredentials: params, isRestore:  params.credentials == nil)
+            try await sdk.connect(mnemonicAndCredentials: params, isRestore: params.credentials == nil)
         } catch {
             // fallback to normal connect
             if isForceConnectAllowed {
@@ -81,21 +81,21 @@ public final class LightningSessionManager {
             logged = true
             return LightningCredentials(credentials: nodeCredentials)
         } catch {
-            sdk.stop()
+            sdk.disconnect()
             throw error
         }
     }
 
     public func createInvoice(satoshi: UInt64, description: String) async throws -> LightningReceivePayment {
         guard let sdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         return try await sdk.createInvoice(satoshi: satoshi, description: description)
     }
 
     public func isPaidInvoice(paymentHash: Data) async throws -> Bool {
         guard let sdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         return try await sdk.isPaidInvoice(paymentHash: paymentHash)
     }
@@ -104,7 +104,7 @@ public final class LightningSessionManager {
     }
     public func disconnect() async {
         _ = try? await lifecycleTasks.add {
-            self.sdk?.stop()
+            self.sdk?.disconnect()
             self.sdk = nil
             self.connected = false
             self.logged = false
@@ -112,7 +112,17 @@ public final class LightningSessionManager {
         }
     }
     deinit {
-        sdk?.stop()
+        sdk?.disconnect()
+    }
+
+    public static func wakeSigner(mnemonic: String, credentials: Data, duration: TimeInterval) async throws {
+        let handle = try GreenlightSdk.startSigner(mnemonic: mnemonic, credentials: credentials)
+        defer { handle.stop() }
+        try await withTaskCancellationHandler {
+            try await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+        } onCancel: {
+            handle.stop()
+        }
     }
 
     public func getBalance(subaccount: UInt32, numConfs: Int) async throws -> [String: Int64] {
@@ -139,7 +149,7 @@ public final class LightningSessionManager {
 
     public func transactions(_ params: GetTransactionsParams) async throws -> Transactions {
         guard let sdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         if params.first > 0 {
             return Transactions(list: [])
@@ -171,7 +181,7 @@ public final class LightningSessionManager {
 
     public func createTransaction(tx: Transaction) async throws -> Transaction {
         guard let addressee = tx.addressees.first else {
-            throw GreenlightSDK.Error.Other("Invalid invoice")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Invalid invoice", values: [:])
         }
         let bolt11 = addressee.address
         let payment = try LiquidWalletKit.Payment(s: bolt11)
@@ -201,10 +211,10 @@ public final class LightningSessionManager {
     }
     public func sendTransaction(tx: Transaction) async throws -> SendTransactionSuccess {
         guard let sdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         guard let addressee = tx.addressees.first else {
-            throw GreenlightSDK.Error.Other("Invalid invoice")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         let bolt11 = addressee.address
         let satoshi = addressee.satoshi
@@ -214,14 +224,14 @@ public final class LightningSessionManager {
 
     public func redeemAllOnchainFunds(destination: String) async throws -> String {
         guard let sdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         let res = try await sdk.redeemAllOnchainFunds(destination: destination)
         return res.txid
     }
     public func getReceiveAddress(subaccount: UInt32) async throws -> Address {
         guard let sdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         let res = try await sdk.onchainReceive()
         return Address(address: res.bech32)

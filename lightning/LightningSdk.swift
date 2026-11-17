@@ -41,32 +41,17 @@ public class LightningSdk {
         if greenlightSdk != nil {
             return
         }
-        let greenlightSdk = GreenlightSdk(
-            logListener: logListener,
-            nodeEventListener: nodeEventListener
+        try? GreenlightSDK.setLogger(level: .info, listener: logListener)
+        greenlightSdk = try GreenlightSdk.connect(
+            mnemonic: mnemonicAndCredentials.mnemonic,
+            credentials: mnemonicAndCredentials.credentials,
+            isRestoreOnly: isRestore,
+            greenlightKeys: greenlightKeys,
+            eventListener: nodeEventListener
         )
-
-        if let credentials = mnemonicAndCredentials.credentials {
-            try await greenlightSdk
-                .connectNode(
-                    credentials: credentials,
-                    mnemonic: mnemonicAndCredentials.mnemonic,
-                    greenlightKeys: greenlightKeys)
-        } else if !isRestore {
-            try await greenlightSdk
-                .registerOrRecover(
-                    mnemonic: mnemonicAndCredentials.mnemonic,
-                    greenlightKeys: greenlightKeys)
-        } else {
-            try await greenlightSdk
-                .recover(
-                    mnemonic: mnemonicAndCredentials.mnemonic,
-                    greenlightKeys: greenlightKeys)
-        }
-        self.greenlightSdk = greenlightSdk
     }
 
-    public func stop() {
+    public func disconnect() {
         greenlightSdk?.disconnect()
         greenlightSdk = nil
     }
@@ -76,15 +61,18 @@ public class LightningSdk {
     }
 
     public func getNodeCredentials(mnemonic: String) async throws -> Data {
-        guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+        if let greenlightSdk {
+            return try await greenlightSdk.credentials()
         }
-        return try await greenlightSdk.credentials()
+        return try GreenlightSdk.restoreCredentials(
+            mnemonic: mnemonic,
+            greenlightKeys: greenlightKeys
+        )
     }
 
     public func updateNodeInfoState() async throws {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         self.nodeInfo = try await greenlightSdk.nodeInfo()
         self.nodeState = try await greenlightSdk.nodeState()
@@ -92,13 +80,13 @@ public class LightningSdk {
 
     public func createInvoice(satoshi: UInt64, description: String) async throws -> LightningReceivePayment {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         return try await greenlightSdk.createInvoice(satoshi: satoshi, description: description)
     }
     public func balance() async throws -> UInt64 {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         let nodeState = try await greenlightSdk.nodeState()
         self.nodeState = nodeState
@@ -106,7 +94,7 @@ public class LightningSdk {
     }
     public func getPaidInvoices() async throws -> [LightningInvoice] {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         let res = try await greenlightSdk.listInvoices(
             label: nil,
@@ -130,14 +118,14 @@ public class LightningSdk {
 
     public func getPayments() async throws -> [Payment] {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         return try await greenlightSdk.listPayments()
             .filter { $0.status == .complete }
     }
     public func sendPayment(bolt11: String, satoshi: Int64?) async throws -> SendResult {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         let satoshi = satoshi.map { UInt64($0) }
         let res = try await greenlightSdk.send(bolt11: bolt11, satoshi: satoshi)
@@ -150,15 +138,20 @@ public class LightningSdk {
 
     public func onchainReceive() async throws -> OnchainReceiveResponse {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
         return try await greenlightSdk.onchainReceive()
     }
 
     public func redeemAllOnchainFunds(destination: String) async throws -> OnchainSendResult {
         guard let greenlightSdk else {
-            throw GreenlightSDK.Error.Other("Not connected")
+            throw GreenlightSDK.Error.Other(code: -1, msg: "Not connected", values: [:])
         }
-        return try await greenlightSdk.redeemAllOnchainFunds(destination: destination)
+        return try await greenlightSdk
+            .redeemAllOnchainFunds(
+                destination: destination,
+                satPerVbyte: nil,
+                utxos: nil
+            )
     }
 }
