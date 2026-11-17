@@ -9,6 +9,9 @@ import core
 extension Error {
 
     public func description() -> String {
+        if let gate = self as? LightningGateError {
+            return gate.message
+        }
         if let error = self as? SendFlowError {
             return error.description().localized
         }

@@ -832,6 +832,7 @@
 		81FBCB4E2B012DA8006BFE97 /* LTExportJadeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FBCB4D2B012DA8006BFE97 /* LTExportJadeViewController.swift */; };
 		81FBF6792E65253100852F93 /* Wally.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FBF6782E65252B00852F93 /* Wally.swift */; };
 		81FE7C612F85FF6E00520095 /* LightningSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C602F85FF6300520095 /* LightningSessionManager.swift */; };
+		C7A1B2C4307F9E1600193EA1 /* LightningGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A1B2C3307F9E1600193EA1 /* LightningGate.swift */; };
 		81FE7C632F86063600520095 /* GreenlightSdk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C622F86062F00520095 /* GreenlightSdk.swift */; };
 		81FE7C652F860A8200520095 /* LightningSdk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C642F860A8200520095 /* LightningSdk.swift */; };
 		81FE7C692F860D3C00520095 /* GreenlightMnemonicAndCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C682F860D3900520095 /* GreenlightMnemonicAndCredentials.swift */; };
@@ -1963,6 +1964,7 @@
 		81FBCB4D2B012DA8006BFE97 /* LTExportJadeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTExportJadeViewController.swift; sourceTree = "<group>"; };
 		81FBF6782E65252B00852F93 /* Wally.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wally.swift; sourceTree = "<group>"; };
 		81FE7C602F85FF6300520095 /* LightningSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightningSessionManager.swift; sourceTree = "<group>"; };
+		C7A1B2C3307F9E1600193EA1 /* LightningGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightningGate.swift; sourceTree = "<group>"; };
 		81FE7C622F86062F00520095 /* GreenlightSdk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreenlightSdk.swift; sourceTree = "<group>"; };
 		81FE7C642F860A8200520095 /* LightningSdk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightningSdk.swift; sourceTree = "<group>"; };
 		81FE7C682F860D3900520095 /* GreenlightMnemonicAndCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreenlightMnemonicAndCredentials.swift; sourceTree = "<group>"; };
@@ -4583,6 +4585,7 @@
 				81FE7C6C2F86164C00520095 /* LightningTypes.swift */,
 				81FE7C622F86062F00520095 /* GreenlightSdk.swift */,
 				81FE7C642F860A8200520095 /* LightningSdk.swift */,
+				C7A1B2C3307F9E1600193EA1 /* LightningGate.swift */,
 				81F0C1042FACBC0100A1B004 /* Generated */,
 				81A8F92129E513920052B214 /* Modals */,
 				813872952A04AF450092CFD2 /* LNExtensions.swift */,
@@ -6924,6 +6927,7 @@
 				81FE7C6D2F86165200520095 /* LightningTypes.swift in Sources */,
 				81443A722F8E7D39001B71C4 /* Utils.swift in Sources */,
 				81FE7C632F86063600520095 /* GreenlightSdk.swift in Sources */,
+				C7A1B2C4307F9E1600193EA1 /* LightningGate.swift in Sources */,
 				81F0C1032FACBC0100A1B003 /* BuildConfig.swift in Sources */,
 				813872962A04AF450092CFD2 /* LNExtensions.swift in Sources */,
 				81FE7C692F860D3C00520095 /* GreenlightMnemonicAndCredentials.swift in Sources */,

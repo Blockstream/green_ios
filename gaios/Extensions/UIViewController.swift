@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 import core
+import lightning
 
 import greenaddress
 import hw
@@ -31,6 +32,14 @@ extension UIViewController {
     }
     @MainActor
     func showError(_ err: Error) {
+        if let gate = err as? LightningGateError {
+            DispatchQueue.main.async {
+                let alert = UIAlertController(title: gate.title, message: gate.message, preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "id_continue".localized, style: .cancel) { _ in })
+                self.present(alert, animated: true, completion: nil)
+            }
+            return
+        }
         DispatchQueue.main.async {
             let alert = UIAlertController(title: "id_error".localized, message: err.description().localized, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "id_continue".localized, style: .cancel) { _ in })

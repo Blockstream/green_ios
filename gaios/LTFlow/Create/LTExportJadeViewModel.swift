@@ -45,6 +45,13 @@ class LTExportJadeViewModel {
         guard let xpubHashId = mainWallet.xpubHashId else {
             throw HWError.Abort("Invalid xpub")
         }
+        guard let lightningMnemonic = lightningCredentials.mnemonic else {
+            throw HWError.Abort("Invalid lightning mnemonic")
+        }
+        let derivedNodeId = try walletManager.derivedLightningNodeId(
+            wallet: mainWallet,
+            mnemonic: lightningMnemonic
+        )
         // remove previous lightning data
         if let workingDir = try? LightningSessionManager.workingDir(xpub: xpubHashId) {
             try? walletManager.removeDatadir(workingDir.path())
@@ -56,6 +63,7 @@ class LTExportJadeViewModel {
                 restore: false,
                 parentXpub: xpubHashId
             )
+        try await walletManager.ensureLightningNodeIdMatches(derivedNodeId)
         guard let account = try await backend.getAccounts(refresh: false).first else {
             throw HWError.Abort("Lightning account not available")
         }

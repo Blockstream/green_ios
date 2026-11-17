@@ -116,7 +116,29 @@ public class WalletManager {
             network: networkId.testnet ? Network.testnet() : Network.mainnet()
         )
     }
+
     public var hasLightning: Bool { glNetworkBackendOrNil()?.isLoggedIn ?? false }
+
+    public func derivedLightningNodeId(wallet: Wallet, mnemonic: String) throws -> String? {
+        // An already connected node is an existing account, which the capacity gate leaves alone
+        if hasLightning || testnet {
+            return nil
+        }
+        return try GateLightningActivation.invoke(
+            walletId: wallet.id,
+            isEphemeral: wallet.isEphemeral,
+            mnemonic: mnemonic
+        )
+    }
+
+    public func ensureLightningNodeIdMatches(_ derivedNodeId: String?) async throws {
+        guard let derivedNodeId else { return }
+        let connected = lightningSession?.nodeState()?.id
+        if connected?.caseInsensitiveCompare(derivedNodeId) != .orderedSame {
+            try? await glNetworkBackendOrNil()?.disconnect()
+            throw GaError.GenericError("Lightning node id doesn't match the derived node id")
+        }
+    }
     public var hasLwkAmp: Bool {
         lwkNetworkBackendOrNil(testnet ? .lwkTestnet : .lwkMainnet)?.isLoggedIn ?? false
     }

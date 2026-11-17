@@ -436,7 +436,8 @@ actor WalletDataModel {
             walletItems.removeAll(where: { $0 == .rename })
         }
         var accountItems: [SettingsItem] = []
-        if !wm.isEphemeral && mainWallet.boardType != .v2c && !mainWallet.isWatchonly {
+        if !wm.isEphemeral && mainWallet.boardType != .v2c && !mainWallet.isWatchonly
+            && !wm.testnet {
             accountItems += [.lightning]
         }
         // AMP ID entry: AMP2 on software testnet; AMP0 (new sheet) elsewhere.

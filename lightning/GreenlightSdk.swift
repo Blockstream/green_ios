@@ -136,4 +136,14 @@ public class GreenlightSdk {
         let signer = try Signer(phrase: mnemonic).authenticate(creds: Credentials.load(raw: credentials))
         return try signer.start()
     }
+
+    // Asks Greenlight whether the Lightning account of this node may be offered to the user.
+    // It works before the node is registered.
+    public static func isLightningAvailable(nodeId: Data) throws -> Bool {
+        try Scheduler(network: .bitcoin).lightningAvailable(nodeId: nodeId)
+    }
+
+    public static func nodeId(mnemonic: String) throws -> Data {
+        try Signer(phrase: mnemonic).nodeId()
+    }
 }

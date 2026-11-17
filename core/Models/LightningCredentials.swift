@@ -1,5 +1,5 @@
 import Foundation
 
 public struct LightningCredentials: Codable {
-    var credentials: Data
+    public var credentials: Data
 }
