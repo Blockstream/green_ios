@@ -37,20 +37,22 @@ public final class LightningSessionManager {
         return appSupport.appending(path: path)
     }
 
-    public func loginUser(params: GreenlightMnemonicAndCredentials, workingDir: String, isForceConnectAllowed: Bool) async throws -> LightningCredentials? {
+    public func loginUser(params: GreenlightMnemonicAndCredentials, workingDir: String, isForceConnectAllowed: Bool, gate: Bool = false) async throws -> LightningCredentials? {
         try await lifecycleTasks.add {
             try await self.loginUserLocked(
                 params: params,
                 workingDir: workingDir,
-                isForceConnectAllowed: isForceConnectAllowed
+                isForceConnectAllowed: isForceConnectAllowed,
+                gate: gate
             )
         }
     }
 
-    private func loginUserLocked(params: GreenlightMnemonicAndCredentials, workingDir: String, isForceConnectAllowed: Bool) async throws -> LightningCredentials? {
+    private func loginUserLocked(params: GreenlightMnemonicAndCredentials, workingDir: String, isForceConnectAllowed: Bool, gate: Bool = false) async throws -> LightningCredentials? {
         guard !logged else {
             return nil
         }
+        let derivedNodeId = gate ? try GateLightningActivation.invoke(mnemonic: params.mnemonic) : nil
         guard let greenlightKeys = LightningSdk.CREDENTIALS else {
             throw GreenlightSDK.Error.Other(code: -1, msg: "No greenlight keys found", values: [:])
         }
@@ -77,6 +79,12 @@ public final class LightningSessionManager {
                 mnemonic: params.mnemonic
             )
             try await sdk.updateNodeInfoState()
+            if let derivedNodeId,
+               sdk.nodeState?.id
+                .caseInsensitiveCompare(derivedNodeId) != .orderedSame {
+                sdk.disconnect()
+                throw GaError.GenericError("Lightning node id doesn't match the derived node id")
+            }
             self.sdk = sdk
             connected = true
             logged = true

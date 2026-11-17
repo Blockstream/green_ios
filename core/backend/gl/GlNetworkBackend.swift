@@ -101,7 +101,8 @@ public final class GlNetworkBackend: NetworkBackend {
     private func loginUser(
         credentials: Credentials,
         isForceConnectAllowed: Bool,
-        parentXpub: String
+        parentXpub: String,
+        gate: Bool
     ) async throws {
 
         let lightningCredentials = LightningRepository.shared.get(
@@ -114,7 +115,7 @@ public final class GlNetworkBackend: NetworkBackend {
         let workingDir = try LightningSessionManager
             .workingDir(xpub: parentXpub)
             .path()
-        let newLightningCredentials = try await session.loginUser(params: glCredentials, workingDir: workingDir, isForceConnectAllowed: isForceConnectAllowed)
+        let newLightningCredentials = try await session.loginUser(params: glCredentials, workingDir: workingDir, isForceConnectAllowed: isForceConnectAllowed, gate: gate)
         if let newLightningCredentials {
             LightningRepository.shared
                 .upsert(
@@ -130,15 +131,14 @@ public final class GlNetworkBackend: NetworkBackend {
         gate: Bool = false
     )
     async throws -> LoginUserResult? {
-        // Create and restore check capacity before the node is registered.
-        let derivedNodeId = try gate ? derivedLightningNodeId(mnemonic: credentials.mnemonic) : nil
+        // Activation passes gate so capacity and the derived node id are checked
+        // inside the session queue, before the session is published or credentials are saved.
+        // Login and restore leave gate false and connect an existing node directly.
         try await loginUser(
             credentials: credentials,
             isForceConnectAllowed: !restore,
-            parentXpub: parentXpub)
-        if let derivedNodeId {
-            try await ensureLightningNodeIdMatches(derivedNodeId, xpubHashId: parentXpub)
-        }
+            parentXpub: parentXpub,
+            gate: gate)
         let identifier = try Gdk
             .getWalletIdentifier(
                 gdkNetwork: NetworkId.electrumMainnet.network,
@@ -150,22 +150,6 @@ public final class GlNetworkBackend: NetworkBackend {
         )
     }
 
-    private func derivedLightningNodeId(mnemonic: String?) throws -> String? {
-        guard let mnemonic else {
-            throw LightningGateError.availabilityUnknown
-        }
-        return try GateLightningActivation.invoke(mnemonic: mnemonic)
-    }
-
-    private func ensureLightningNodeIdMatches(_ derivedNodeId: String, xpubHashId: String) async throws {
-        let connected = session.nodeState()?.id
-        if connected?.caseInsensitiveCompare(derivedNodeId) != .orderedSame {
-            // login already stored this node's certificate; drop it so the next enable does not reconnect to it
-            LightningRepository.shared.remove(for: xpubHashId)
-            try? await disconnect()
-            throw GaError.GenericError("Lightning node id doesn't match the derived node id")
-        }
-    }
 }
 
 extension GlNetworkBackend: NewNotificationDelegate {

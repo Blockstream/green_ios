@@ -121,8 +121,10 @@ class LTCreateViewController: UIViewController {
             trackJadeEnableStartIfNeeded()
             if BleHwManager.shared.connectionRequired() {
                 presentConnectJadeViewController()
-                return
+            } else {
+                pushLTExportJadeViewController()
             }
+            return
         }
         Task { [weak self] in
             await self?.enableLightning()
@@ -161,11 +163,7 @@ class LTCreateViewController: UIViewController {
             AnalyticsManager.shared.createAccount(wallet: viewModel.mainWallet,
                                                   account: account)
             NotificationCenter.default.post(name: NSNotification.Name(rawValue: EventType.newSubaccount.rawValue), object: nil, userInfo: nil)
-            if viewModel.isHW {
-                pushLTExportJadeViewController()
-            } else {
-                navigationController?.popViewController(animated: true)
-            }
+            navigationController?.popViewController(animated: true)
         case .failure(let error):
             stopLoader()
             showError(error)
