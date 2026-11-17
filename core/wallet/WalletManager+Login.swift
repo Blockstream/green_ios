@@ -68,7 +68,8 @@ extension WalletManager {
                 return try await backend.login(
                     credentials: lightningCredentials,
                     restore: fullRestore || lightningRestoreOnly,
-                    parentXpub: resolvedParentXpub)
+                    parentXpub: resolvedParentXpub,
+                    gate: fullRestore || lightningRestoreOnly)
             case let backend as LwkNetworkBackend:
                 logger.info("Connecting to lwk backend \(backend.network.network)")
                 // disable watchonly for lwk

@@ -126,22 +126,45 @@ public final class GlNetworkBackend: NetworkBackend {
     public func login(
         credentials: Credentials,
         restore: Bool,
-        parentXpub: String
+        parentXpub: String,
+        gate: Bool = false
     )
     async throws -> LoginUserResult? {
+        // Create and restore check capacity before the node is registered.
+        let derivedNodeId = try gate ? derivedLightningNodeId(mnemonic: credentials.mnemonic) : nil
         try await loginUser(
             credentials: credentials,
             isForceConnectAllowed: !restore,
             parentXpub: parentXpub)
-        let walletId = try Gdk
+        if let derivedNodeId {
+            try await ensureLightningNodeIdMatches(derivedNodeId, xpubHashId: parentXpub)
+        }
+        let identifier = try Gdk
             .getWalletIdentifier(
                 gdkNetwork: NetworkId.electrumMainnet.network,
                 credentials: credentials
             )
         return LoginUserResult(
-            xpubHashId: walletId.xpubHashId,
-            walletHashId: walletId.walletHashId
+            xpubHashId: identifier.xpubHashId,
+            walletHashId: identifier.walletHashId
         )
+    }
+
+    private func derivedLightningNodeId(mnemonic: String?) throws -> String? {
+        guard let mnemonic else {
+            throw LightningGateError.availabilityUnknown
+        }
+        return try GateLightningActivation.invoke(mnemonic: mnemonic)
+    }
+
+    private func ensureLightningNodeIdMatches(_ derivedNodeId: String, xpubHashId: String) async throws {
+        let connected = session.nodeState()?.id
+        if connected?.caseInsensitiveCompare(derivedNodeId) != .orderedSame {
+            // login already stored this node's certificate; drop it so the next enable does not reconnect to it
+            LightningRepository.shared.remove(for: xpubHashId)
+            try? await disconnect()
+            throw GaError.GenericError("Lightning node id doesn't match the derived node id")
+        }
     }
 }
 

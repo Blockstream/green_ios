@@ -22,13 +22,6 @@ struct LTCreateViewModel {
         }
         let walletManager = await wallet.wm
         let lightningCredentials = try walletManager.deriveLightningCredentials(from: credentials)
-        guard let lightningMnemonic = lightningCredentials.mnemonic else {
-            throw GaError.GenericError("Invalid lightning mnemonic")
-        }
-        let derivedNodeId = try walletManager.derivedLightningNodeId(
-            wallet: mainWallet,
-            mnemonic: lightningMnemonic
-        )
         // remove previous lightning data
         if let workingDir = try? LightningSessionManager.workingDir(xpub: xpubHashId) {
             try? walletManager.removeDatadir(workingDir.path())
@@ -38,9 +31,9 @@ struct LTCreateViewModel {
             .login(
                 credentials: lightningCredentials,
                 restore: false,
-                parentXpub: xpubHashId
+                parentXpub: xpubHashId,
+                gate: true
             )
-        try await walletManager.ensureLightningNodeIdMatches(derivedNodeId, xpubHashId: xpubHashId)
         guard let account = try await backend.getAccounts(refresh: false).first else {
             throw GaError.GenericError("Lightning account not available")
         }

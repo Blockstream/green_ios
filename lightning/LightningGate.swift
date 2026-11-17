@@ -24,46 +24,19 @@ public enum LightningGateError: Error, Sendable {
     }
 }
 
-enum LightningAvailableNodeIdStore {
-    private static let keyPrefix = "lightning_available_node_id"
-
-    static func get(walletId: String) -> String? {
-        UserDefaults.standard.string(forKey: key(walletId: walletId))
-    }
-
-    static func set(walletId: String, nodeId: String) {
-        UserDefaults.standard.set(nodeId, forKey: key(walletId: walletId))
-    }
-
-    private static func key(walletId: String) -> String {
-        "\(keyPrefix)_\(walletId)"
-    }
-}
-
 public enum GateLightningActivation {
     // Returns the derived node id so the caller can check it against the node Greenlight registers
-    public static func invoke(walletId: String, isEphemeral: Bool, mnemonic: String) throws -> String {
+    public static func invoke(mnemonic: String) throws -> String {
         guard let nodeId = try? GreenlightSdk.nodeId(mnemonic: mnemonic) else {
             throw LightningGateError.availabilityUnknown
         }
-        let nodeIdHex = nodeId.toHex()
-
-        if !isEphemeral,
-           let cached = LightningAvailableNodeIdStore.get(walletId: walletId),
-           cached.caseInsensitiveCompare(nodeIdHex) == .orderedSame {
-            return nodeIdHex
-        }
-        let res = try? GreenlightSdk.isLightningAvailable(nodeId: nodeId)
-        switch res {
+        switch try? GreenlightSdk.isLightningAvailable(nodeId: nodeId) {
         case true:
-            if !isEphemeral {
-                LightningAvailableNodeIdStore.set(walletId: walletId, nodeId: nodeIdHex)
-            }
+            return nodeId.toHex()
         case false:
             throw LightningGateError.atCapacity
         case nil:
             throw LightningGateError.availabilityUnknown
         }
-        return nodeIdHex
     }
 }
