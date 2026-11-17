@@ -132,8 +132,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/blockstream/lwk-swift",
       "state" : {
-        "revision" : "1f840d064398c5d24cde70a441733a18e0e8f52d",
-        "version" : "0.19.1"
+        "revision" : "2dd1e95a202c12a8cde7718ff494f12b04150c13",
+        "version" : "0.20.0"
       }
     },
     {
