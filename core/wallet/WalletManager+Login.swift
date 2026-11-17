@@ -246,4 +246,33 @@ extension WalletManager {
         try? await self.syncSettings(restore: fullRestore)
         return prominentResult
     }
+
+    /// Merge visible account descriptors into the saved Jade watch-only credentials.
+    public func reconcileJadeWatchonlyCredentials(for wallet: Wallet) async throws {
+        guard wallet.isJade, wallet.hasWoCredentials else { return }
+        let method = AuthenticationTypeHandler.AuthType.AuthKeyWoCredentials
+        let credentials = try AuthenticationTypeHandler.getCredentials(
+            method: method,
+            for: wallet.keychain
+        )
+        let updatedDescriptors = try await getAccounts()
+            .filter { !$0.hidden }
+            .compactMap { $0.coreDescriptors }
+            .reduce(into: [String](), { $0 += $1 })
+
+        let updatedCredentials = credentials.replacingCoreDescriptors(updatedDescriptors)
+        guard credentials.isSinglesigWatchonly && credentials.coreDescriptors != nil && credentials.coreDescriptors != updatedCredentials.coreDescriptors else {
+            return
+        }
+        do {
+            try AuthenticationTypeHandler.setCredentials(
+                method: method,
+                credentials: updatedCredentials,
+                for: wallet.keychain
+            )
+        } catch {
+            logger.error("Failed to update watch-only credentials: \(String(describing: error), privacy: .public)")
+            throw error
+        }
+    }
 }

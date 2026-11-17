@@ -50,6 +50,29 @@ public struct Credentials: Codable {
         return Credentials(coreDescriptors: coreDescriptors, slip132ExtendedPubkeys: slip132ExtendedPubkeys)
     }
 
+    public func replacingCoreDescriptors(_ descriptors: [String]) -> Credentials {
+        // Update coreDescriptors if they are existing
+        guard let coreDescriptors = coreDescriptors,
+                !coreDescriptors.isEmpty && !descriptors.isEmpty else {
+            return self
+        }
+        var updated = Set<String>(coreDescriptors + descriptors)
+        if Set<String>(coreDescriptors) == updated {
+            return self
+        }
+        return Credentials(
+            mnemonic: mnemonic,
+            bip39Passphrase: bip39Passphrase,
+            pin: pin,
+            pinData: pinData,
+            username: username,
+            password: password,
+            coreDescriptors: Array(updated),
+            slip132ExtendedPubkeys: slip132ExtendedPubkeys,
+            masterXpub: masterXpub
+        )
+    }
+
     public var isWatchonly: Bool {
         return isMultisigWatchonly || isSinglesigWatchonly
     }

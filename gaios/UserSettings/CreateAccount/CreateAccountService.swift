@@ -53,7 +53,13 @@ struct CreateAccountService {
             shouldCreateNew: shouldCreateNew
         )
         let subaccounts = try await wm.getAccounts()
-        _ = try await wm.balances(subaccounts: subaccounts)
+        _ = try? await wm.balances(subaccounts: subaccounts)
+        switch action {
+        case .created(let account), .unarchived(let account):
+            if account.isSinglesig {
+                try? await wm.reconcileJadeWatchonlyCredentials(for: mainWallet)
+            }
+        }
         return action
     }
 
