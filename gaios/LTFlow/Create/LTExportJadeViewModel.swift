@@ -4,24 +4,22 @@ import hw
 
 
 class LTExportJadeViewModel {
-    private var wm: WalletManager? { WalletManager.current }
-    private var mainWallet: Wallet? { WalletsStorage.shared.current }
     private var privateKey: Data?
-    private var wallet: WalletDataModel
+    private let wallet: WalletDataModel
 
     init(wallet: WalletDataModel) {
         self.wallet = wallet
     }
 
     func request() async throws -> BcurEncodedData? {
-        guard let session = wm?.prominentSession else { return nil }
+        guard let session = await wallet.wm.prominentSession else { return nil }
         let (privateKey, bcurParts) = try await session.jadeBip8539Request(index: 0)
         self.privateKey = privateKey
         return bcurParts
     }
 
     func reply(publicKey: String, encrypted: String) async throws -> Credentials {
-        guard let session = wm?.prominentSession else {
+        guard let session = await wallet.wm.prominentSession else {
             throw HWError.Abort("id_invalid_session".localized)
         }
         guard let privateKey = privateKey else {
@@ -39,9 +37,8 @@ class LTExportJadeViewModel {
 
     func enableLightning(lightningCredentials: Credentials) async throws -> Account {
         // Get lightning session
-        guard let walletManager = wm, let mainWallet else {
-            throw HWError.Abort("Invalid lightning session")
-        }
+        let walletManager = await wallet.wm
+        let mainWallet = await wallet.mainWallet
         guard let xpubHashId = mainWallet.xpubHashId else {
             throw HWError.Abort("Invalid xpub")
         }
