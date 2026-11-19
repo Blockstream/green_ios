@@ -26,14 +26,14 @@ ARM_TARBALL="gdk-iphone.tar.gz"
 ARM_SIM_TARBALL="gdk-iphone-sim.tar.gz"
 X86_SIM_TARBALL="gdk-iphone-sim-x86_64.tar.gz"
 # The version of gdk to fetch and its sha256 checksum for integrity checking
-TAGNAME="release_0.78.1"
+TAGNAME="release_0.78.2"
 RELEASES_URL="https://github.com/Blockstream/gdk/releases"
 ARM_URL="${RELEASES_URL}/download/${TAGNAME}/${ARM_TARBALL}"
 ARM_SIM_URL="${RELEASES_URL}/download/${TAGNAME}/${ARM_SIM_TARBALL}"
 X86_SIM_URL="${RELEASES_URL}/download/${TAGNAME}/${X86_SIM_TARBALL}"
-ARM_SHA256="9100475ee7caa80fd830e06e2b189e6171fb14c362c4a6e28c484ca144ce582c"
-ARM_SIM_SHA256="9b67a661ad60d62212e8ba1800786280bb837e32d4e3b8bbc208686d3cde3b01"
-X86_SIM_SHA256="60a948bc508fb84468c3bc6a999255311afe63946b58f3232f01951bb3a7bb44"
+ARM_SHA256="aaab869cc55128dce05620c38be09aaf6f42a3bb949b2296991f3da1225fd430"
+ARM_SIM_SHA256="55416e71f63565d7eb9fb4768097c18b2620ca8f101e05dfac37bd9a6f1c4ea2"
+X86_SIM_SHA256="07c235291b1f6a81a88592e50393e6d24f43987591a9d655c69d126183954f7d"
 VALIDATE_CHECKSUM=true
 GCLOUD_URL="https://storage.googleapis.com/green-gdk-builds/gdk-"
 
