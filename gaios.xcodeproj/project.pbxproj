@@ -832,7 +832,6 @@
 		81FBCB4E2B012DA8006BFE97 /* LTExportJadeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FBCB4D2B012DA8006BFE97 /* LTExportJadeViewController.swift */; };
 		81FBF6792E65253100852F93 /* Wally.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FBF6782E65252B00852F93 /* Wally.swift */; };
 		81FE7C612F85FF6E00520095 /* LightningSessionManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C602F85FF6300520095 /* LightningSessionManager.swift */; };
-		C7A1B2C4307F9E1600193EA1 /* LightningGate.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A1B2C3307F9E1600193EA1 /* LightningGate.swift */; };
 		81FE7C632F86063600520095 /* GreenlightSdk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C622F86062F00520095 /* GreenlightSdk.swift */; };
 		81FE7C652F860A8200520095 /* LightningSdk.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C642F860A8200520095 /* LightningSdk.swift */; };
 		81FE7C692F860D3C00520095 /* GreenlightMnemonicAndCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81FE7C682F860D3900520095 /* GreenlightMnemonicAndCredentials.swift */; };
@@ -1964,7 +1963,6 @@
 		81FBCB4D2B012DA8006BFE97 /* LTExportJadeViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LTExportJadeViewController.swift; sourceTree = "<group>"; };
 		81FBF6782E65252B00852F93 /* Wally.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wally.swift; sourceTree = "<group>"; };
 		81FE7C602F85FF6300520095 /* LightningSessionManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightningSessionManager.swift; sourceTree = "<group>"; };
-		C7A1B2C3307F9E1600193EA1 /* LightningGate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightningGate.swift; sourceTree = "<group>"; };
 		81FE7C622F86062F00520095 /* GreenlightSdk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreenlightSdk.swift; sourceTree = "<group>"; };
 		81FE7C642F860A8200520095 /* LightningSdk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LightningSdk.swift; sourceTree = "<group>"; };
 		81FE7C682F860D3900520095 /* GreenlightMnemonicAndCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GreenlightMnemonicAndCredentials.swift; sourceTree = "<group>"; };
@@ -7355,7 +7353,7 @@
 				CODE_SIGN_ENTITLEMENTS = gaios/gaiosDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D9W37S9468;
 				ENABLE_BITCODE = NO;
@@ -7370,7 +7368,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.7.1;
+				MARKETING_VERSION = 5.8.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lc++",
@@ -7402,7 +7400,7 @@
 				CODE_SIGN_ENTITLEMENTS = gaios/gaiosRelease.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution: Blockstream Corporation (D9W37S9468)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_TEAM = D9W37S9468;
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = D9W37S9468;
 				ENABLE_BITCODE = NO;
@@ -7415,7 +7413,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.7.1;
+				MARKETING_VERSION = 5.8.0;
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lc++",
@@ -7535,7 +7533,7 @@
 				CODE_SIGN_ENTITLEMENTS = NotificationService/NotificationServiceDebug.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D9W37S9468;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
@@ -7550,7 +7548,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 5.7.1;
+				MARKETING_VERSION = 5.8.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = io.blockstream.greendev.NotificationService;
@@ -7576,7 +7574,7 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution: Blockstream Corporation (D9W37S9468)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution: Blockstream Corporation (D9W37S9468)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D9W37S9468;
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = D9W37S9468;
@@ -7592,7 +7590,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 5.7.1;
+				MARKETING_VERSION = 5.8.0;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = io.blockstream.green.NotificationService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -7616,7 +7614,7 @@
 				CODE_SIGN_IDENTITY = "Apple Distribution: Blockstream Corporation (D9W37S9468)";
 				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution: Blockstream Corporation (D9W37S9468)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = D9W37S9468;
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = D9W37S9468;
@@ -7632,7 +7630,7 @@
 					"@executable_path/../../Frameworks",
 				);
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
-				MARKETING_VERSION = 5.7.1;
+				MARKETING_VERSION = 5.8.0;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = io.blockstream.greendev.NotificationService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -8340,7 +8338,7 @@
 				CODE_SIGN_ENTITLEMENTS = gaios/gaiosStaging.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Distribution: Blockstream Corporation (D9W37S9468)";
 				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 0;
 				DEVELOPMENT_TEAM = D9W37S9468;
 				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = D9W37S9468;
 				ENABLE_BITCODE = NO;
@@ -8355,7 +8353,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 5.7.1;
+				MARKETING_VERSION = 5.8.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				OTHER_LDFLAGS = (
 					"$(inherited)",

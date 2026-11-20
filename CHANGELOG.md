@@ -3,6 +3,38 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [5.8.0] - 2026-11-26
+
+### Added
+
+- Check Lightning availability before creating a Lightning node
+- Notice on Home that iOS 18 is required from January 24, 2027
+
+### Changed
+
+- Update Blockstream logo and app icons
+- Send support requests through the Zendesk Requests API, with feedback in Contact Support
+- Update AMP accounts in real time through waterfalls subscriptions instead of polling
+- Send and receive amounts follow the selected denomination
+- Update the Home navigation and the settings screen flow
+- Open About social links in their installed apps
+- Refine onboarding and wallet copy, and skip the PIN info screen during setup
+- Update GDK to version 0.78.2
+- Update LWK to version 0.20.0
+- Update Greenlight SDK to version 0.5.1
+
+### Fixed
+
+- Recover watch-only sessions and harden hardware wallet reconnects over Bluetooth (Jade and Ledger)
+- Prevent a stale Jade Bluetooth connection from disconnecting a new session
+- Replace duplicate keychain items in place so the stored secret is not lost
+- Refresh the affected account when an LWK scan or a reorg updates it
+- Drop stored Lightning credentials when the node ID does not match the wallet
+- Fix navigation when the last wallet is deleted
+- Fix the auto-logout dialog's background blur animation
+- Fix the Buy screen background colour
+- Improve stability of login, network and Lightning session handling
+
 ## [5.7.1] - 2026-11-06
 
 ### Changed
