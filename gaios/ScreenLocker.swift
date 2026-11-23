@@ -5,7 +5,8 @@ import core
 class ScreenLocker {
 
     public static let shared = ScreenLocker()
-    private var countdownInterval: CFAbsoluteTime?
+    private let now: () -> ContinuousClock.Instant
+    private var countdownStart: ContinuousClock.Instant?
     // Indicates whether or not the user is currently locked out of the app.
     private var isScreenLockLocked: Bool = false
 
@@ -18,7 +19,7 @@ class ScreenLocker {
                 startCountdown()
             } else {
                 activateBasedOnCountdown()
-                countdownInterval = nil
+                countdownStart = nil
             }
         }
     }
@@ -34,21 +35,37 @@ class ScreenLocker {
         }
     }
 
-    init() {
+    init(now: @escaping () -> ContinuousClock.Instant = { ContinuousClock.now }) {
+        self.now = now
         clear()
         appIsInactiveOrBackground = UIApplication.shared.applicationState != UIApplication.State.active
     }
 
     func clear() {
-        countdownInterval = nil
+        countdownStart = nil
         isScreenLockLocked = false
         hideLockWindow()
     }
 
     func startCountdown() {
-        if self.countdownInterval == nil {
-            self.countdownInterval = CFAbsoluteTimeGetCurrent()
+        if self.countdownStart == nil {
+            // Monotonic clock that advances during device sleep and ignores wall-clock edits.
+            self.countdownStart = now()
         }
+    }
+
+    private func elapsedCountdown() -> Duration? {
+        guard let countdownStart = self.countdownStart else {
+            return nil
+        }
+        return countdownStart.duration(to: now())
+    }
+
+    // Fail closed on negative elapsed time or invalid timeouts, and cap to the max supported auto-lock duration.
+    func isExpired(elapsed: Duration, altimeoutMinutes: Int) -> Bool {
+        guard altimeoutMinutes > 0 else { return true }
+        let clampedMinutes = min(altimeoutMinutes, AutoLockType.sixtyMinutes.rawValue)
+        return elapsed < .zero || elapsed >= .seconds(clampedMinutes * 60)
     }
 
     func activateBasedOnCountdown() {
@@ -56,14 +73,13 @@ class ScreenLocker {
             // Screen lock is already activated.
             return
         }
-        guard let countdownInterval = self.countdownInterval else {
+        guard let elapsed = elapsedCountdown() else {
             // We became inactive, but never started a countdown.
             return
         }
-        let countdown: TimeInterval = CFAbsoluteTimeGetCurrent() - countdownInterval
         for (id, wm) in WalletsRepository.shared.wallets {
             let altimeout = wm.prominentNetworkBackend?.settings?.altimeout ?? 5
-            if Int(countdown) >= altimeout * 60 {
+            if isExpired(elapsed: elapsed, altimeoutMinutes: altimeout) {
                 if id == WalletsStorage.shared.current?.id {
                     self.isScreenLockLocked = true
                 }
@@ -84,8 +100,10 @@ class ScreenLocker {
     func applicationWillEnterForeground() {
         appIsInBackground = false
         ensureUI()
+        // Snapshot elapsed before applicationDidBecomeActive clears countdownStart.
+        let elapsed = elapsedCountdown()
         Task { [weak self] in
-            await self?.resumeNetworks()
+            await self?.resumeNetworks(elapsed: elapsed)
         }
     }
 
@@ -173,17 +191,16 @@ class ScreenLocker {
         WalletsRepository.shared.delete(for: walletId)
     }
 
-    func resumeNetworks() async {
+    func resumeNetworks(elapsed: Duration?) async {
         logger.info("ScreenLocker resumeNetworks")
-        guard let idleStartedAt = countdownInterval else {
+        guard let elapsed else {
             // We became inactive, but never started a countdown.
             return
         }
-        let countdown: TimeInterval = CFAbsoluteTimeGetCurrent() - idleStartedAt
         // Snapshot before mutating the repository.
         for (walletId, wm) in Array(WalletsRepository.shared.wallets) where wm.logged {
             let altimeout = wm.prominentNetworkBackend?.settings?.altimeout ?? 5
-            if Int(countdown) >= altimeout * 60 {
+            if isExpired(elapsed: elapsed, altimeoutMinutes: altimeout) {
                 await shutdown(walletId: walletId, wm: wm)
             } else {
                 await wm.resume()
