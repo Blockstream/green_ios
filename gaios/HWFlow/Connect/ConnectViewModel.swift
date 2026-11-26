@@ -325,6 +325,14 @@ class ConnectViewModel {
         }
         let masterXpub = try await bleHwManager.getMasterXpub(chain: wallet.gdkNetwork.chain)
         let credentials = Credentials(masterXpub: masterXpub)
+        if firstConnection {
+            let identifier = try Gdk.getWalletIdentifier(gdkNetwork: wallet.gdkNetwork.network, credentials: credentials)
+            if let existing = WalletsStorage.shared.find(xpubHashId: identifier.xpubHashId)?.first(where: {
+                $0.isJade && $0.networkId == wallet.networkId && $0.id != wallet.id
+            }) {
+                throw LoginError.walletsJustRestored(String(format: "id_wallet_already_restored_s".localized, existing.name))
+            }
+        }
         let res = try await wm.login(
             credentials: credentials,
             lightningCredentials: lightningCredentials,

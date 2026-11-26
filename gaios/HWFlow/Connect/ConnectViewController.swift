@@ -145,7 +145,9 @@ class ConnectViewController: HWFlowBaseViewController {
             progressView.isHidden = true
             retryButton.isHidden = false
             retryWoButton.isHidden = !hasCredentials
-            if let err = err {
+            if let loginError = err as? LoginError, case .walletsJustRestored = loginError {
+                lblSubtitle.text = loginError.description().localized
+            } else if let err = err {
                 let txt = viewModel.bleHwManager.toBleError(err, network: nil).localizedDescription
                 lblSubtitle.text = txt.localized
                 logger.info("error: \(txt)")
