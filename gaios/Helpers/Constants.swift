@@ -17,7 +17,7 @@ enum ExternalUrls {
     static let jadeNeedHelp = URL(string: "https://help.blockstream.com/hc/en-us/articles/4406185830041")!
     static let jadeMoreInfo = URL(string: "https://blockstream.zendesk.com/hc/en-us/articles/4412006238617")!
     static let mnemonicNotWorking = URL(string: "https://help.blockstream.com/hc/en-us/articles/900001388566-Why-is-my-mnemonic-backup-not-working-")!
-    static let analyticsReadMore = URL(string: "https://blockstream.zendesk.com/hc/en-us/articles/5988514431897")!
+    static let analyticsReadMore = URL(string: "https://help.blockstream.com/blockstream-app/faqs/what-is-pseudonymous-data-collection-and-how-is-it-used")!
     static let passphraseReadMore = URL(string: "https://help.blockstream.com/hc/en-us/articles/8712301763737")!
 
     static let aboutBlockstreamGreenWebSite = URL(string: "https://blockstream.com/green/")!
