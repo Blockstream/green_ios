@@ -18,7 +18,7 @@ extension UIViewController {
         DispatchQueue.main.async {
             let alert = UIAlertController(title: title, message: message.localized, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "id_continue".localized, style: .cancel) { _ in completion() })
-            self.present(alert, animated: true, completion: completion)
+            self.present(alert, animated: true, completion: nil)
         }
     }
 

@@ -289,8 +289,16 @@ class ConnectViewController: HWFlowBaseViewController {
                 state = .logged
             case .failure(let error):
                 try? await viewModel.bleHwManager.disconnect()
-                switch error as? HWError {
-                case .Rebooted:
+                switch error {
+                case LoginError.walletsJustRestored:
+                    showAlert(
+                        title: "id_error".localized,
+                        message: error.description().localized,
+                        completion: {
+                            self.navigationController?.popToRootViewController(animated: true)
+                        }
+                    )
+                case HWError.Rebooted:
                     state = .none
                     Task { await startScan() }
                 default:
