@@ -23,8 +23,8 @@ class UpdateFirmwareViewController: UIViewController {
     weak var delegate: UpdateFirmwareViewControllerDelegate?
     var version: String!
     var firmware: Firmware!
-    var needCableUpdate: Bool { version < "0.1.28" }
-    var isRequired: Bool { version < Jade.MIN_ALLOWED_FW_VERSION }
+    var needCableUpdate: Bool { Jade.firmwareVersion(version, isOlderThan: "0.1.28") }
+    var isFirmwareUpgradeRequired: Bool { Jade.firmwareVersion(version, isOlderThan: Jade.MIN_ALLOWED_FW_VERSION) }
     let rvm = RiveModel.animationTwoArrows
 
     override func viewDidLoad() {
@@ -53,7 +53,7 @@ class UpdateFirmwareViewController: UIViewController {
         if needCableUpdate {
             lblHint.text = "id_connect_jade_with_a_usb_cable".localized
         }
-        if isRequired {
+        if isFirmwareUpgradeRequired {
             lblTitle.text = "id_new_jade_firmware_required".localized
         }
     }
@@ -68,7 +68,7 @@ class UpdateFirmwareViewController: UIViewController {
         btnUpdate.isHidden = needCableUpdate
         btnSkip.setStyle(.inline)
         btnSkip.setTitleColor(.white, for: .normal)
-        btnSkip.isHidden = isRequired
+        btnSkip.isHidden = isFirmwareUpgradeRequired
     }
 
     func dismiss(completion: (() -> Void)? = nil) {

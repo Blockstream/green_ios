@@ -523,7 +523,7 @@ public struct Firmware: Codable {
     public let patchSize: Int?
 
     public func upgradable(_ jadeVersion: String) -> Bool {
-        return self.config == "ble" && self.version > jadeVersion &&
+        return self.config == "ble" && Jade.firmwareVersion(jadeVersion, isOlderThan: self.version) &&
         self.fromConfig ?? "ble" == "ble" && self.fromVersion ?? jadeVersion == jadeVersion
     }
 

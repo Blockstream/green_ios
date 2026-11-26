@@ -309,9 +309,8 @@ public class Jade: JadeCommands, HWProtocol {
 // OTA functions
 extension Jade {
 
-    // Check Jade fmw against minimum allowed firmware version
-    public func isJadeFwValid(_ version: String) -> Bool {
-        return Jade.MIN_ALLOWED_FW_VERSION <= version
+    public static func firmwareVersion(_ version: String, isOlderThan other: String) -> Bool {
+        version.compare(other, options: .numeric) == .orderedAscending
     }
 
     public func download(_ fwpath: String, base64: Bool = false) async -> [String: Any]? {
